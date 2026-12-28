@@ -11,6 +11,17 @@ from .engine import Checkpoint, fork, integer
 from .world import bounded
 
 
+def _multiply(a, b):
+    """Round each component product separately for portable trace replay.
+
+    Native complex multiplication may fuse one product with a sum. A change in
+    the final bit of a probability is enough to change a saved trace digest.
+    The simulator has finite, bounded amplitudes.
+    """
+    ar, ai, br, bi = a.real, a.imag, b.real, b.imag
+    return complex(ar * br - ai * bi, ar * bi + ai * br)
+
+
 @dataclass(frozen=True)
 class Register:
     """Qubit 0 is the low bit on the right. Gates return new, normalized pure states."""
@@ -38,7 +49,7 @@ class Register:
         return len(self.amplitudes).bit_length() - 1
 
     def dump(self):
-        return [[v.real, v.imag] for v in self.amplitudes]
+        return [[v.real or 0.0, v.imag or 0.0] for v in self.amplitudes]
 
     def probs(self):
         return [abs(x) ** 2 for x in self.amplitudes]
@@ -96,7 +107,9 @@ class Register:
             for i in range(len(a)):
                 if not i & mask:
                     j = i | mask
-                    a[i], a[j] = m[0] * a[i] + m[1] * a[j], m[2] * a[i] + m[3] * a[j]
+                    left, right = a[i], a[j]
+                    a[i] = _multiply(m[0], left) + _multiply(m[1], right)
+                    a[j] = _multiply(m[2], left) + _multiply(m[3], right)
         return Register(tuple(a))
 
     def run(self, program):

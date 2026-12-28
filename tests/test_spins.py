@@ -5,11 +5,19 @@ import math
 import unittest
 
 from worldbranch.engine import Checkpoint, Tape
-from worldbranch.quantum import Register
+from worldbranch.quantum import Register, _multiply
 from worldbranch.spins import _observe, _propagator, quench
 
 
 class SpinNetwork(unittest.TestCase):
+    def test_saved_arithmetic(self):
+        # A fused complex product could leave a residual where the separate
+        # component products both round to 1. The file format uses the latter.
+        e = 2.0**-27
+        self.assertEqual(_multiply(complex(1 + e, 1), complex(1 - e, 1)), 2j)
+        signed = Register((complex(1, -0.0), complex(-0.0, 0)))
+        self.assertEqual(json.dumps(signed.dump()), json.dumps(Register.zero(1).dump()))
+
     def test_compiled_step_matches_individual_register_gates(self):
         # Include relative phases, entanglement, signed local fields and a ring edge.
         initial = Register.zero(4).run(

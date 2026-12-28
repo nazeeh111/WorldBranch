@@ -17,10 +17,10 @@ or reduce time if the displayed observables move appreciably.
 from __future__ import annotations
 
 import math
-from functools import lru_cache
+from functools import lru_cache, reduce
 
 from .engine import Checkpoint, Tape, fork, integer
-from .quantum import Register
+from .quantum import Register, _multiply
 from .world import bounded
 
 
@@ -51,7 +51,7 @@ def _propagator(fields, edges, coupling, dt):
     for h, pairs in zip(fields, _wire_pairs(sites)):
         if h and dt:
             c, s = Register.zero(1).gate("rx", 0, -h * dt).amplitudes
-            half.append((pairs, c, s))
+            half.append((pairs, c.real, s.imag))
 
     phases = ()
     if edges and coupling and dt:
@@ -61,7 +61,11 @@ def _propagator(fields, edges, coupling, dt):
         equal = Register.zero(2).run(zz).amplitudes[0]
         opposite = equal.conjugate()
         phases = tuple(
-            math.prod(opposite if ((k >> i) ^ (k >> j)) & 1 else equal for i, j in edges)
+            reduce(
+                _multiply,
+                (opposite if ((k >> i) ^ (k >> j)) & 1 else equal for i, j in edges),
+                1 + 0j,
+            )
             for k in range(1 << sites)
         )
 
@@ -69,13 +73,15 @@ def _propagator(fields, edges, coupling, dt):
         for pairs, c, s in half:
             for i, j in pairs:
                 a, b = values[i], values[j]
-                values[i], values[j] = c * a + s * b, s * a + c * b
+                # Here c is real and the off-diagonal element is i times s.
+                values[i] = complex(c * a.real - s * b.imag, c * a.imag + s * b.real)
+                values[j] = complex(c * b.real - s * a.imag, c * b.imag + s * a.real)
 
     def advance(state):
         values = list(state.amplitudes)
         rotate(values)
         for k, phase in enumerate(phases):
-            values[k] *= phase
+            values[k] = _multiply(values[k], phase)
         rotate(values)
         return Register(tuple(values))
 
@@ -101,7 +107,7 @@ def _observe(state, fields, edges, coupling, time):
         down.append(p)
         z.append(1 - 2 * p)
         # The imaginary coherence matters for entropy even if <X> is zero.
-        products = [amplitudes[i].conjugate() * amplitudes[j] for i, j in pairs]
+        products = [_multiply(amplitudes[i].conjugate(), amplitudes[j]) for i, j in pairs]
         x.append(2 * math.fsum(a.real for a in products) / norm)
         y = 2 * math.fsum(a.imag for a in products) / norm
         entropy.append(_entropy(x[-1], y, z[-1]))

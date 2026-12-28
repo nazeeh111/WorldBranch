@@ -12,6 +12,7 @@ node tests/builder_edit.mjs
 node tests/stockroom_ui.mjs output/casebook.html
 node tests/session.mjs output/casebook.html check-downloads
 python3 -m tests.downloads check-downloads
+python3 -m tests.compatibility
 python3 -m tests.update check-advance
 python3 -m worldbranch report 2026-07-02 WA --reveal
 python3 -m worldbranch replay 2026-07-02 WA -o branches.json
