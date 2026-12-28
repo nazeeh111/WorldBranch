@@ -31,3 +31,9 @@ next-archive/
 july-original.json
 july.html
 noise-trials.json
+edited.json
+changed-lock.json
+second-look.json
+!results/second-look.json
+rebuilt-precision.csv
+replay-limits.json

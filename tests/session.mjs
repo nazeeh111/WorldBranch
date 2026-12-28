@@ -139,6 +139,19 @@ async function flow(offline){
   assert.equal(inspect("settled.status"),"open");
   await click({case:"2026-07-02/WA"});
   assert.match(note(),/5,671/);
+  await click({case:"2026-07-02/ID"});
+  await click({go:"Network"});
+  assert.match(view(),/7.33%/);
+  for(const level of ["relative","survey","rectangle"]){
+    await click({transport:level});
+    assert.equal(inspect("data.checkpoint.forecast.action"),"wait");
+    assert.match(view(),/Reassigned workers/);
+    assert.equal(inspect("first().id===data.id"),false);
+    await click({do:"undoTransport"});
+    assert.equal(inspect("data.checkpoint.forecast.action"),"reserve");
+    assert.equal(inspect("first().id===data.id"),true);
+  }
+  await click({case:"2026-07-02/WA"});
   if(!offline){
     await click({go:"Offices"});
     assert.equal(inspect("portfolio.length"),51);

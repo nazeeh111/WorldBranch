@@ -54,7 +54,7 @@ const tag=label=>`<span class="tag">${label}</span>`;
 const isMobile=()=>window.innerWidth<600;
 const title=(heading,note,detail="")=>`<div class="titleline"><div><h1>${heading}</h1><p class="sub">${note}</p></div>${detail}</div>`;
 const idLine=()=>`<span class="note mono" title="${data.id}">Lock ${data.id.slice(0,12)}</span>`;
-const nameFor=w=>w.graph==="acs20" && w.strength===.5 && !w.edges.length ? presets.half :
+const nameFor=w=>w.worker_changes?.length?"Reassigned workers":w.graph==="acs20" && w.strength===.5 && !w.edges.length ? presets.half :
    (w.edges.length||w.strength!==1&&w.graph!=="none")?"Custom links":presets[w.graph];
 const activeKey=()=>Object.keys(presets).find(k=>nameFor(world)===presets[k]);
 async function api(route,body){
@@ -247,6 +247,28 @@ function editor(){
       <div class="divide actions"><button class="primary" type="submit">Recalculate</button>${button("Export JSON","save")}</div>
     </form><p class="hint">Edits preserve published counts. Removed mass stays at the liable office.</p>`);
 }
+function transportControls(c){
+  if(world.worker_changes?.length){
+    const edits=world.worker_changes.slice().sort((a,b)=>Math.abs(b[2])-Math.abs(a[2]));
+    return panel(`<h2>Reassigned workers</h2>
+       <p>${num(edits.length)} routes changed. All home, workplace and within-state counts stay fixed. These edits test sensitivity to the survey network.</p>
+       <details><summary>Inspect all changed counts</summary>${table(["Work → home","Worker change"],edits.map(([u,v,n])=>[u+" → "+v,signed(n,0)]))}</details>
+       <div class="actions divide">${button("Export edited world","save")}${go("Inspect the choice","Decision")}${button("Original network","undoTransport","text")}</div>`);
+  }
+  if(!c.transport)return "";
+  const rows=Object.entries(c.transport).map(([k,v])=>{
+    const label=k==="relative"?"Of each route count":"Of the survey scale";
+    const cap=pct(v.ceiling/v.units_per_scale,0);
+    const threshold=v.reversal?pct(v.level/v.units_per_scale,2):"None through "+cap;
+    const apply=v.reversal?`<button data-transport="${k}">Apply edit</button>`:"—";
+    return [label,threshold,apply];
+  });
+  return panel(`<h2>Change several routes together</h2>
+     <p>Keep every workplace total, home total and within-state count fixed. How much must the route estimates move to reverse the choice?</p>
+     ${table(["Allowance","First switch","Replay"],rows)}
+     <p class="hint">The survey scale is the square root of summed squared county margins of error, per route. This is a sensitivity test. The changes have no assigned probability.</p>
+     <p class="note">Each step is 0.01% of the indicated scale. Only existing routes can change. ${button("Download tests","bounds","text")}</p>`);
+}
 function network(){
   const d=data.checkpoint,c=data.challenge,del=c.deletion;
   const edges=d.effects.filter(e=>e.impact!==0);
@@ -257,14 +279,14 @@ function network(){
   const swap=c.exchange;
   const preservation=swap?panel(`<h2>Keep all worker totals fixed</h2><p>One four-cell exchange flips the action. It moves ${num(swap.workers_per_cell)} workers per cell without changing any state total or diagonal. Largest edit ${pct(swap.max_relative_edit,2)}.</p>
    ${table(["Work → home","Before","After"],swap.cells.map(e=>[e.work+" → "+e.home,num(e.before),num(e.after)]))}
-   <p class="hint">Stress test only. Saving from reserving changes from ${usd(swap.gain_before)} to ${usd(swap.gain_after)}.</p>`):"";
+   <p class="hint">Stress test only. Saving from reserving changes from ${usd(swap.gain_before)} to ${usd(swap.gain_after)}.</p><button data-transport="rectangle">Apply four-cell edit</button>`):"";
   const grid=panel(`<h2>Route weights</h2><p class="hint">Share of excess claims carried from a work state to a home state. Worker counts are survey estimates.</p>
    ${table(["Route","Workers","Rate","Impact",...(book?[]:["Edit"])],edges.map(e=>[e.work+" → "+e.home,e.workers===null?"—":num(e.workers),pct(e.rate,3),signed(e.impact,2),
      ...(book?[]:[`<button data-drop="${e.work}/${e.home}">Remove</button>`])]))}
    ${edges.length?"":'<p class="hint">No nonzero edges.</p>'}
    ${world.edges.map(([src,dst,f])=>row(`<span>${src} → ${dst} · ${pct(f,0)} retained</span>`,`<button data-restore="${src}/${dst}">Restore</button>`,"listrow")).join("")}`);
   return title("Network assumptions",d.name+" · "+dateText(day)+" · "+nameFor(world),go("Back to decision","Decision"))+
-   `<div class="layout">${stack(top,preservation,grid)}${stack(editor(),observation(c))}</div>`;
+   `<div class="layout">${stack(top,transportControls(c),preservation,grid)}${stack(editor(),observation(c))}</div>`;
 }
 function branches(){
   const d=data.checkpoint,t=data.branches.trace,c=d.terms;
@@ -474,6 +496,7 @@ async function selectDay(value,state){
   day=value;
   office=state||(book?cases.find(v=>v.startsWith(day)).split("/")[1]:office);
   if(book&&!book.cases[day+"/"+office])throw Error("Case not available in this book.");
+  if(book&&!Object.hasOwn(presets,key)){key="acs20";world=cat.world}
   await load();
 }
 async function reroute(edits){
@@ -502,6 +525,12 @@ async function handleClick(e){
     shot=+a.shock;await render();
     root.querySelector(`[data-shock="${shot}"]`)?.focus({preventScroll:true});return;
   }
+  if(a.transport){
+    const proposal=a.transport==="rectangle"?data.challenge.exchange:data.challenge.transport[a.transport];
+    if(!proposal?.world)throw Error("No reversing edit in that comparison.");
+    key=a.transport;
+    return load(proposal.world);
+  }
   if(a.world){
     key=a.world;
     return load(data.challenge.worlds[key].world);
@@ -512,6 +541,8 @@ async function handleClick(e){
   const saveJSON=(suffix,obj)=>download(filename+"-"+suffix+".json",JSON.stringify(obj,null,2));
   const current=data.id,currentRev=revision;
   switch(a.do){
+    case "bounds":return saveJSON("transport",data.challenge.transport);
+    case "undoTransport":key="acs20";return load(data.challenge.worlds.acs20.world);
     case "reset":key="acs20";return load(cat.world);
     case "score":{
       el.disabled=true;
@@ -555,7 +586,7 @@ async function submit(e){
     fee=Number(values["service-price"]);shot=0;await render();
   }else if(e.target.id==="editor"){
     for(const k in values)if(k!=="graph")values[k]=Number(values[k]);
-    await load({...world,...values});
+    await load({...world,...values,...(values.graph&&values.graph!=="acs20"?{worker_changes:[]}: {})});
   }else if(e.target.id==="quantum-edit"){
     for(const k in values)values[k]=Number(values[k]);
     const edit=++editNumber,run=await api("bell",values);

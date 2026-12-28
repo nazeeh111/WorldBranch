@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.11.20,<0.12.0"]
+build-backend = "uv_build"
 
 [project]
 name = "worldbranch"
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Replay as-of evidence and find which connections change a decision"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {file = "LICENSE"}
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
@@ -20,11 +21,9 @@ reconstruct = ["openpyxl==3.1.5", "pypdf==6.21.4"]
 [project.urls]
 Repository = "https://github.com/nazeeh111/WorldBranch"
 
-[tool.setuptools]
-packages = ["worldbranch"]
-
-[tool.setuptools.package-data]
-worldbranch = ["data/*.csv", "data/*.json", "static/*", "static/type/*"]
+[tool.uv.build-backend]
+module-root = ""
+source-exclude = [".env", ".env.*", "*.env", "*.db*", "*.sqlite*", ".DS_Store", "*.key", "*.gguf"]
 
 [tool.ruff]
 line-length = 100

@@ -66,7 +66,7 @@ def report(result, receipt=None):
                 "",
                 f"**{c['alternative']} reverses the action.** In a mixture of the two worlds, "
                 f"break-even puts {c['mixture_break_even']:.2%} probability on the selected world. "
-                "This is a sensitivity threshold, not a fitted probability.",
+                "This threshold is a sensitivity calculation.",
             ]
         )
     else:
@@ -94,7 +94,7 @@ def report(result, receipt=None):
                 "",
                 f"With equal prior weights and {q['records']} independent excess records, "
                 f"this hypothetical sample is worth {money(q['gross_value'])} before collection costs. "
-                "This assumes an identifiable excess cohort and a binomial signal. "
+                "This assumes an identifiable excess cohort and a binomial signal that only updates network weights. "
                 "No such sample was observed.",
                 "",
                 collection + ".",
@@ -118,6 +118,43 @@ def report(result, receipt=None):
         lines.extend(
             f"| {e['work']} | {e['home']} | {e['before']:,} | {e['after']:,} |" for e in ex["cells"]
         )
+    if "transport" in c:
+        lines += [
+            "",
+            "## Simultaneous changes to the worker table",
+            "",
+            "Keep all work, home and diagonal counts and every positive corridor. "
+            "Test integer changes on a grid of 0.01% of each cell’s scale.",
+            "",
+        ]
+        for k, v in c["transport"].items():
+            unit = "of each route count" if k == "relative" else "of each survey scale"
+            if v["reversal"]:
+                detail = (
+                    f"First reversal at {v['level'] / 100:.2f}% {unit}. "
+                    f"{len(v['world']['worker_changes'])} cells change. "
+                    f"New saving {money(v['gain_after'])}."
+                )
+            else:
+                detail = f"The action survives through {v['ceiling'] / 100:.0f}% {unit}."
+            lines.append("- " + detail)
+        lines += [
+            "",
+            "Survey scales use the root sum of squared county margins. "
+            "The ranges are stress assumptions with no assigned probability.",
+        ]
+    if x["world"].get("worker_changes"):
+        changes = x["world"]["worker_changes"]
+        lines += [
+            "",
+            "## Reassigned worker counts",
+            "",
+            "The following integer edits preserve home and workplace totals and the diagonal.",
+            "",
+            "| Work | Home | Change |",
+            "|---|---|---:|",
+        ]
+        lines.extend(f"| {u} | {v} | {m:+,} |" for u, v, m in changes)
     lines.extend(["", "## Settlement", ""])
     if receipt and receipt["status"] == "scored":
         s = receipt["settlement"]

@@ -37,6 +37,8 @@ class World:
     block_share: float = 0.15
     price_cents: int = 802
     rush_cents: int = 1203
+    # Integer edits on the newer worker matrix, preserving the margins and diagonal.
+    worker_changes: tuple[tuple[str, str, int], ...] = ()
 
     def __post_init__(self):
         if self.graph not in GRAPHS:
@@ -62,6 +64,25 @@ class World:
             edits[work, home] = bounded(factor, "edge weight", 0, 1)
         object.__setattr__(self, "edges", tuple((*e, w) for e, w in sorted(edits.items())))
 
+        if not isinstance(self.worker_changes, (tuple, list)):
+            raise ValueError("expected a list of worker changes")
+        changes = {}
+        for cell in self.worker_changes:
+            if not isinstance(cell, (list, tuple)) or len(cell) != 3:
+                raise ValueError("each change needs two states and a signed worker count")
+            i, j, amount = cell
+            if i not in STATES or j not in STATES or i == j or (i, j) in changes:
+                raise ValueError("invalid, repeated or internal worker route")
+            if not integer(amount, "worker change", -(10**8), 10**8):
+                raise ValueError("omit zero worker changes")
+            changes[i, j] = amount
+        delta = tuple((*k, v) for k, v in sorted(changes.items()))
+        object.__setattr__(self, "worker_changes", delta)
+        if delta:
+            if self.graph != "acs20":
+                raise ValueError("worker changes require the 2016–20 table")
+            worker_table(delta)
+
     @classmethod
     def read(cls, obj):
         if not isinstance(obj, dict) or set(obj) - cls.__dataclass_fields__.keys():
@@ -69,7 +90,13 @@ class World:
         return cls(**obj)
 
     def encode(self):
-        return {**asdict(self), "edges": [list(e) for e in self.edges]}
+        obj = {**asdict(self), "edges": [list(e) for e in self.edges]}
+        if not self.worker_changes:
+            # Keep the exact identities of all already published forecasts.
+            del obj["worker_changes"]
+        else:
+            obj["worker_changes"] = [list(e) for e in self.worker_changes]
+        return obj
 
 
 @dataclass(frozen=True)
@@ -159,12 +186,30 @@ def flows():
     return sha256(raw).hexdigest(), *(tuple(tuple(row) for row in t) for t in tables)
 
 
+@lru_cache(maxsize=32)
+def worker_table(changes):
+    raw = flows()[2]
+    patched = [list(row) for row in raw]
+    for work, home, m in changes:
+        i, j = INDEX[work], INDEX[home]
+        if raw[i][j] == 0 or raw[i][j] + m <= 0:
+            raise ValueError("worker changes must preserve the positive corridors")
+        patched[i][j] += m
+    if list(map(sum, patched)) != list(map(sum, raw)) or list(map(sum, zip(*patched))) != list(
+        map(sum, zip(*raw))
+    ):
+        raise ValueError("worker changes must preserve all workplace and home totals")
+    return tuple(tuple(r) for r in patched)
+
+
 @lru_cache(maxsize=64)
-def routing(graph="acs20", seed=1701):
+def routing(graph="acs20", seed=1701, worker_changes=()):
     """Full row-stochastic matrix. Shuffle retains each sender's own share and weight multiset."""
     if graph not in GRAPHS:
         raise ValueError("unknown graph")
-    counts = flows()[1 if graph == "acs15" else 2]
+    counts = (
+        worker_table(worker_changes) if worker_changes else flows()[1 if graph == "acs15" else 2]
+    )
     out = []
     for i, row in enumerate(counts):
         size = sum(row)
@@ -247,7 +292,7 @@ class Panel:
         if world.graph == "none" or not world.strength:
             return (0.0,) * N
         edits = {(INDEX[src], INDEX[dst]): w for src, dst, w in world.edges}
-        graph = routing(world.graph, world.seed)
+        graph = routing(world.graph, world.seed, world.worker_changes)
         terms = [[] for _ in STATES]
         for i, volume in enumerate(self.excess):
             if not volume:
@@ -266,9 +311,13 @@ class Panel:
     def effects(self, state, world=World()):
         """Signed contribution of each incident corridor to the target office."""
         i = position(state)
-        graph = routing(world.graph, world.seed)
+        graph = routing(world.graph, world.seed, world.worker_changes)
         edits = {(src, dst): w for src, dst, w in world.edges}
-        counts = flows()[1 if world.graph == "acs15" else 2]
+        counts = (
+            worker_table(world.worker_changes)
+            if world.worker_changes
+            else flows()[1 if world.graph == "acs15" else 2]
+        )
         effects = []
         for k in range(N):
             if k == i:

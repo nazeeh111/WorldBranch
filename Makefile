@@ -5,6 +5,7 @@ PYTHON ?= python3
 test:
 	$(PYTHON) -m unittest discover -v
 	node tests/casebook.mjs
+	PYTHON=$(PYTHON) node tests/session.mjs
 
 serve:
 	$(PYTHON) -m worldbranch serve

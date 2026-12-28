@@ -17,6 +17,7 @@ from . import (
     diagnostics,
     evaluate,
     matched,
+    network_limits,
     pooling,
     rewire,
     screen,
@@ -60,6 +61,7 @@ def run(out):
         ("screening", screen.evaluate),
         ("diagnostics", diagnostics.run),
         ("rewiring", rewire.run),
+        ("network-limits", network_limits.run),
         ("pooling", pooling.run),
     ):
         data = fn()

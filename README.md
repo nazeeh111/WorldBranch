@@ -66,7 +66,7 @@ python3 -m worldbranch depend examples/backup.json --summary
 
 | Scenario | Try it |
 |---|---|
-| Hold every row, column and within-state count fixed | [Idaho](results/idaho.md) flips after four cells each change by 446 workers. One fewer worker per cell leaves the decision unchanged. |
+| Hold every row, column and within-state count fixed | [Idaho](results/idaho.md) flips after four cells each change by 446 workers. One fewer worker per cell leaves it unchanged. [Allow edits on multiple routes](docs/network-limits.md) and an allowance of 7.33% per route suffices. The studio can apply and undo each edit. |
 | Hold every workload fixed and allow borrowing | In the **Service pool**, select New York on February 6, 2025. Let idle offices sell slots and see who gains when the buyer changes its order. These trades are hypothetical. |
 | Value a measurement before collecting it | For New Hampshire, run `python3 -m worldbranch probe 2026-12-23 NH`. Under the two specified worlds, the illustrative sample of 100 costs more than it is worth if collecting it would cost over $13.51. |
 

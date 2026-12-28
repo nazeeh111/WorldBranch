@@ -94,6 +94,14 @@ def main(argv=None):
     p.add_argument("--graph", choices=["acs20", "acs15", "none", "shuffle"], default="acs20")
     p.add_argument("--price", type=int, default=1002)
     p.add_argument("--seed", type=int, default=1701)
+    p = command("stress", "search all feasible integer edits with fixed state margins")
+    p.add_argument("date")
+    p.add_argument("state")
+    p.add_argument("--scale", choices=["relative", "survey"], default="relative")
+    p.add_argument(
+        "--ceiling", type=int, help="1/10000 units, default 1000 for relative and 10000 for survey"
+    )
+    p.add_argument("--world-only", action="store_true", help="export only a reversing World")
     p = command("rewire", "search a single marginal-preserving four-cell exchange")
     p.add_argument("date")
     p.add_argument("state")
@@ -120,7 +128,26 @@ def main(argv=None):
                 chosen = [(catalog(args.data)["default"], "WA")]
             export(args.file, chosen, directory=args.data)
             return
-        if cmd in ("pool", "rewire"):
+        if cmd == "stress":
+            from .transport import stress
+            from .world import Panel
+
+            ceiling = (
+                args.ceiling
+                if args.ceiling is not None
+                else (1000 if args.scale == "relative" else 10000)
+            )
+            result = stress(
+                Panel(as_of(args.date, directory=args.data)),
+                args.state.upper(),
+                scale=args.scale,
+                ceiling=ceiling,
+            )
+            if args.world_only:
+                if not result["reversal"]:
+                    raise ValueError("no reversing world under that ceiling")
+                result = result["world"]
+        elif cmd in ("pool", "rewire"):
             from .pool import simulate
             from .rewire import exchange, replay_exchange
             from .world import Panel

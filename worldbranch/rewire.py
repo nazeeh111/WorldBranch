@@ -55,7 +55,7 @@ def exchange(panel, state, world=World(), *, net=None):
     The smallest *absolute* integer change within a row pair is determined by
     the expected-gain switch. If even 100% (exclusive) cannot switch, return None.
     """
-    if (world.graph, world.strength, world.edges) != ("acs20", 1.0, ()):
+    if world.worker_changes or (world.graph, world.strength, world.edges) != ("acs20", 1.0, ()):
         raise ValueError("exchange requires unedited 2016–20 routing at full strength")
     i = position(state)
     raw = flows()[2]
@@ -117,7 +117,7 @@ def exchange(panel, state, world=World(), *, net=None):
 
 def replay_exchange(panel, record, world=World()):
     """Independent check by editing the full integer table and routing each flow again."""
-    if (world.graph, world.strength, world.edges) != ("acs20", 1.0, ()):
+    if world.worker_changes or (world.graph, world.strength, world.edges) != ("acs20", 1.0, ()):
         raise ValueError("expected 2016–20 defaults")
     raw = flows()[2]
     rows = [list(row) for row in raw]

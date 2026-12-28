@@ -168,11 +168,11 @@ def worlds(world):
     """Fixed challenge set chosen without consulting outcomes."""
     return {
         "selected": world,
-        "acs20": replace(world, graph="acs20", strength=1.0, edges=()),
-        "acs15": replace(world, graph="acs15", strength=1.0, edges=()),
-        "half": replace(world, graph="acs20", strength=0.5, edges=()),
-        "none": replace(world, graph="none", edges=()),
-        "shuffle": replace(world, graph="shuffle", strength=1.0, edges=()),
+        "acs20": replace(world, graph="acs20", strength=1.0, edges=(), worker_changes=()),
+        "acs15": replace(world, graph="acs15", strength=1.0, edges=(), worker_changes=()),
+        "half": replace(world, graph="acs20", strength=0.5, edges=(), worker_changes=()),
+        "none": replace(world, graph="none", edges=(), worker_changes=()),
+        "shuffle": replace(world, graph="shuffle", strength=1.0, edges=(), worker_changes=()),
     }
 
 
@@ -279,10 +279,31 @@ def challenge(panel: Panel, state, world=World()):
 
     record["exchange"] = (
         exchange(panel, state, world)
-        if (world.graph, world.strength, world.edges) == ("acs20", 1.0, ())
+        if not world.worker_changes
+        and (world.graph, world.strength, world.edges) == ("acs20", 1.0, ())
         else None
     )
     record["probe"] = design(record)
+    if (
+        world.graph == "acs20"
+        and not world.worker_changes
+        and world.strength == 1
+        and not world.edges
+    ):
+        from .transport import stress
+
+        record["transport"] = {
+            key: stress(panel, state, world, scale=key, ceiling=cap)
+            for key, cap in [("relative", 1000), ("survey", 10000)]
+        }
+        if record["exchange"]:
+            e = record["exchange"]
+            e["world"] = replace(
+                world,
+                worker_changes=[
+                    (row["work"], row["home"], row["after"] - row["before"]) for row in e["cells"]
+                ],
+            ).encode()
     return record
 
 

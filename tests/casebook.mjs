@@ -62,4 +62,4 @@ for(quantum of book.bell){
  assert.ok(circuits().includes("Matched trials"));
 }
 `).runInContext(context);
-console.log(Object.keys(book.cases).length,"cases, 5 networks, 3 widths and",book.bell.length,"Bell settings passed fragment checks");
+console.log(Object.keys(book.cases).length,"cases, 5 standard networks plus available stress cases, 3 widths and",book.bell.length,"Bell settings passed fragment checks");

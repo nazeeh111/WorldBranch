@@ -36,10 +36,18 @@ def build(cases=CASES, *, directory=DATA):
         if panel.origin.current.released.isoformat() != day:
             raise ValueError("select a release date")
         variants = {}
-        for label, w in worlds(World()).items():
+        # Include concrete stress witnesses only when this origin has them.
+        pending = list(worlds(World()).items())
+        for label, w in pending:
             if label == "selected":
                 continue
             result = analyze(panel, state, w)
+            if label == "acs20":
+                tests = result["challenge"]["transport"].copy()
+                tests["rectangle"] = result["challenge"]["exchange"]
+                for name, v in tests.items():
+                    if v and v.get("world"):
+                        pending.append((name, World.read(v["world"])))
             receipt = cycle(day, state, w, directory=directory)
             variants[label] = {
                 "run": present(result),

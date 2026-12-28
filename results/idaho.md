@@ -23,13 +23,13 @@ The latest [ACS table](https://www.census.gov/data/tables/2020/demo/metro-micro/
 
 Reserving is strictly preferable above a net shift of +9.90 records relative to local evidence.
 
-**half reverses the action.** In a mixture of the two worlds, break-even puts 85.46% probability on the selected world. This is a sensitivity threshold, not a fitted probability.
+**half reverses the action.** In a mixture of the two worlds, break-even puts 85.46% probability on the selected world. This threshold is a sensitivity calculation.
 
 ## What to measure
 
 Compare excess filings linked from Oregon liability to Idaho residence with matched ordinary weeks. The selected network implies 10.3 additional records along this route. The half world implies 5.1. Repeat over comparable shocks. An aggregate revision cannot establish the route.
 
-With equal prior weights and 100 independent excess records, this hypothetical sample is worth $0.00 before collection costs. This assumes an identifiable excess cohort and a binomial signal. No such sample was observed.
+With equal prior weights and 100 independent excess records, this hypothetical sample is worth $0.00 before collection costs. This assumes an identifiable excess cohort and a binomial signal that only updates network weights. No such sample was observed.
 
 0–2 linked → wait · 3–100 linked → reserve.
 
@@ -43,6 +43,15 @@ A conditional four-cell exchange moving 446 workers per cell changes the reserva
 | WA | CA | 4,668 | 4,222 |
 | OR | ID | 5,898 | 5,452 |
 | OR | CA | 3,576 | 4,022 |
+
+## Simultaneous changes to the worker table
+
+Keep all work, home and diagonal counts and every positive corridor. Test integer changes on a grid of 0.01% of each cell’s scale.
+
+- First reversal at 7.33% of each route count. 88 cells change. New saving −$0.02.
+- First reversal at 57.26% of each survey scale. 47 cells change. New saving −$0.00.
+
+Survey scales use the root sum of squared county margins. The ranges are stress assumptions with no assigned probability.
 
 ## Settlement
 

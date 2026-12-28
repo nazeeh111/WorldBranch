@@ -30,3 +30,7 @@ The [source ZIP](../output/claims-arxiv.zip) was extracted into a fresh director
 | `output/pdf/claims.pdf` | `8a07c4d1695bc4d1487e41fa9c75736055e64fd2fe681435bb3af168a5c42482` |
 
 The [submission notes](../manuscripts/README.md) list the author and metadata decisions needed before upload.
+
+## Later software revisions
+
+The accepted paper packet names files from the replication revision and the linked [paper release](https://github.com/nazeeh111/WorldBranch/commit/c923ddc25c4d392e8bde1b241e7a42f15900efee). Later changes to archive loading, additional simulations, simultaneous commuting changes, and follow-up interviews are separate work. Use the linked revision to compare original review inputs. The later experiments have their own tests and do not expand the scope of the manuscript review.

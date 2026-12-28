@@ -23,15 +23,24 @@ The latest [ACS table](https://www.census.gov/data/tables/2020/demo/metro-micro/
 
 Reserving is strictly preferable above a net shift of +143.45 records relative to local evidence.
 
-**acs15 reverses the action.** In a mixture of the two worlds, break-even puts 5.13% probability on the selected world. This is a sensitivity threshold, not a fitted probability.
+**acs15 reverses the action.** In a mixture of the two worlds, break-even puts 5.13% probability on the selected world. This threshold is a sensitivity calculation.
 
 ## What to measure
 
 Compare excess filings linked from Oregon liability to Washington residence with matched ordinary weeks. The selected network implies 131.0 additional records along this route. The acs15 world implies 142.5. Repeat over comparable shocks. An aggregate revision cannot establish the route.
 
-With equal prior weights and 100 independent excess records, this hypothetical sample is worth $0.00 before collection costs. This assumes an identifiable excess cohort and a binomial signal. No such sample was observed.
+With equal prior weights and 100 independent excess records, this hypothetical sample is worth $0.00 before collection costs. This assumes an identifiable excess cohort and a binomial signal that only updates network weights. No such sample was observed.
 
 0–37 linked → wait · 38–100 linked → reserve.
+
+## Simultaneous changes to the worker table
+
+Keep all work, home and diagonal counts and every positive corridor. Test integer changes on a grid of 0.01% of each cell’s scale.
+
+- The action survives through 10% of each route count.
+- The action survives through 100% of each survey scale.
+
+Survey scales use the root sum of squared county margins. The ranges are stress assumptions with no assigned probability.
 
 ## Settlement
 

@@ -8,12 +8,14 @@ from .engine import Checkpoint, Tape, fork
 from .intake import advance
 from .ledger import Ledger, cycle
 from .quantum import Register, paired_noise
+from .transport import stress
 from .world import Contract, Panel, World
 
 __version__ = "0.1.0"
 __all__ = [
     "History",
     "advance",
+    "stress",
     "Origin",
     "Release",
     "as_of",

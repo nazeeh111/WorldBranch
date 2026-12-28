@@ -27,7 +27,7 @@ The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9
 | Was the original scored? | [Forecast and outcome pairing](../results/chronology.csv), [Washington](../results/washington.md), [open cohort](../results/open-2026-12-23.jsonl) |
 | Which model or compute policy helped? | [Protocol](../research/protocol.md), [study](../worldbranch/data/study.json), [paired rows](../results/forecasts.csv.gz), [allocation rows](../results/allocation.csv.gz), [CPU](../results/compute.json) |
 | Which models saw a peer estimate? | [Simulated interview traces](../results/interviews.jsonl), [scores](../results/voice-scores.csv), [padding](../results/padding.jsonl), [matched inputs](../results/matched.csv), [one-call and concentration checks](../results/matched.json), [allocating second opinions](second-look.md) |
-| How many comparisons can be certified? | [Screening](../results/screening.json), [sensitivity](../results/diagnostics.json), [four-cell changes](../results/rewiring.json), [service clearing](../results/pooling.json) |
+| How many comparisons can be certified? | [Screening](../results/screening.json), [sensitivity](../results/diagnostics.json), [four-cell changes](../results/rewiring.json), [simultaneous worker edits](network-limits.md), [service clearing](../results/pooling.json) |
 | What survived independent challenge? | [First review](../reviews/methods.md), [responses](../reviews/methods-disposition.md), [manuscript review](../reviews/paper.md), [resolution](../reviews/paper-disposition.md), [replication and PDF checks](../reviews/accepted.md) |
 
 ## Optional fresh model calls
@@ -57,7 +57,7 @@ worldbranch serve --port 8765
 python3 -m tests.live
 ```
 
-The installation needs setuptools and a local time-zone database. The live check opens a random loopback port temporarily. On hosts without loopback permissions, `tests/test_http.py` covers HTTP parsing and serialized responses in memory and the portable HTML opens without a port. The live API serves local files and recomputes decisions. Keep it on a trusted network. Use a private reverse proxy with access control and request limiting for any shared deployment. There is no server login or remote inference endpoint.
+For a source install, pip resolves the build backend. The prebuilt wheel needs no additional Python dependencies. The runtime uses a local IANA time-zone database. On a clean checkout with uv 0.11.20 installed, the [bundled build backend](https://docs.astral.sh/uv/concepts/build-backend/) supports `uv build --offline --wheel --out-dir dist`. Install the local file with `python3 -m pip install --no-index --no-deps dist/worldbranch-0.1.0-py3-none-any.whl`. The live check opens a random loopback port temporarily. On hosts without loopback permissions, `tests/test_http.py` covers HTTP parsing and serialized responses in memory and the portable HTML opens without a port. The live API serves local files and recomputes decisions. Keep it on a trusted network. Use a private reverse proxy with access control and request limiting for any shared deployment. There is no server login or remote inference endpoint.
 
 To make a book with your own dates use `python3 -m worldbranch export my-book.html --case 2026-07-02 WA --case 2026-12-23 NH`. Choose publication dates, not reference Saturdays. Each book embeds all chosen variants and their historical settlements for offline use. Hiding an outcome in the interface is a presentation feature. For blind forecasting, use the streaming SDK with separated release inputs.
 
