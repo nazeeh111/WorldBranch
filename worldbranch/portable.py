@@ -27,10 +27,12 @@ CASES = (
 )
 
 
-def build(cases=CASES):
-    book = {"catalog": catalog(), "cases": {}}
+def build(cases=CASES, *, directory=DATA):
+    book = {"catalog": catalog(directory), "cases": {}}
+    if not cases:
+        raise ValueError("choose at least one case")
     for day, state in cases:
-        panel = Panel(as_of(day))
+        panel = Panel(as_of(day, directory=directory))
         if panel.origin.current.released.isoformat() != day:
             raise ValueError("select a release date")
         variants = {}
@@ -38,7 +40,7 @@ def build(cases=CASES):
             if label == "selected":
                 continue
             result = analyze(panel, state, w)
-            receipt = cycle(day, state, w)
+            receipt = cycle(day, state, w, directory=directory)
             variants[label] = {
                 "run": present(result),
                 "settle": {
@@ -98,7 +100,7 @@ def inline(book):
     return source
 
 
-def export(path, cases=CASES):
-    payload = inline(build(cases))
+def export(path, cases=CASES, *, directory=DATA):
+    payload = inline(build(cases, directory=directory))
     with Path(path).open("x", encoding="utf8") as f:
         f.write(payload)

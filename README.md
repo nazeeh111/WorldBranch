@@ -6,6 +6,10 @@
 
 This is a self-hosted research studio and a Python SDK. The first world models 50 US states and the District of Columbia. Its target is the next report’s count of initial unemployment claims by residence. Staffing costs are illustrative and no intervention effect on claimants is identified.
 
+[![In Washington the expected saving crosses zero between two commuting assumptions. The switch occurs at 143.45 additional records.](docs/decision.png)](results/washington.md)
+
+**Washington, July 2, 2026.** The newer commuting table favors waiting by $135.02. The older one favors reserving by $7.30. Raising the reservation price one cent per slot removes that advantage. [Inspect the costs and the next report](results/washington.md).
+
 ## Start locally
 
 Use Python 3.11 or later with the IANA time-zone database. Run from the checkout. The core requires no downloads, model service or keys.
@@ -14,7 +18,7 @@ Use Python 3.11 or later with the IANA time-zone database. Run from the checkout
 python3 -m worldbranch serve
 ```
 
-Open [the studio](http://127.0.0.1:8765/). In **Washington, July 2, 2026**, change the network from 2016–20 to 2011–15. Waiting saves $135.02 in the newer world. Reserving saves just $7.30 in the older world. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision plus paired-error and phase-correction experiments.
+Open [the studio](http://127.0.0.1:8765/). Switch the network from 2016–20 to 2011–15, then inspect the paired shocks under **Branches**. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision plus paired-error and phase-correction experiments.
 
 ## Replay from the terminal
 
@@ -28,6 +32,8 @@ python3 -m worldbranch resolve results/open-2026-12-23.jsonl
 ```
 
 An ISO date means the end of that Eastern day. A timestamp needs an offset. The Washington report at 12:30 UTC contains 5,629 advance filings. The next report gives 5,671 by residence for the same week. Both actions see the same 26 historical shocks. The journal locks a single original per state and week, records its score and then ingests the release, atomically. Running the same cycle twice reuses the original. Use separate journals for independent exercises.
+
+To ingest one report into a new archive, run `python3 -m worldbranch advance original.json 20261188 july-replay` after issuing the Washington original above. Open the resulting prefix with `python3 -m worldbranch serve --data july-replay`. The [one-report guide](docs/data.md#add-one-release) also covers local source files, prospective scoring and recovery.
 
 ## Use the SDK
 

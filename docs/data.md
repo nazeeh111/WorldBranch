@@ -23,6 +23,32 @@ For an off-network reconstruction, stage PDFs as the document IDs plus `.pdf` in
 
 To extend the tape, preserve the original evidence directory. Put the new dated report beside the cached PDFs and rebuild all files into another empty folder without `--manifest`. Carry over the unchanged states and flows files. Run `python3 -m worldbranch resolve results/open-2026-12-23.jsonl --data rebuilt` to check original identities and score only an exact, already published next report. Do not replace the locked cohort.
 
+## Add one release
+
+Keep the original file intact. The new tape consists of the original release prefix plus one exact successor. For a full rehearsal with the two July reports, run these commands in the checkout.
+
+```sh
+python3 -m worldbranch issue 2026-07-02 WA -o july-original.json
+python3 -m worldbranch advance july-original.json 20261188 july-archive
+python3 -m worldbranch report 2026-07-02 WA --data july-archive --reveal
+python3 -m worldbranch export july.html --data july-archive --case 2026-07-02 WA --case 2026-07-09 WA
+python3 -m worldbranch serve --data july-archive
+```
+
+An eight-digit number selects an already archived report. To add an actual new publication, obtain the dated Department of Labor PDF or a faithful text extraction. Verify the document number and source, then name the file with its eight-digit document number followed by `.pdf` or `.txt`. The PDF path needs the optional `pypdf` package. A local file passes structural and accounting checks. These cannot authenticate its origin. The link in the receipt is inferred from the document number.
+
+For the outstanding cohort, once the report for the week ending December 26, 2026 is public, assign its path to `REPORT`. The repository contains no such outcome.
+
+```sh
+python3 -m worldbranch advance results/open-2026-12-23.jsonl "$REPORT" next-archive
+python3 -m worldbranch resolve results/open-2026-12-23.jsonl --data next-archive
+python3 -m worldbranch serve --data next-archive
+```
+
+The command first reconstructs the original from its prefix. A single exported snapshot is treated as a historical reconstruction. A prospective run needs all 51 chained originals, registration before the outcome, and an adjacent reference week. It scores the frozen distributions before updating the in-memory history. The receipt is written first, followed by the two CSV files and a final readiness record. A reader rejects a partial update or a changed file. A repeat checks completed bytes, adds only missing files and refuses any conflict. If the report is missing, out of order or late relative to a gap, the preceding original stays open. Run `python3 -m tests.update check-advance` to exercise interruption, conflict and retry.
+
+Use `--data` on subsequent commands to select the new release directory. The SDK keeps the shipped geographic tables. The studio opens at the latest release of an updated directory and labels the Experiments page as a separate, fixed historical study. A custom casebook with no `--case` defaults to Washington on the latest available date. The command leaves the installed data, old receipts and original forecasts unchanged.
+
 ## Commuting
 
 Use [2011–15](https://www.census.gov/data/tables/2015/demo/metro-micro/commuting-flows-2015.html) and [2016–20](https://www.census.gov/data/tables/2020/demo/metro-micro/commuting-flows-2020.html) ACS commuting flows, workers aged 16 or older. These are five-year estimates. Neither a work location nor a commuting route identifies a claim. The workbook metadata for the newer table dates to June 30, 2023. Both tabulations predate the study. No exact first-upload instant is inferred. The pipeline sums county cells by workplace and residence inside the 51-office population, excluding all outside destinations. Workers total 143,522,595 and 153,579,419 respectively. Both geographic sorts of the newer table must agree. The reconstruction checks three SHA-256 digests before reading. Pass `--mirror` to use the [archived public workbooks](https://github.com/LukeJamesMiller/SubstanceNet/tree/3161cad39e7e9b9e1ace96d50b6f2eb5414ba65b/snapshots/first-2025-12/row_55) used in this build. The mirror date is not a historical availability claim.

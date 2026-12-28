@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .archive import as_of, releases
+from .archive import WEEK, as_of, releases
 from .decision import analyze, issue
 from .engine import canonical
 from .geo import DATA, NAMES, STATES
@@ -23,12 +23,24 @@ LIMIT = 32768
 
 
 @lru_cache(maxsize=1)
-def catalog():
-    rows = [r.source for r in releases()]
+def catalog(directory=DATA):
+    docs = list(releases(directory=directory))
+    rows = [r.source for r in docs]
+    dates = []
+    pairs = 0
+    for previous, current in zip(docs, docs[1:]):
+        pairs += int(previous.week + WEEK == current.week)
+        if pairs >= 4:
+            dates.append(current.source)
+    if not dates:
+        raise ValueError("the studio needs four released week pairs")
+    available = [c["released_at"][:10] for c in dates]
+    custom = Path(directory).resolve() != DATA.resolve()
     return {
         "states": {s: NAMES[s] for s in STATES},
-        "dates": rows[4:],
-        "default": "2026-07-02",
+        "dates": dates,
+        "updated": custom,
+        "default": "2026-07-02" if not custom and "2026-07-02" in available else available[-1],
         "world": World().encode(),
         "first": rows[0],
         "total": len(rows),
@@ -36,10 +48,10 @@ def catalog():
 
 
 @lru_cache(maxsize=24)
-def panel(day):
-    if day not in {r["released_at"][:10] for r in catalog()["dates"]}:
+def panel(day, directory=DATA):
+    if day not in {r["released_at"][:10] for r in catalog(directory)["dates"]}:
         raise ValueError("choose a dated release")
-    return Panel(as_of(day))
+    return Panel(as_of(day, directory=directory))
 
 
 def overview(p, w):
@@ -80,7 +92,7 @@ def present_circuit(result):
     return {**result, "file": canonical(result)}
 
 
-def dispatch(route, options):
+def dispatch(route, options, directory=DATA):
     if not isinstance(options, dict):
         raise ValueError("expected object")
     if route == "bell":
@@ -94,7 +106,7 @@ def dispatch(route, options):
         from .pool import simulate
 
         return simulate(
-            panel(options["date"]),
+            panel(options["date"], directory),
             options["state"],
             graph=options.get("graph", "acs20"),
             price=options.get("price", 1002),
@@ -103,14 +115,14 @@ def dispatch(route, options):
     if route == "budget":
         from .budget import integrate
 
-        return integrate(panel(options["date"]), options.get("budget", 738))
+        return integrate(panel(options["date"], directory), options.get("budget", 738))
     if route not in {"run", "settle", "report", "portfolio"}:
         raise ValueError("unknown operation")
     day = options["date"]
     state = options["state"]
     position(state)
     w = World.read(options.get("world", {}))
-    p = panel(day)
+    p = panel(day, directory)
     if route == "run":
         return present(analyze(p, state, w))
     if route == "portfolio":
@@ -118,14 +130,15 @@ def dispatch(route, options):
     if options.get("id") != issue(p, state, w).id:
         raise ValueError("original changed, reload its forecast")
     if route == "settle":
-        rec = cycle(day, state, w)
+        rec = cycle(day, state, w, directory=directory)
         return {k: rec[k] for k in ("case", "mode", "status", "forecast_id", "settlement", "order")}
-    settled = cycle(day, state, w) if options.get("reveal") is True else None
+    settled = cycle(day, state, w, directory=directory) if options.get("reveal") is True else None
     return {"text": report(analyze(p, state, w), settled)}
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "WorldBranch"
+    directory = DATA
 
     def send(self, body, status=200, mime="application/json"):
         payload = body if isinstance(body, bytes) else canonical(body).encode()
@@ -145,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/api/catalog":
-            return self.send(catalog())
+            return self.send(catalog(self.directory))
         if path == "/api/extra":
             file = DATA / "comparisons.json"
             return self.send(file.read_bytes() if file.exists() else {})
@@ -171,14 +184,20 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= LIMIT:
                 return self.send({"error": "body size outside limit"}, 413)
-            result = dispatch(self.path[5:], json.loads(self.rfile.read(size)))
+            result = dispatch(self.path[5:], json.loads(self.rfile.read(size)), self.directory)
             self.send(result)
         except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as e:
             self.send({"error": str(e)[:200]}, 400)
 
 
-def serve(host="127.0.0.1", port=8765):
-    with ThreadingHTTPServer((host, port), Handler) as server:
+def serve(host="127.0.0.1", port=8765, *, directory=DATA):
+    root = Path(directory).resolve()
+    catalog(root)
+
+    class Studio(Handler):
+        directory = root
+
+    with ThreadingHTTPServer((host, port), Studio) as server:
         print(f"WorldBranch at http://{host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()

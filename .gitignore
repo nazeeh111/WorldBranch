@@ -24,3 +24,10 @@ cache/
 *.out
 original.json
 branches.json
+check-advance/
+july-archive/
+july-replay/
+next-archive/
+july-original.json
+july.html
+noise-trials.json

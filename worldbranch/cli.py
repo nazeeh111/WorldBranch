@@ -53,9 +53,14 @@ def main(argv=None):
     p = command("resolve", "rebuild prospective locks, then score only published outcomes")
     p.add_argument("file", type=Path)
     p.add_argument("--through")
+    p = command("advance", "score a locked issue or cohort, then publish the next prefix")
+    p.add_argument("original", type=Path)
+    p.add_argument("report", help="eight-digit archived document or new DOL .txt/.pdf path")
+    p.add_argument("destination", type=Path)
     p = command("audit", "verify the local event journal")
     p.add_argument("file", type=Path)
     p = commands.add_parser("export", help="write a portable, offline HTML casebook")
+    p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("file", type=Path)
     p.add_argument("--case", nargs=2, action="append", metavar=("DATE", "STATE"))
     p = command("depend", "test the complete range of joint rates for two binary events")
@@ -94,6 +99,7 @@ def main(argv=None):
     p.add_argument("state")
     command("timeline", "list available release dates")
     p = commands.add_parser("serve", help="open a local studio server")
+    p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--host", choices=["127.0.0.1", "0.0.0.0"], default="127.0.0.1")
     args = ap.parse_args(argv)
@@ -102,12 +108,17 @@ def main(argv=None):
         if cmd == "serve":
             from .server import serve
 
-            serve(args.host, args.port)
+            serve(args.host, args.port, directory=args.data)
             return
         if cmd == "export":
             from .portable import CASES, export
 
-            export(args.file, args.case or CASES)
+            chosen = args.case or CASES
+            if args.data != DATA and not args.case:
+                from .server import catalog
+
+                chosen = [(catalog(args.data)["default"], "WA")]
+            export(args.file, chosen, directory=args.data)
             return
         if cmd in ("pool", "rewire"):
             from .pool import simulate
@@ -170,6 +181,10 @@ def main(argv=None):
             result = publish(args.date, args.file, db=args.db, directory=args.data)
         elif cmd == "resolve":
             result = inspect_open(args.file, directory=args.data, through=args.through)
+        elif cmd == "advance":
+            from .intake import advance
+
+            result = advance(args.original, args.report, args.destination, directory=args.data)
         elif cmd == "audit":
             if not args.file.is_file():
                 raise ValueError("missing journal")

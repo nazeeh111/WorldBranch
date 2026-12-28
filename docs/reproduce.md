@@ -9,6 +9,7 @@ python3 -m unittest discover -v
 node tests/casebook.mjs
 node tests/session.mjs output/casebook.html check-downloads
 python3 -m tests.downloads check-downloads
+python3 -m tests.update check-advance
 python3 -m worldbranch report 2026-07-02 WA --reveal
 python3 -m worldbranch replay 2026-07-02 WA -o branches.json
 python3 -m research.rebuild check-run
@@ -59,3 +60,7 @@ python3 -m tests.live
 The installation needs setuptools and a local time-zone database. The live check opens a random loopback port temporarily. On hosts without loopback permissions, `tests/test_http.py` covers HTTP parsing and serialized responses in memory and the portable HTML opens without a port. The live API serves local files and recomputes decisions. Keep it on a trusted network. Use a private reverse proxy with access control and request limiting for any shared deployment. There is no server login or remote inference endpoint.
 
 To make a book with your own dates use `python3 -m worldbranch export my-book.html --case 2026-07-02 WA --case 2026-12-23 NH`. Choose publication dates, not reference Saturdays. Each book embeds all chosen variants and their historical settlements for offline use. Hiding an outcome in the interface is a presentation feature. For blind forecasting, use the streaming SDK with separated release inputs.
+
+## The decision graphic
+
+The README uses a rasterized crop of Figure 1 in the verified paper. With Poppler installed, regenerate it in a new file using `pdftoppm -f 1 -l 1 -singlefile -scale-to 2100 -x 225 -y 1140 -W 1176 -H 438 -png output/pdf/claims.pdf decision`.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
@@ -82,42 +83,61 @@ class Release:
 def releases(through=None, directory: Path = DATA) -> Iterator[Release]:
     """Validate tables as they become visible. Do not parse future outcome rows."""
     cutoff = instant(through) if through is not None else None
-    seen = set()
-    last = None
     directory = Path(directory)
+    _check_publication(directory)
     with (
         (directory / "releases.csv").open(encoding="utf8") as index,
         (directory / "claims.csv").open(encoding="utf8") as data,
     ):
-        if data.readline().strip() != "document,state,advance,prior,stars,prior_stars":
-            raise ValueError("invalid claims header")
-        for record in csv.DictReader(index):
-            released = date.fromisoformat(record["release"])
-            if cutoff and datetime.combine(released, time(8, 30), EASTERN) > cutoff:
-                return
-            week = date.fromisoformat(record["week"])
-            doc = record["document"]
-            if doc in seen or (last and week <= last):
-                raise ValueError(f"duplicate or unordered release {doc}")
-            seen.add(doc)
-            last = week
-            chunk = [data.readline() for _ in NAMES]
-            fingerprint = sha256("".join(chunk).encode()).hexdigest()
-            if fingerprint != record["table_sha256"]:
-                raise ValueError(f"table digest mismatch for {doc}")
-            table = {}
-            for state, row in zip(NAMES, csv.reader(chunk), strict=True):
-                if row[:2] != [doc, state] or len(row) != 6:
-                    raise ValueError(f"misaligned {state} row for {doc}")
-                table[state] = tuple(map(int, row[2:]))
-                if min(table[state]) < 0 or max(table[state][2:]) > 2:
-                    raise ValueError("invalid counts or estimate markers")
-            for i, key in enumerate(("us_advance", "us_prior")):
-                if sum(r[i] for r in table.values()) != int(record[key]):
-                    raise ValueError(f"{key} fails reconciliation")
-            yield Release(released, week, doc, fingerprint, *zip(*(table[s] for s in STATES)))
-        if data.readline():
-            raise ValueError("claims outside the manifest")
+        yield from _records(index, data, cutoff)
+
+
+def _check_publication(directory):
+    receipt = directory / "worldbranch-scores.json"
+    marker = directory / "worldbranch-ready.json"
+    if not receipt.exists() and not marker.exists():
+        return
+    if not marker.is_file():
+        raise ValueError("incomplete archive, resume the original advance command")
+    checks = json.loads(marker.read_text(encoding="utf8"))["sha256"]
+    for name in ("worldbranch-scores.json", "claims.csv", "releases.csv"):
+        path = directory / name
+        if not path.is_file() or sha256(path.read_bytes()).hexdigest() != checks[name]:
+            raise ValueError("publication member missing or changed: " + name)
+
+
+def _records(index, data, cutoff):
+    seen = set()
+    last = None
+    if data.readline().strip() != "document,state,advance,prior,stars,prior_stars":
+        raise ValueError("invalid claims header")
+    for record in csv.DictReader(index):
+        released = date.fromisoformat(record["release"])
+        if cutoff and datetime.combine(released, time(8, 30), EASTERN) > cutoff:
+            return
+        week = date.fromisoformat(record["week"])
+        doc = record["document"]
+        if doc in seen or (last and week <= last):
+            raise ValueError(f"duplicate or unordered release {doc}")
+        seen.add(doc)
+        last = week
+        chunk = [data.readline() for _ in NAMES]
+        fingerprint = sha256("".join(chunk).encode()).hexdigest()
+        if fingerprint != record["table_sha256"]:
+            raise ValueError(f"table digest mismatch for {doc}")
+        table = {}
+        for state, row in zip(NAMES, csv.reader(chunk), strict=True):
+            if row[:2] != [doc, state] or len(row) != 6:
+                raise ValueError(f"misaligned {state} row for {doc}")
+            table[state] = tuple(map(int, row[2:]))
+            if min(table[state]) < 0 or max(table[state][2:]) > 2:
+                raise ValueError("invalid counts or estimate markers")
+        for i, key in enumerate(("us_advance", "us_prior")):
+            if sum(r[i] for r in table.values()) != int(record[key]):
+                raise ValueError(f"{key} fails reconciliation")
+        yield Release(released, week, doc, fingerprint, *zip(*(table[s] for s in STATES)))
+    if data.readline():
+        raise ValueError("claims outside the manifest")
 
 
 @dataclass(frozen=True)

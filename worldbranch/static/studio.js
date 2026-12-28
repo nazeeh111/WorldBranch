@@ -83,7 +83,7 @@ function download(name,text,type="application/json"){
   a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function chrome(){
-  $("#mode").textContent=book?"Offline casebook":"Local session";
+  $("#mode").textContent=book?"Offline casebook":cat.updated?"Local archive":"Local session";
   $("#nav").innerHTML=Object.keys(iconPaths).filter(v=>!book||v!=="Offices").map(v=>
     `<button data-go="${v}" ${page===v?'aria-current="page"':""}>${icon(v)}${v}</button>`).join("");
   $("#page").textContent=page;
@@ -355,7 +355,7 @@ function experiments(){
    ${table(["Offices","Cases","Full","Local"],["high","low","marked","zero","plain"].map(k=>[k,num(s.groups[k].network.n),num(s.groups[k].network.absolute,1),num(s.groups[k].local.absolute,1)]))}`);
   const calib=panel(`<h2>Calibration</h2><p class="hint">Full transfers. Compare each bin’s mean probability with the observed frequency.</p>
      ${table(["Forecast","Observed","Cases"],s.main.network.bins.map(b=>[b.n?pct(b.p):"—",b.n?pct(b.rate):"—",num(b.n)]))}`);
-  return title("Held-out results",num(s.main.network.n)+" office decisions · "+s.weeks+" dates · "+dateText(s.start)+" to "+dateText(s.end))+
+  return title("Held-out results","Published study · "+num(s.main.network.n)+" office decisions · "+s.weeks+" dates · "+dateText(s.start)+" to "+dateText(s.end))+
     stack(scoreTable,`<div class="twocol">${calib}${groups}</div>`,controls,additional());
 }
 
@@ -594,7 +594,11 @@ let mobile=isMobile();
 window.addEventListener("resize",()=>{if(data&&!loading&&isMobile()!==mobile){mobile=isMobile();render().catch(error)}});
 async function start(){
   cat=await api("catalog");world=cat.world;
-  if(book){
+  if(!book){
+    day=cat.default;
+    const days=new Set(cat.dates.map(item=>item.released_at.slice(0,10)));
+    cases=cases.filter(item=>days.has(item.slice(0,10)));
+  }else{
     const rank=v=>cases.includes(v)?cases.indexOf(v):999;
     cases=Object.keys(book.cases).sort((a,b)=>rank(a)-rank(b));
     [day,office]=cases[0].split("/");

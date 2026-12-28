@@ -5,6 +5,7 @@ from .budget import integrate
 from .decision import analyze, challenge, interview, issue, replay, score
 from .dependence import depend
 from .engine import Checkpoint, Tape, fork
+from .intake import advance
 from .ledger import Ledger, cycle
 from .quantum import Register, paired_noise
 from .world import Contract, Panel, World
@@ -12,6 +13,7 @@ from .world import Contract, Panel, World
 __version__ = "0.1.0"
 __all__ = [
     "History",
+    "advance",
     "Origin",
     "Release",
     "as_of",
