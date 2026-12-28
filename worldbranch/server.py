@@ -112,6 +112,13 @@ def dispatch(route, options, directory=DATA):
             price=options.get("price", 1002),
             seed=options.get("seed", 1701),
         )
+    if route == "bands":
+        from .bands import bands
+
+        p = panel(options["date"], directory)
+        if len(p.origin.pairs) < 26:
+            return {"status": "warming up"}
+        return bands(options["date"], options["state"], directory=directory)
     if route == "budget":
         from .budget import integrate
 

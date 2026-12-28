@@ -23,6 +23,13 @@ def assemble(root=Path("results")):
         "matched": effort["arms"]["direct"]["matched_to_interaction"],
         "schedules": effort["random_schedules"],
     }
+    summary = get("bands.json")
+    data["bands"] = {
+        m: {
+            k: {name: r[name] for name in ("all", "marked", "high", "low")} for k, r in rows.items()
+        }
+        for m, rows in summary["models"].items()
+    }
     return data
 
 

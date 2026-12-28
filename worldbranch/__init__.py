@@ -1,6 +1,7 @@
 """WorldBranch. No network, paid service or data download on import."""
 
 from .archive import History, Origin, Release, as_of, releases
+from .bands import bands
 from .budget import integrate
 from .decision import analyze, challenge, interview, issue, replay, score
 from .dependence import depend
@@ -15,6 +16,7 @@ from .world import Contract, Panel, World
 __version__ = "0.1.0"
 __all__ = [
     "History",
+    "bands",
     "advance",
     "stress",
     "market",

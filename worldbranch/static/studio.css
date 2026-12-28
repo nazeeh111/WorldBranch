@@ -189,3 +189,5 @@ td.changed{color:var(--teal);font-weight:600}
 #noise-edit summary{cursor:pointer;color:var(--ink);font-weight:500}
 #noise-edit .controls{flex-wrap:wrap}
 .program-path{background:var(--raised);border-left:3px solid var(--teal);padding:12px 14px;line-height:1.9;font-size:13px;overflow-wrap:anywhere}
+.after{margin-top:var(--gap)}
+.panel p,.panel small{overflow-wrap:anywhere}

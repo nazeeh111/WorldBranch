@@ -99,6 +99,9 @@ def main(argv=None):
     p.add_argument("--graph", choices=["acs20", "acs15", "none", "shuffle"], default="acs20")
     p.add_argument("--price", type=int, default=1002)
     p.add_argument("--seed", type=int, default=1701)
+    p = command("bands", "compare original and past-error workload intervals")
+    p.add_argument("date")
+    p.add_argument("state")
     p = command("stress", "search all feasible integer edits with fixed state margins")
     p.add_argument("date")
     p.add_argument("state")
@@ -133,7 +136,11 @@ def main(argv=None):
                 chosen = [(catalog(args.data)["default"], "WA")]
             export(args.file, chosen, directory=args.data)
             return
-        if cmd == "stress":
+        if cmd == "bands":
+            from .bands import bands
+
+            result = bands(args.date, args.state.upper(), directory=args.data)
+        elif cmd == "stress":
             from .transport import stress
             from .world import Panel
 

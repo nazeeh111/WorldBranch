@@ -14,6 +14,7 @@ from worldbranch.receipts import inspect_open
 
 from . import (
     assemble,
+    calibration,
     diagnostics,
     evaluate,
     matched,
@@ -69,6 +70,12 @@ def run(out):
         same(
             json.loads(json.dumps(data)), json.loads((RESULTS / (stem + ".json")).read_text()), stem
         )
+    calibration.write(out)
+    same(
+        (out / "bands.json").read_bytes(), (RESULTS / "bands.json").read_bytes(), "past-error bands"
+    )
+    with gzip.open(RESULTS / "bands.csv.gz") as f:
+        same((out / "bands.csv").read_bytes(), f.read(), "interval scores")
     inputs = out / "recorded"
     inputs.mkdir()
     for line in (RESULTS / "interviews.jsonl").read_text().splitlines():

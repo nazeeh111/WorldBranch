@@ -103,7 +103,11 @@ async function flow(offline){
     await click({go:page});
     assert.equal(element("#page").textContent,page);
     assert.doesNotMatch(view(),/NaN|undefined|Infinity/);
-    if(page==="Experiments")assert.match(view(),/First call only/);
+    if(page==="Experiments"){
+      assert.match(view(),/First call only/);
+      assert.match(view(),/Flagged width/);
+    }
+    if(page==="Timeline")assert.match(view(),/Same flag/);
     if(page==="Service pool"){
       await change("aid","shuffle");
       assert.equal(inspect("pool.graph"),"shuffle");

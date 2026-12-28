@@ -8,6 +8,7 @@ from base64 import b64encode
 from pathlib import Path
 
 from .archive import as_of
+from .bands import extract, stream
 from .decision import analyze, worlds
 from .engine import canonical
 from .geo import DATA
@@ -63,6 +64,13 @@ def build(cases=CASES, *, directory=DATA):
             g: simulate(panel, state, graph=g) for g in ("acs20", "acs15", "none", "shuffle")
         }
         book["cases"][day + "/" + state] = variants
+    book["bands"] = {}
+    chosen = {day for day, state in cases}
+    for data in stream(max(chosen), directory):
+        if data["day"] in chosen:
+            for day, state in cases:
+                if day == data["day"]:
+                    book["bands"][day + "/" + state] = extract(data, state)
     book["market"] = example()
     book["bell"] = [present_circuit(bell(dephase=q, shots=128)) for q in (0, 0.08, 0.25, 0.40, 0.5)]
     book["noise"] = []

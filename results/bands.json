@@ -1,0 +1,1913 @@
+{
+  "clocks": [
+    {
+      "day": "2025-01-02",
+      "history_head": "d98fc02dbc93d38052e3569ae612b5204609b5b9c287931b105a46636f1c4845",
+      "last_used": {
+        "document": "20242633",
+        "released_at": "2025-01-02T13:30:00Z",
+        "table": "b2f3feedbd5609518ec9517f6a4bf8a93934bbc4e87aa389153d16dfa84f03e2",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20242633.pdf",
+        "week": "2024-12-28"
+      },
+      "panel": "cea1b23529b61348cdea82a443d094685377ad8fb1e86ee7ef407ab7d9d1e97f",
+      "reports": 26
+    },
+    {
+      "day": "2025-01-08",
+      "history_head": "4f8d63fb763de8e182c8b362063e8c7affe264f806b7ab103db08a814879ea64",
+      "last_used": {
+        "document": "20250012",
+        "released_at": "2025-01-08T13:30:00Z",
+        "table": "6b86e2478f76932adcbc57f2cde8117678049232689cbaa7ff94feaa249f0b85",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250012.pdf",
+        "week": "2025-01-04"
+      },
+      "panel": "215d24cc190cb7c718ca3ca79bf6e6cea67c2cdffdc5ad04d9dbc206aa6e5ae1",
+      "reports": 27
+    },
+    {
+      "day": "2025-01-16",
+      "history_head": "f830b02ebc1c53d263a76407029bdd437394a34c09fb2f553aabbb8f8fb15b0f",
+      "last_used": {
+        "document": "20250048",
+        "released_at": "2025-01-16T13:30:00Z",
+        "table": "183744f8ca6bf15ba42f0834a8e147ccffc27564330662dfe11128c767711467",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250048.pdf",
+        "week": "2025-01-11"
+      },
+      "panel": "ad69ebf0c5e77fb4f9a43932322ae0cb59f03d4535bb16a31c595eb44a88b9d7",
+      "reports": 28
+    },
+    {
+      "day": "2025-01-23",
+      "history_head": "a6b588deabb444b5d35954e8440152b2ca868ce98a421371217272272b342529",
+      "last_used": {
+        "document": "20250090",
+        "released_at": "2025-01-23T13:30:00Z",
+        "table": "660b76ec429a18503cd42a0a91907053b7f6183d65e7fd67d7c38f3f773355c6",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250090.pdf",
+        "week": "2025-01-18"
+      },
+      "panel": "f1cab779e87edf90ac86c13861d5ca294900dc711faa2fb63030ba2b8657a55a",
+      "reports": 29
+    },
+    {
+      "day": "2025-01-30",
+      "history_head": "910db7ae7fc3c33351f510ac0c44e4a547df53d753a72b80ea93a660a4de6286",
+      "last_used": {
+        "document": "20250121",
+        "released_at": "2025-01-30T13:30:00Z",
+        "table": "04dce2017d4a154b00cf96a7f99dce296c2f4c4dc0e13c79e6f8e3bed7a5a0e7",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250121.pdf",
+        "week": "2025-01-25"
+      },
+      "panel": "15ff8fb2b208f9a1c10186b03aa97d625939be9050d9e736f97349fc26001603",
+      "reports": 30
+    },
+    {
+      "day": "2025-02-06",
+      "history_head": "4e02937366c7debf4b71d393e41bd04266ac3aef4c0e501befbee3e3d6c92187",
+      "last_used": {
+        "document": "20250170",
+        "released_at": "2025-02-06T13:30:00Z",
+        "table": "cffc2c0f159d322fe1fc84ab580008b6ac119843d46fcf6cb3038c654b1b6b1c",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250170.pdf",
+        "week": "2025-02-01"
+      },
+      "panel": "f0b959b71673f22eaaeb0e7d9f4b9f573a5c4190e69f84b2071e25b520ab7f7b",
+      "reports": 31
+    },
+    {
+      "day": "2025-02-13",
+      "history_head": "26b520dc65b77ded5bfe1e1a373ea22663c427de688231c00ee0dfac9768fed8",
+      "last_used": {
+        "document": "20250208",
+        "released_at": "2025-02-13T13:30:00Z",
+        "table": "a4bec78ec6cd1c66bb47272711937b0fa2e35d6d5739ca6ed934cb998ddebf04",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250208.pdf",
+        "week": "2025-02-08"
+      },
+      "panel": "3b61ddd1d669ff8b6760f0955428017c3a8081d36069127ca7121c5f9abb0140",
+      "reports": 32
+    },
+    {
+      "day": "2025-02-20",
+      "history_head": "c4d71d7169fc183f095ada96c2e06f30c386204168cd394f705971bc8280daa9",
+      "last_used": {
+        "document": "20250235",
+        "released_at": "2025-02-20T13:30:00Z",
+        "table": "33e4ddc30f2fb99ef53cf813e5f164d27425f833a222fef63610ac34192cba3e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250235.pdf",
+        "week": "2025-02-15"
+      },
+      "panel": "2b7858fb63a43331c88ed0cbbd61ec94ab29c212de7822bbb0548ed7720430fe",
+      "reports": 33
+    },
+    {
+      "day": "2025-02-27",
+      "history_head": "9ee9e63312f340ea765f14f37b7cbed9fa62999891e3b5322693e6f4e9efb245",
+      "last_used": {
+        "document": "20250280",
+        "released_at": "2025-02-27T13:30:00Z",
+        "table": "853623165bebf26c3e360f1d5c5e6a6e84ddd56bf753ccde8e82b5ca0ffc845e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250280.pdf",
+        "week": "2025-02-22"
+      },
+      "panel": "8340b4cf91351cf071ca2e3442fbb7b0e3c1646a589ffa900178e5a71ef78508",
+      "reports": 34
+    },
+    {
+      "day": "2025-03-06",
+      "history_head": "d6d376b276962a7b160152b7cfd3d45e00c11b78bf01b13c3167fc58b1393bcc",
+      "last_used": {
+        "document": "20250323",
+        "released_at": "2025-03-06T13:30:00Z",
+        "table": "62d03845c5c9bfe898f51209e5ce4a3e246389997b52034eccfbf793dd75401f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250323.pdf",
+        "week": "2025-03-01"
+      },
+      "panel": "5aa61f86fd6f6137e7583951011592a762faccde9024c41e79f3f60dbef90254",
+      "reports": 35
+    },
+    {
+      "day": "2025-03-13",
+      "history_head": "68a3450947e9dd2127bcbb195a17aaea2a7bcea6dbe5a43dbf0f266e9fa9ff10",
+      "last_used": {
+        "document": "20250363",
+        "released_at": "2025-03-13T12:30:00Z",
+        "table": "083c86d2b4c98690e0c0b338d164e434275b049649a9f7ec50945f4c1beaac3e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250363.pdf",
+        "week": "2025-03-08"
+      },
+      "panel": "533e2e0d76d189031d416fad42d0d082deddddc50bfd4fb275f7d1cf604ce6e6",
+      "reports": 36
+    },
+    {
+      "day": "2025-03-20",
+      "history_head": "dbc106456c722715e00ef9dbce3eed721fd43a2e135e189a3e441d459f0a1677",
+      "last_used": {
+        "document": "20250401",
+        "released_at": "2025-03-20T12:30:00Z",
+        "table": "4c4826219afcb254df3d7f8c5245b5390f832eb8a64c27ecfad6644f4eb382c9",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250401.pdf",
+        "week": "2025-03-15"
+      },
+      "panel": "34ef9b98796f0e975cff96868d5e172b1dc3b1375ac15ba1b27678b129b131f7",
+      "reports": 37
+    },
+    {
+      "day": "2025-03-27",
+      "history_head": "4dac45cf87df6c2b8fc52df5ae312042f4f80fb92792524278818b8a96e4926e",
+      "last_used": {
+        "document": "20250439",
+        "released_at": "2025-03-27T12:30:00Z",
+        "table": "1a1be0147c70b8c31fc735f6f2d9afc2ca5f4a0f1931b7f0ff9f728fcf1bcdce",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250439.pdf",
+        "week": "2025-03-22"
+      },
+      "panel": "53969622c53a1a516b5e54952c8b1e30d386b306bbec88c1296cb7af1fba4631",
+      "reports": 38
+    },
+    {
+      "day": "2025-04-03",
+      "history_head": "af8a5e9338985f7b87e932bbd8b5b8ce77e83dcb701544a9777b5d101255688c",
+      "last_used": {
+        "document": "20250454",
+        "released_at": "2025-04-03T12:30:00Z",
+        "table": "4da49812951b7a2175a278237836e550ccc035fdab4df8f93ce9c18965a916c6",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250454.pdf",
+        "week": "2025-03-29"
+      },
+      "panel": "04b0ab2ec52b408e2289a93366928b606ad1e4d56aa3406f67c746241677b2fd",
+      "reports": 39
+    },
+    {
+      "day": "2025-04-10",
+      "history_head": "a45ecb07467c26d988c754b803802feddd5eddb7031c62e7da921ff5a7f9f7af",
+      "last_used": {
+        "document": "20250478",
+        "released_at": "2025-04-10T12:30:00Z",
+        "table": "867e8cae2974981f8a28122114f786c2b1d97edef3a3226052811ba97bab90b1",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250478.pdf",
+        "week": "2025-04-05"
+      },
+      "panel": "4671be65dc9b51e247e2fabf5fd54f6c0d882e989c13747dae408574633ce17f",
+      "reports": 40
+    },
+    {
+      "day": "2025-04-17",
+      "history_head": "7a56c7d70f0e15a745908ac88e0e3437e68d16261a0e68304ed89c6974f210d6",
+      "last_used": {
+        "document": "20250512",
+        "released_at": "2025-04-17T12:30:00Z",
+        "table": "0a52219f8927226a19a3c9b5466c7f58288377ec0a9f9716e87df9536d074b1f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250512.pdf",
+        "week": "2025-04-12"
+      },
+      "panel": "484090d4b945cb56899bc6f85ab02d0d68e23caec2f530ffc472814e165cfe25",
+      "reports": 41
+    },
+    {
+      "day": "2025-04-24",
+      "history_head": "7df9cf592694790416e9879bf8d6f682caa7a5e50440307c4d094e7787fa2ed0",
+      "last_used": {
+        "document": "20250630",
+        "released_at": "2025-04-24T12:30:00Z",
+        "table": "7e836b76513c5140446aaa8fa44db060007b57bce474ebc894afb3cb99827784",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250630.pdf",
+        "week": "2025-04-19"
+      },
+      "panel": "27bda894ebdb608dcb54f0af3a4089287543ad3b271f8bb567aeb051c7dd4dc2",
+      "reports": 42
+    },
+    {
+      "day": "2025-05-01",
+      "history_head": "9e555a31493b62260ae84a9c6d08a9818d6134154015db313d36d9ff235552cc",
+      "last_used": {
+        "document": "20250689",
+        "released_at": "2025-05-01T12:30:00Z",
+        "table": "7965fce8569a38504bc6a0186ca5437411956a249356dfd8a9eed39931b7cd6f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250689.pdf",
+        "week": "2025-04-26"
+      },
+      "panel": "e4689cc12eb1667523fc8fa7ad245d7016c43b8eb9939b57108875508110b9d4",
+      "reports": 43
+    },
+    {
+      "day": "2025-05-08",
+      "history_head": "05c191127af641c098754445a79c8cbb04eb4d086a3d3b92c64e6c0abb28e1fc",
+      "last_used": {
+        "document": "20250742",
+        "released_at": "2025-05-08T12:30:00Z",
+        "table": "3e750d1cb723e21185ece851358279d4d82e7616e95bc54810ea1f0c84d9439d",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250742.pdf",
+        "week": "2025-05-03"
+      },
+      "panel": "81e77e6a42c7d52077628b7c8e9351df84d4f99fb0761f2af6581d0bc2dddccf",
+      "reports": 44
+    },
+    {
+      "day": "2025-05-15",
+      "history_head": "52e8006fe5c7d305993fedb3c909c648337dfa4efcbbe7a2aec9665f03681ec3",
+      "last_used": {
+        "document": "20250838",
+        "released_at": "2025-05-15T12:30:00Z",
+        "table": "dc3c08ae1c5520549acd3a672a87c4d2aa7475caed70730a801b3eb74292f180",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250838.pdf",
+        "week": "2025-05-10"
+      },
+      "panel": "ebb08d28089eb921431d3ff973c2480ad116fbbf0d04f8b725ba6145a42a39f1",
+      "reports": 45
+    },
+    {
+      "day": "2025-05-22",
+      "history_head": "58fe69c4afec2876d03dd517a043d98b9f3ac88ac22b22377a70f783d5838681",
+      "last_used": {
+        "document": "20250894",
+        "released_at": "2025-05-22T12:30:00Z",
+        "table": "c8c52d8b5ce87f866882c7a9bf2d91eaf3d719e1ee35d7b5ebd81596757da5c2",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250894.pdf",
+        "week": "2025-05-17"
+      },
+      "panel": "0ca4cb54b7c2edb26f3b1ca7bc6c47a329b1f5ab8a9d8aab0f20c03adb25bdbb",
+      "reports": 46
+    },
+    {
+      "day": "2025-05-29",
+      "history_head": "45ae4282663ef85692b60e2b38af4b0a8d1722ba9c7af5444f89efb9dabf0094",
+      "last_used": {
+        "document": "20250914",
+        "released_at": "2025-05-29T12:30:00Z",
+        "table": "3164da78cb2f72d9c2db163d6b7bc45147fa460bf7510eddb41d18a283ce63db",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250914.pdf",
+        "week": "2025-05-24"
+      },
+      "panel": "4af9e59748de4007792d16af7a2d817bbc01180e3de6cb842b601801f3c37682",
+      "reports": 47
+    },
+    {
+      "day": "2025-06-05",
+      "history_head": "eebe46880d5275b99f225649d318e9de5f6d3f94ebaf371ac39cefdfd78b89fe",
+      "last_used": {
+        "document": "20250942",
+        "released_at": "2025-06-05T12:30:00Z",
+        "table": "3ca057df2596e18dcfe254eb77f8ee36e8323e6ba9c5903e53eaabaac3b9dd8d",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250942.pdf",
+        "week": "2025-05-31"
+      },
+      "panel": "b5566473597383e0280f63d436d24192ff62eadd3985f0f57f783e2e6712aed8",
+      "reports": 48
+    },
+    {
+      "day": "2025-06-12",
+      "history_head": "269e28ad21b2190f0a772c56fcb50456565e20bbd35b6de8dc4a34ef7ffd94a5",
+      "last_used": {
+        "document": "20250992",
+        "released_at": "2025-06-12T12:30:00Z",
+        "table": "3b6f7b001a92edf41306a19f96361e2453a61c0550b35982862d3c7c1567066b",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20250992.pdf",
+        "week": "2025-06-07"
+      },
+      "panel": "5d1544341b932f40ccfc47a8986ee972a6661396f34bcb38ae3d8a84cae7e30c",
+      "reports": 49
+    },
+    {
+      "day": "2025-06-18",
+      "history_head": "176f52e4d6759e7e6048cae27e6c22219344c57775578a4ce3644f46486d7757",
+      "last_used": {
+        "document": "20251047",
+        "released_at": "2025-06-18T12:30:00Z",
+        "table": "7f4548beb2df63c52f5803164f22ad17e76aa231c16673379ceee964bd81ddf2",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251047.pdf",
+        "week": "2025-06-14"
+      },
+      "panel": "ef5442dc9cbae2971012f483a4ba9aa6579bffa952ae2d25f3d89d6917410c3a",
+      "reports": 50
+    },
+    {
+      "day": "2025-06-26",
+      "history_head": "71c626c7077c6179690dac65936369bd7edd4bf188e520777e4fa3e801a6452c",
+      "last_used": {
+        "document": "20251082",
+        "released_at": "2025-06-26T12:30:00Z",
+        "table": "29e6f7c1bcb7e562b29498031e39054606b0ed01cf77b1af8d1d89cd212045b7",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251082.pdf",
+        "week": "2025-06-21"
+      },
+      "panel": "480b69af342e3f416648f106edce5f4f3cb58efddd6548ff20e8cdd43ec50d84",
+      "reports": 51
+    },
+    {
+      "day": "2025-07-03",
+      "history_head": "d2dade2d8d65698ef22d12504391eb97b697198941fbc59908e24705007a7a8d",
+      "last_used": {
+        "document": "20251090",
+        "released_at": "2025-07-03T12:30:00Z",
+        "table": "fb8e30a212f280334bbbd35d5a14b91ea85ba908115c4513be35bf4ecfb97617",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251090.pdf",
+        "week": "2025-06-28"
+      },
+      "panel": "44b51d5dacf7338be45115d67a28cec55090613414dea1e21e5115374c342ad6",
+      "reports": 52
+    },
+    {
+      "day": "2025-07-10",
+      "history_head": "5bd6ec67ee3c078df9cdf43b4f2e662e340a9136f8770d5db66d1f022b5c9b9b",
+      "last_used": {
+        "document": "20251145",
+        "released_at": "2025-07-10T12:30:00Z",
+        "table": "791ae38cd0ce224067216781c2ec66c9a7dc77848ec163a627ac742c27a81630",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251145.pdf",
+        "week": "2025-07-05"
+      },
+      "panel": "aa8a7d7e605a5e9d74e97a56e25d965d700fa3cdeaa2ce7852f05ee37cb3d4ff",
+      "reports": 53
+    },
+    {
+      "day": "2025-07-17",
+      "history_head": "d9bb86005c27d2e416b748bb36e2e717f1d1c39b823c6fb7a313571b353c46b2",
+      "last_used": {
+        "document": "20251158",
+        "released_at": "2025-07-17T12:30:00Z",
+        "table": "ea4e0913ce45763df253e7f03201694f8c5a619a21c50f7317806d4edf81f9ce",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251158.pdf",
+        "week": "2025-07-12"
+      },
+      "panel": "72e1d9574514332295b84cc2245a88c457aa009a5d8921339dc5a69ad4bd4bb2",
+      "reports": 54
+    },
+    {
+      "day": "2025-07-24",
+      "history_head": "2bf08d4c7696d9f8c26a406e4d62d180bf3b91f1f4534f4ffe5d9ffba2226e51",
+      "last_used": {
+        "document": "20251191",
+        "released_at": "2025-07-24T12:30:00Z",
+        "table": "4eb03354d775632b7a2a8b7441a0ab6e71090e477532724cd928067e7a7b70e3",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251191.pdf",
+        "week": "2025-07-19"
+      },
+      "panel": "5da300caadc4a3825e696ac505ade97e211e4a052a653f09aac727a73656da2c",
+      "reports": 55
+    },
+    {
+      "day": "2025-07-31",
+      "history_head": "a21bdbee50ea76942c23807033fbeda6a990d9e95e7fb0c507c549804219ba88",
+      "last_used": {
+        "document": "20251225",
+        "released_at": "2025-07-31T12:30:00Z",
+        "table": "1fb7a1f31032447a47f8f507f65c3abc7395e04d878825b7612118cf072d69e3",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251225.pdf",
+        "week": "2025-07-26"
+      },
+      "panel": "831ebb3ca735ca6a31ceeec8324f8ff7758e40e78bd1888ff50d7164679e643b",
+      "reports": 56
+    },
+    {
+      "day": "2025-08-07",
+      "history_head": "26a237852dd1aeb122f2cb8b7cfa7fdc3885c51b2fea5a4893cae96621a71892",
+      "last_used": {
+        "document": "20251258",
+        "released_at": "2025-08-07T12:30:00Z",
+        "table": "e33b4296ae2ae4cdf5dd58b6efc16102516ba3901e779cf515f4e4ff8053e7a2",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251258.pdf",
+        "week": "2025-08-02"
+      },
+      "panel": "33d4aa290e5af71da45a509a9d4644aebfe3bd9d117eb1daa44a1ec4ad50c4ad",
+      "reports": 57
+    },
+    {
+      "day": "2025-08-14",
+      "history_head": "9a60bd3cb4e63f58a11d217c8aba076e19088babbb7a8dec32540bb29e96fa9a",
+      "last_used": {
+        "document": "20251298",
+        "released_at": "2025-08-14T12:30:00Z",
+        "table": "3a790ddf753785805b71f43647a3951a0b7b22cb5ca2dc8a608ca8cf2512e3d8",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251298.pdf",
+        "week": "2025-08-09"
+      },
+      "panel": "5a7ddb63f2b0cad78be5fb7f872df10eecac9195a640996d9eb83c1c245cc375",
+      "reports": 58
+    },
+    {
+      "day": "2025-08-21",
+      "history_head": "cf660478d7ed76ffb51b4494d8790eb23a5f2aac37dcf95f48587336596bfa49",
+      "last_used": {
+        "document": "20251317",
+        "released_at": "2025-08-21T12:30:00Z",
+        "table": "fd8abd1053ce5390457313d4fef8dc039aa74bb6eba3495e96d7c648eaf6eff3",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251317.pdf",
+        "week": "2025-08-16"
+      },
+      "panel": "195503b187e60b53c6ff6df3e7f07d0e23af4da1daea2068d91f6960c6fc28ab",
+      "reports": 59
+    },
+    {
+      "day": "2025-08-28",
+      "history_head": "fd4523a3bad3b505ccac5a59eb13832ce823491498cbafd34efa059a9d1cb103",
+      "last_used": {
+        "document": "20251334",
+        "released_at": "2025-08-28T12:30:00Z",
+        "table": "950ca5829a8b26aa738287d57dc956da4364d6c169e69ccfda1c437a5fc44d7d",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251334.pdf",
+        "week": "2025-08-23"
+      },
+      "panel": "01bce43780a908578ec0be0726af188d3a830ffbbc5a6b069bd4eb9700bff99b",
+      "reports": 60
+    },
+    {
+      "day": "2025-09-04",
+      "history_head": "b0d96f36826c9813ece9d6ace1d886a7708dfe75772a35feadb178c0571c5992",
+      "last_used": {
+        "document": "20251348",
+        "released_at": "2025-09-04T12:30:00Z",
+        "table": "d3c5d2db162e6756b55ea6a44a7761768855e63475be74013e3e7c8c1a776ffc",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251348.pdf",
+        "week": "2025-08-30"
+      },
+      "panel": "ccf97f38601732c67130e6ac824b1a8a7bcc22caf122b635e7ba725567762d36",
+      "reports": 61
+    },
+    {
+      "day": "2025-09-11",
+      "history_head": "8e1e4b023d5415278c22e746affdcb0c789043b23afbe7e834f4766bfa11e1c3",
+      "last_used": {
+        "document": "20251377",
+        "released_at": "2025-09-11T12:30:00Z",
+        "table": "c3ceeca5291c125f17d67c3603b41cf5f40447fbcbaf9d124995e14695472a1f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251377.pdf",
+        "week": "2025-09-06"
+      },
+      "panel": "fab43cc4dec9a833e97b1663827ea8fa9873caf1211c555d40a786f01783ae90",
+      "reports": 62
+    },
+    {
+      "day": "2025-09-18",
+      "history_head": "837330c85c45f6b5684ec40cdf39c4281efa19ed0916c9c75afcf0f1dedb0f3e",
+      "last_used": {
+        "document": "20251455",
+        "released_at": "2025-09-18T12:30:00Z",
+        "table": "729acf803f0c5f63031517896532b81fbff7facebdf9e88c3e6f8a0440e49baf",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251455.pdf",
+        "week": "2025-09-13"
+      },
+      "panel": "ae949e25655dbdf96e839a600a8e8f6e7dee7454c2cf6e72b70d589c3e93b5cd",
+      "reports": 63
+    },
+    {
+      "day": "2025-09-25",
+      "history_head": "4fe11c5f588dd88f31af2fa501baef1aa9dc2415a1154f1fce6e698659191393",
+      "last_used": {
+        "document": "20251483",
+        "released_at": "2025-09-25T12:30:00Z",
+        "table": "b98fd6175f1e64fec5e5879c22a4941602dea0651282ef07afcd9efb1945e163",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251483.pdf",
+        "week": "2025-09-20"
+      },
+      "panel": "4c4e8312ba5e5a69b4a5292ca1adc22d996247c9e30f926fd9db3cbb655f00d8",
+      "reports": 64
+    },
+    {
+      "day": "2025-11-20",
+      "history_head": "4fe11c5f588dd88f31af2fa501baef1aa9dc2415a1154f1fce6e698659191393",
+      "last_used": {
+        "document": "20251483",
+        "released_at": "2025-09-25T12:30:00Z",
+        "table": "b98fd6175f1e64fec5e5879c22a4941602dea0651282ef07afcd9efb1945e163",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251483.pdf",
+        "week": "2025-09-20"
+      },
+      "panel": "a94775071eb84de6efc774781cdc99d3d12633b10544c32372cb8ed3ccfa8f0b",
+      "reports": 64
+    },
+    {
+      "day": "2025-11-26",
+      "history_head": "e0ebdf8a46d574e517a1e1e7569bb01a1ae126416909855b670fb0034dd7d6cd",
+      "last_used": {
+        "document": "20251524",
+        "released_at": "2025-11-26T13:30:00Z",
+        "table": "76198eb89feb63c4a096ce26925f65b9036b4dd67abbb2f9ad69e6866041e41a",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251524.pdf",
+        "week": "2025-11-22"
+      },
+      "panel": "6c18748b77df7e30c48a89251f114c50b7e7fd5944b696966c28459e0d492c64",
+      "reports": 65
+    },
+    {
+      "day": "2025-12-04",
+      "history_head": "7e63d141af2e81d8e51deab1f9c7100426545f3ae74f782f717f174561238de6",
+      "last_used": {
+        "document": "20251536",
+        "released_at": "2025-12-04T13:30:00Z",
+        "table": "11936ec6de8af359da09e965309c5b202170942ea0cf2df86f0ac49e1272be89",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251536.pdf",
+        "week": "2025-11-29"
+      },
+      "panel": "26c587e73dc3658162baa1959cd81318abe8f6b2d51c21631a41430d13d5e0ed",
+      "reports": 66
+    },
+    {
+      "day": "2025-12-11",
+      "history_head": "9b38e4af8bc5286b286e06799e31cb97fdc380c4ae770f301f1724195b6d3293",
+      "last_used": {
+        "document": "20251562",
+        "released_at": "2025-12-11T13:30:00Z",
+        "table": "3c8e36e2929a02e83a88514fece99230d70148a361d4361cf7eec5389d2f8c28",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251562.pdf",
+        "week": "2025-12-06"
+      },
+      "panel": "5413d5fe3084454f7b8fbbeb6803c65bf2b80c0036119ca64576cce86362500f",
+      "reports": 67
+    },
+    {
+      "day": "2025-12-18",
+      "history_head": "4482f3db56cf840b4c04b74133decdb56025ab4e35f9f22e0a66ef47459155e6",
+      "last_used": {
+        "document": "20251602",
+        "released_at": "2025-12-18T13:30:00Z",
+        "table": "a74b1f3ee38ae66850fbc7d9e9567e5c987548e7173c10afcd5a13c6a59774dd",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251602.pdf",
+        "week": "2025-12-13"
+      },
+      "panel": "52e7efc010ffa99b652dac224d762e0659bf2c40da867f352407cb7679f3315d",
+      "reports": 68
+    },
+    {
+      "day": "2025-12-24",
+      "history_head": "3df4da87074e64a898730acac64112a1a409bc93359c07a9cae94e0fcff91cb9",
+      "last_used": {
+        "document": "20251644",
+        "released_at": "2025-12-24T13:30:00Z",
+        "table": "af56415ef00d09e7311e45b94b5e9950f013bb80f2f2ac3efccbc6416e6c399f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251644.pdf",
+        "week": "2025-12-20"
+      },
+      "panel": "03aec1077ef3db66a9b06cfb4e06f511e465ee2cfdbb8d8164af0d33ace5436f",
+      "reports": 69
+    },
+    {
+      "day": "2025-12-31",
+      "history_head": "caa4ee7808b730feb40a5a4e13e9bcc2c56fa98d752e91c7b4930a8b42f87c34",
+      "last_used": {
+        "document": "20251646",
+        "released_at": "2025-12-31T13:30:00Z",
+        "table": "d5ef7084de65e4188d0b4014a73dba42253cb59437e239a4e47694b03bf22f05",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251646.pdf",
+        "week": "2025-12-27"
+      },
+      "panel": "59b60a3fdca0ce9b433002a7bf75e989703f4de48597fe4a40cb46ba19df83f2",
+      "reports": 70
+    },
+    {
+      "day": "2026-01-08",
+      "history_head": "1c7bccc75b27e253af89dfecec377ac78674d34acd6e5bd8e025e6e14e688f56",
+      "last_used": {
+        "document": "20260037",
+        "released_at": "2026-01-08T13:30:00Z",
+        "table": "b97798ad5f791ff60dd6f14fdaa6b7eeb04e6263b2f93f569cd6a87357cf5f7a",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260037.pdf",
+        "week": "2026-01-03"
+      },
+      "panel": "1bd87e46f8c1e668ba97701c7d0d3b363e1d261ffd35a7280af04832b0a315a6",
+      "reports": 71
+    },
+    {
+      "day": "2026-01-15",
+      "history_head": "7bb59706457ed4345476cfceee3cb9f99c63ab91b7af7c9996ffef2d2cdda3a0",
+      "last_used": {
+        "document": "20260098",
+        "released_at": "2026-01-15T13:30:00Z",
+        "table": "01abafdda48a953c5c2c41eabf554f8cad7f7b750f33177b7647da3bd35f0bd3",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260098.pdf",
+        "week": "2026-01-10"
+      },
+      "panel": "8e2739493c1539e15ef0d0c0598d83bf769bbe689944d9a12dfef9606e70b569",
+      "reports": 72
+    },
+    {
+      "day": "2026-01-22",
+      "history_head": "daa1acc1eac0e0a6a2f82d413f9a5e06e7c0b493241152a9defc444ef66a1b96",
+      "last_used": {
+        "document": "20260107",
+        "released_at": "2026-01-22T13:30:00Z",
+        "table": "525714cfe86e6f87c5f6c62ef611a971ec525a745eeac69f65ebf32d5d6f607c",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260107.pdf",
+        "week": "2026-01-17"
+      },
+      "panel": "3958677f767fdd6ba88703fc837d88b2d7aa04eccf3b47c36743a34aa9c37dcd",
+      "reports": 73
+    },
+    {
+      "day": "2026-01-29",
+      "history_head": "84622f4b8031844580ccb24596857071c373ccd8504b0ee94f77cf06b09edf4a",
+      "last_used": {
+        "document": "20260153",
+        "released_at": "2026-01-29T13:30:00Z",
+        "table": "75cf78dca0ed63cd8b358928c6eb6817a346bd791505a80b0cb4db3fafa9a17e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260153.pdf",
+        "week": "2026-01-24"
+      },
+      "panel": "2d2dade7eb36165f196d98f252bc5eee0d84a139dfbcf4f0f0c7134ad40bdc39",
+      "reports": 74
+    },
+    {
+      "day": "2026-02-05",
+      "history_head": "0bae56016543db5fa381d6b9474359c952101aefdaad440f6b4c4018c11ca857",
+      "last_used": {
+        "document": "20260179",
+        "released_at": "2026-02-05T13:30:00Z",
+        "table": "ed4ce5f4c63128198d45b32bd4c36c82f25be9c24d9e4bef48531266961cf6f8",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260179.pdf",
+        "week": "2026-01-31"
+      },
+      "panel": "dee99c1f8d02954d03d27455cb20acb04fb6d0f7f455c4ae13bc376f5d69cd81",
+      "reports": 75
+    },
+    {
+      "day": "2026-02-12",
+      "history_head": "22124fb3eced82ef6f8ad7be8612d1415fc132d319406f1fba5906066d13ba64",
+      "last_used": {
+        "document": "20260215",
+        "released_at": "2026-02-12T13:30:00Z",
+        "table": "19962d4ea4b9d980aee0c388b63fa9d304da4a4010c312740704067aabca2390",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260215.pdf",
+        "week": "2026-02-07"
+      },
+      "panel": "648c0f5713e2a11848f444f5c22364eda213b978523bed5690c89086e5b0fd53",
+      "reports": 76
+    },
+    {
+      "day": "2026-02-19",
+      "history_head": "95207a1e150d17ca6febf1c7a77fc9ab5f5796c56ba4745bddf3d4447b49977d",
+      "last_used": {
+        "document": "20260269",
+        "released_at": "2026-02-19T13:30:00Z",
+        "table": "bf536bccf03fd29cffe44598111e61db8de4034535edd23a1c0ecaee620e275e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260269.pdf",
+        "week": "2026-02-14"
+      },
+      "panel": "54e810d7d5dbe87cb1349ee4ba7f251f6e6c133a050f19bce931ecf4a647c758",
+      "reports": 77
+    },
+    {
+      "day": "2026-02-26",
+      "history_head": "666bc03731b229c2d4cf2d438efb2ec50b3c2bf2eccd811773cf0f425bc7b47a",
+      "last_used": {
+        "document": "20260322",
+        "released_at": "2026-02-26T13:30:00Z",
+        "table": "6cb4ec1eabd65ccb879e4bf7a5eb543be8e42d3ee92454f84dc19bfd1beaa2ec",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260322.pdf",
+        "week": "2026-02-21"
+      },
+      "panel": "3b090f87847029edd3f1f7d62dabbeb10693b4a35280e9391ebd11a4fc3b85b9",
+      "reports": 78
+    },
+    {
+      "day": "2026-03-05",
+      "history_head": "2e92a1aa7080282128d6cc0cc8c1f072062b2193caaa22f4f5ecb09d201ae046",
+      "last_used": {
+        "document": "20260394",
+        "released_at": "2026-03-05T13:30:00Z",
+        "table": "cc129391e4a933234604d4f4f9c8a7f677b11818e27a1b2f296cc4e7872a92e4",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260394.pdf",
+        "week": "2026-02-28"
+      },
+      "panel": "02d286146ad7a87840ef54f62d38f072693011702ea8e5aa7e22f19f5002c918",
+      "reports": 79
+    },
+    {
+      "day": "2026-03-12",
+      "history_head": "553afb26ce79b287a40c2996cab372a8f50198d605b962d3f32351961b9d98fd",
+      "last_used": {
+        "document": "20260435",
+        "released_at": "2026-03-12T12:30:00Z",
+        "table": "76942f8cbcd2d007670efd700472c06d34b100b4bf170a6d11f6c3e28ba4d022",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260435.pdf",
+        "week": "2026-03-07"
+      },
+      "panel": "bf65657ffc851feba239a5d284d38895e34593f464834b44c202763c2047e759",
+      "reports": 80
+    },
+    {
+      "day": "2026-03-19",
+      "history_head": "f3f07113fe370de4019e47856e60dc36543dbf840a72a5d4a265b407b705275e",
+      "last_used": {
+        "document": "20260478",
+        "released_at": "2026-03-19T12:30:00Z",
+        "table": "bbd19236d3aef54e537e324237521d27c5f30a1e73f5522e87aa640bc045ca83",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260478.pdf",
+        "week": "2026-03-14"
+      },
+      "panel": "231be28aec305182218bfae06e861e06bf7f79d19ee9d8bd589e65cbdc8cafa5",
+      "reports": 81
+    },
+    {
+      "day": "2026-03-26",
+      "history_head": "a2f7c371bf682cfc81a83bdb8990dae828d38bf87570a637a49666b2741671cb",
+      "last_used": {
+        "document": "20260572",
+        "released_at": "2026-03-26T12:30:00Z",
+        "table": "9e3c25e7984c44d0630aee347dffbdb2251745dee71c3bf187da8f206a58dc52",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260572.pdf",
+        "week": "2026-03-21"
+      },
+      "panel": "942a17f5dcf1dbe0afcd0266d9c9cc5519a97c6d09e86dc0932875a69902e0c4",
+      "reports": 82
+    },
+    {
+      "day": "2026-04-02",
+      "history_head": "0caa147824909a2fd4d0dbd1b8d4bbb8b2107b64aff55ae38fa9a1b2198fa772",
+      "last_used": {
+        "document": "20260585",
+        "released_at": "2026-04-02T12:30:00Z",
+        "table": "e44beb32441e6ca84d6c70629e14b76dbdc76bf387639ae8eddb74f9156766fd",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260585.pdf",
+        "week": "2026-03-28"
+      },
+      "panel": "e1f867151b0cbdea0ecff8d28af76340ff60044c4559a97eb9c4e10ec9aa60a9",
+      "reports": 83
+    },
+    {
+      "day": "2026-04-09",
+      "history_head": "65ee1839ce0fab09ad895b51f36016bdbc06628fe50c177a933a8af8ca2205d8",
+      "last_used": {
+        "document": "20260596",
+        "released_at": "2026-04-09T12:30:00Z",
+        "table": "23e2c0e7e9b9a6023baccdb9fdf2b42ee3ded3748bb3fe5279066aff9dccd84e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260596.pdf",
+        "week": "2026-04-04"
+      },
+      "panel": "f80ea48bbe70c323fc2fed33e5fd9a4045774e90ac09d8ea936a990d26b7a578",
+      "reports": 84
+    },
+    {
+      "day": "2026-04-16",
+      "history_head": "b333db5a7bfe1a46c1556fa1326d34d5fc34ed77f05a76fd6623a51f3e17e5b6",
+      "last_used": {
+        "document": "20260617",
+        "released_at": "2026-04-16T12:30:00Z",
+        "table": "be2f5c9fc051c20bf1e5618a26387ebaf3edc7c9ee870964ae5572542692dcd5",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260617.pdf",
+        "week": "2026-04-11"
+      },
+      "panel": "7d59b7ee62aa0baa06bdc40bb0b28ca142bd8d218ab3952aaaa7969cf4c02338",
+      "reports": 85
+    },
+    {
+      "day": "2026-04-23",
+      "history_head": "2d5f4bf649480c46aabaf90b9e774b3a3a091904a3ab1912a43c40b2aa187013",
+      "last_used": {
+        "document": "20260659",
+        "released_at": "2026-04-23T12:30:00Z",
+        "table": "f798a159a9c7d64620b70b6220bf5eeab549b4722043b79e091d48c6be86c1a8",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260659.pdf",
+        "week": "2026-04-18"
+      },
+      "panel": "adbbf25f0cb4cef27ec932071afe9ceb4c2cd7101c2cf80fbbadf9e9cf3aa978",
+      "reports": 86
+    },
+    {
+      "day": "2026-04-30",
+      "history_head": "7032e727007b5faf5c4552c7c6dcaf84ad676ba231c480fdc2933268fe97b9cf",
+      "last_used": {
+        "document": "20260674",
+        "released_at": "2026-04-30T12:30:00Z",
+        "table": "0fd62750956394d106fb2704bee67ad640f03c3072cc4f484273a299b38c491a",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260674.pdf",
+        "week": "2026-04-25"
+      },
+      "panel": "29337b5df64973adc4f74cea7d552951714f808eb8de2bb213c16b3c3a16ac3f",
+      "reports": 87
+    },
+    {
+      "day": "2026-05-07",
+      "history_head": "b283601f4e9bda6992efbb4fb4f8a89538f7d6497cb4cdb334d64e995353970e",
+      "last_used": {
+        "document": "20260712",
+        "released_at": "2026-05-07T12:30:00Z",
+        "table": "ac72df7378229b19abcadd5b1bd9ecb690309008da2f12c65a46015fbd7d02f1",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260712.pdf",
+        "week": "2026-05-02"
+      },
+      "panel": "be8a73becad033a102529f52f2eaa979dcacea2b9a82bec1b0648232348e893d",
+      "reports": 88
+    },
+    {
+      "day": "2026-05-14",
+      "history_head": "15526162a6991c126f3acfa2640f95e7247464b02f533605bd09936c2330ec73",
+      "last_used": {
+        "document": "20260727",
+        "released_at": "2026-05-14T12:30:00Z",
+        "table": "8d0121253b23a836e30cfdcbb4d6d6d7f882e69494650d4dbe3ea572e7cd8af2",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260727.pdf",
+        "week": "2026-05-09"
+      },
+      "panel": "25f5e1a6a6c30e4d3fc5e7891b25ce4ca4197be00f89693d1f479b66e3a2e87d",
+      "reports": 89
+    },
+    {
+      "day": "2026-05-21",
+      "history_head": "52c18208f63493011720b4d484ee62b93fd796aba87aabad77ba4444ebb5deb0",
+      "last_used": {
+        "document": "20260765",
+        "released_at": "2026-05-21T12:30:00Z",
+        "table": "cf74ceb05dd31f21a2302e006d68eb01a0428dc3918fe46a7abef634acdf2929",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260765.pdf",
+        "week": "2026-05-16"
+      },
+      "panel": "cd59450753d73bc5611126b4fec57c55f77899260faa553c8409b548d1a39332",
+      "reports": 90
+    },
+    {
+      "day": "2026-05-28",
+      "history_head": "7068af78a4794ec89c1a9c52ba61c092a8f681e0ca7f8d0d4ebb4ade847a8a74",
+      "last_used": {
+        "document": "20260774",
+        "released_at": "2026-05-28T12:30:00Z",
+        "table": "a2b01d62578224f35ecf05ae075b7cb8aacd288f971313c5a00694dcab04501e",
+        "url": "https://oui.doleta.gov/press/2026/052826.pdf",
+        "week": "2026-05-23"
+      },
+      "panel": "718812f5b225fee3cba52301c08169f59b411880d251ba1496eb31930c39c482",
+      "reports": 91
+    },
+    {
+      "day": "2026-06-04",
+      "history_head": "0d03850166bded0dc79de555e504d3c506e300c9f49b47dbf4e54eccad1f3fab",
+      "last_used": {
+        "document": "20260789",
+        "released_at": "2026-06-04T12:30:00Z",
+        "table": "bf226dbb8117c2cb5fa9376c18e936ee8690f79e8cc40859f26e91fb7199a9cb",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260789.pdf",
+        "week": "2026-05-30"
+      },
+      "panel": "606cfaa5c6bd0eef8326a85cea31e83061f62ef6b9cdc46eb2e64c171d0bb62d",
+      "reports": 92
+    },
+    {
+      "day": "2026-06-11",
+      "history_head": "7463cc5ac37f5c6aea864ca9d7888b7eeede53c70a4391120dbc793e015dfc41",
+      "last_used": {
+        "document": "20260815",
+        "released_at": "2026-06-11T12:30:00Z",
+        "table": "80963e155e2253dea22f01dce27444ef7cd213b0e87a34f6d32d470be15d967b",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20260815.pdf",
+        "week": "2026-06-06"
+      },
+      "panel": "b12b5bd908dcdf5ecce68439efa92f4bc18f5e38065618a935a6a831c5f84dbd",
+      "reports": 93
+    },
+    {
+      "day": "2026-06-18",
+      "history_head": "e22c9d67ec801dd3b9db831715e4427ad929a4943ed4be9e8cda47dfea5783c0",
+      "last_used": {
+        "document": "20261013",
+        "released_at": "2026-06-18T12:30:00Z",
+        "table": "a7eb950fd0f5a0979ae0c0472d2deae037fd5ed4ac33afffb6ffd808bd3b9d72",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261013.pdf",
+        "week": "2026-06-13"
+      },
+      "panel": "f1ffa95c0b5034812c9f2f6dd3b433d7138e652a1ddbae851ac23aed0283101a",
+      "reports": 94
+    },
+    {
+      "day": "2026-06-25",
+      "history_head": "ecc967d965321d4ca44d1d7b42496456507a8b902ea5b5eb0b7da80377817123",
+      "last_used": {
+        "document": "20261092",
+        "released_at": "2026-06-25T12:30:00Z",
+        "table": "135ec9e83c38cc1a832319dd250634fbc9a8f9a65eef7d3bf13b5dc7ea95241d",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261092.pdf",
+        "week": "2026-06-20"
+      },
+      "panel": "c734c230ddcfcf75da379863ced1fefdd5ff5f23563cfb30f9c2504612abfc1f",
+      "reports": 95
+    },
+    {
+      "day": "2026-07-02",
+      "history_head": "f70d5e245148309d200ad880db6cec143778805eb50e51f86b16cb8f28587a1f",
+      "last_used": {
+        "document": "20261132",
+        "released_at": "2026-07-02T12:30:00Z",
+        "table": "521cdedf5bba3ce059cee3658656211b1402dc1e3f4608bae29d2c549601281b",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261132.pdf",
+        "week": "2026-06-27"
+      },
+      "panel": "d1e2708354380a839e3d29fa79ada4c8a7bc5f6ee504953f437a04023670dbc1",
+      "reports": 96
+    },
+    {
+      "day": "2026-07-09",
+      "history_head": "322b1a31b073c64b93d2ca3bc6f2f2aa507aab930cc86e5e36b38c95e9841887",
+      "last_used": {
+        "document": "20261188",
+        "released_at": "2026-07-09T12:30:00Z",
+        "table": "4d023bc703f17d237fe7484d40f3f9ab409b1666cb41fe6a89a8e2b90c6a37bc",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261188.pdf",
+        "week": "2026-07-04"
+      },
+      "panel": "eddeabb81b39e38a45ac3bfc32873c0f0887a913dcf5a5c1c733078545341a4d",
+      "reports": 97
+    },
+    {
+      "day": "2026-07-16",
+      "history_head": "fd7806a244543dfd1568950f46b32393dceff1ac8dc6c962589c6097bb3f3e52",
+      "last_used": {
+        "document": "20261253",
+        "released_at": "2026-07-16T12:30:00Z",
+        "table": "d44ea7cefae1f7a61bd1405f19ed9c194764b14f68f9be9f991d9c1a5b59e26e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261253.pdf",
+        "week": "2026-07-11"
+      },
+      "panel": "060e4f56e0d6f67003f322c99e260c56bddd88e35619f8a7efc5202ed93b01e5",
+      "reports": 98
+    },
+    {
+      "day": "2026-07-23",
+      "history_head": "2293bc869a012594f46efb5e278b1ce696507a61e1a8ed42d3bb387abc0a105e",
+      "last_used": {
+        "document": "20261263",
+        "released_at": "2026-07-23T12:30:00Z",
+        "table": "e4125e049907f705722ce506515ed056c50daca9f3ef4360dcb4688056fa72f9",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261263.pdf",
+        "week": "2026-07-18"
+      },
+      "panel": "e8e48ffeecf7fa8ab9fa474bb84fc6270442105082392a8e5d988af320c96c4b",
+      "reports": 99
+    },
+    {
+      "day": "2026-07-30",
+      "history_head": "07fa0bf60bb062fb1c602e4955a8ea7ad76e08c15ece54d110980a7e395ebb74",
+      "last_used": {
+        "document": "20261273",
+        "released_at": "2026-07-30T12:30:00Z",
+        "table": "265cc0b90d5f5ea9694b7a397470d5f983863ee7d6b82620dd84a7acb3758841",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261273.pdf",
+        "week": "2026-07-25"
+      },
+      "panel": "a63cafeb20dfea059accfc02c5541f125c8b3ca24c63193d90d8fe75e28d5508",
+      "reports": 100
+    },
+    {
+      "day": "2026-08-06",
+      "history_head": "8ec62b14bc7ed7e4edf372befb3b636b1df02c2176093987d91b725b1fad17ec",
+      "last_used": {
+        "document": "20261307",
+        "released_at": "2026-08-06T12:30:00Z",
+        "table": "309629322dfda358ee254560c4f25f080bfb4bcdbb7d52617db5d4d8fd0f3bab",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261307.pdf",
+        "week": "2026-08-01"
+      },
+      "panel": "fdf33e7554493b1ab46b090daaee111b00d91778f458682d128be6d557c44701",
+      "reports": 101
+    },
+    {
+      "day": "2026-08-13",
+      "history_head": "7a88aeb68bcbb9d97e403ba58f868e9f5e1592d3b2e7039df7c36a16ff5a69d1",
+      "last_used": {
+        "document": "20261388",
+        "released_at": "2026-08-13T12:30:00Z",
+        "table": "a0daef90d502e398f910ca1e15f34fc090584643cc22ee4c76933a407c424d8d",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261388.pdf",
+        "week": "2026-08-08"
+      },
+      "panel": "67304f6d0d82579dfde8ed96b267db3c28f9f8c6aed2eeb91de7248d7bf77427",
+      "reports": 102
+    },
+    {
+      "day": "2026-08-20",
+      "history_head": "7e23ba8c6f90a56dc74627ebe65d6cbc2bdb9d27977af72005083bad195b764c",
+      "last_used": {
+        "document": "20261413",
+        "released_at": "2026-08-20T12:30:00Z",
+        "table": "24389c9b72c18809a5369404811453af307d374a15d1425ceca0a26aaf9d4da7",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261413.pdf",
+        "week": "2026-08-15"
+      },
+      "panel": "9e7ffc8a7d66438e0f0069964e9ba32b3a9128b358a40ec734ed829a83c297ac",
+      "reports": 103
+    },
+    {
+      "day": "2026-08-27",
+      "history_head": "5b4b971c616091a69f4b20aea187ea716c7bd048a83a24463dee9556f94fb435",
+      "last_used": {
+        "document": "20261430",
+        "released_at": "2026-08-27T12:30:00Z",
+        "table": "85dda9419f282cf0cb2befc3749a5584903596b72bc2d1d3bc8953ff8a0115e7",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261430.pdf",
+        "week": "2026-08-22"
+      },
+      "panel": "da0bcc06dd847c0704744bf80917ad93687460c3ecca359ca66cd3db048436c0",
+      "reports": 104
+    },
+    {
+      "day": "2026-09-03",
+      "history_head": "33753f15f42b9b4155512a258686a25a9e2c8bd22d1f5aa949962ec6038d1890",
+      "last_used": {
+        "document": "20261453",
+        "released_at": "2026-09-03T12:30:00Z",
+        "table": "1e515f8cb4af0d5c10efce89db5a2f07d93d650d6693f0f62d5e888f859b2fa5",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261453.pdf",
+        "week": "2026-08-29"
+      },
+      "panel": "6a927fe7dae02bb85ac29ee9e0833534d6549c387319b5768de6924304ba305f",
+      "reports": 105
+    },
+    {
+      "day": "2026-09-10",
+      "history_head": "6a0c561bfbec8e05b45d7803cfc4448d61dea1f5d1ff9c891d52e96037a62470",
+      "last_used": {
+        "document": "20261503",
+        "released_at": "2026-09-10T12:30:00Z",
+        "table": "d6f36632956548addd28b902d550c353337a435694ae81c530b73eb1e7b01dac",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/20261503.pdf",
+        "week": "2026-09-05"
+      },
+      "panel": "fdccc9edb1296a46efa10eaa0509336bbd8ba9f0f75b5831cfe66e1943aaf1d1",
+      "reports": 106
+    },
+    {
+      "day": "2026-09-17",
+      "history_head": "3d0ab71a7e763839380b63b50264fffc1cc80e0bd3cc6b4cbb300cd8f630c6ae",
+      "last_used": {
+        "document": "20261529",
+        "released_at": "2026-09-17T12:30:00Z",
+        "table": "5bd7dffb15ac72522e5dfbb8ba4881c3894815592df9c8b98c192c8bf93db697",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261529.pdf",
+        "week": "2026-09-12"
+      },
+      "panel": "470f3f7e227fca3580d4e92578aec657ada4ca581cd825fc29d6b2521f993392",
+      "reports": 107
+    },
+    {
+      "day": "2026-09-24",
+      "history_head": "38f9106d3481cefc4a7748f5e2f4cdfdfd5f199e74a751b5b7da914afe89b9b8",
+      "last_used": {
+        "document": "20261535",
+        "released_at": "2026-09-24T12:30:00Z",
+        "table": "50e56ddc3e2d803f9099672a2f7f01800a9ba4d63ab3a500fd03b2d86202aba7",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261535.pdf",
+        "week": "2026-09-19"
+      },
+      "panel": "cf9d61edc20e9bddc9c2254c9007fc65fb76492b7d12f0a2c36d15674edaf75c",
+      "reports": 108
+    },
+    {
+      "day": "2026-10-01",
+      "history_head": "3bb2a5bfd0ea214a8d237011cffd2b59125a57dbf95e3ce74a98a8924928ca64",
+      "last_used": {
+        "document": "20261543",
+        "released_at": "2026-10-01T12:30:00Z",
+        "table": "98e2006837017ad52734e10d75c67dff847e0f1ad43aa668dda6ebcd62e1ae4e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261543.pdf",
+        "week": "2026-09-26"
+      },
+      "panel": "9584006c492f9c005c127aab3f263fdb536d50d6476ac4e538b91ea70038e9c6",
+      "reports": 109
+    },
+    {
+      "day": "2026-10-08",
+      "history_head": "3b61e2bf5f710eb0762f08cfcd2113ee68e090f53f9866f7045c1258c09aff0a",
+      "last_used": {
+        "document": "20261561",
+        "released_at": "2026-10-08T12:30:00Z",
+        "table": "8ff2fbdf471c2ffba7fb453b1b4df302439d50fd42812704a94bfeacdce9fb4f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261561.pdf",
+        "week": "2026-10-03"
+      },
+      "panel": "fc19563e377b7411a2a41114a6b3701d38e739c5b8383e994421e309011a5e1d",
+      "reports": 110
+    },
+    {
+      "day": "2026-10-15",
+      "history_head": "51f1a98fca1ce65ebc6c9dd406ae78b4fa6698f1d29e7a702ffe14183df539cb",
+      "last_used": {
+        "document": "20261599",
+        "released_at": "2026-10-15T12:30:00Z",
+        "table": "dacff145a455c9f5b04508634bbf09120acc3e01a5087976c0677c56a3f7e05f",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261599.pdf",
+        "week": "2026-10-10"
+      },
+      "panel": "b3787b7d94cce25792a304ee2e6b3c8f7c2f55065fc6340eb1f2b30375977a9d",
+      "reports": 111
+    },
+    {
+      "day": "2026-10-22",
+      "history_head": "bde9f59d16a146527225bbc2eca26b8dafee843b17737bf30dbe7a821627e2a7",
+      "last_used": {
+        "document": "20261613",
+        "released_at": "2026-10-22T12:30:00Z",
+        "table": "7fb638e5d063025895d727575afd5624217359550851eab9a1727d8bdae1cfb7",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261613.pdf",
+        "week": "2026-10-17"
+      },
+      "panel": "f3ea87e3ce530e4cffbece207bf152adcd54705b20471ce5c84e8a5080e4ca86",
+      "reports": 112
+    },
+    {
+      "day": "2026-10-29",
+      "history_head": "8ebd2bd5b99f89447225d41a126e903e635e1aff0821ba5934d0e95fe102a7a5",
+      "last_used": {
+        "document": "20261624",
+        "released_at": "2026-10-29T12:30:00Z",
+        "table": "8edc4d43b7473eb2c6142f5d8269231428eebbfda48b1cdbaf0a4bcd47879ab1",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261624.pdf",
+        "week": "2026-10-24"
+      },
+      "panel": "b324b00511678ae2805e62da190643a8f80af85aa164103ecbc0b1d7c907a17b",
+      "reports": 113
+    },
+    {
+      "day": "2026-11-05",
+      "history_head": "b665239d3c7a05b6e7c7ee2e099b4b42b460eaed9c9b14b56e90fe50e8efcb88",
+      "last_used": {
+        "document": "20261680",
+        "released_at": "2026-11-05T13:30:00Z",
+        "table": "0f30478841fc28628879ba81e51bda21dee511e5abf06e29ce5bdb37ce435a7e",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261680.pdf",
+        "week": "2026-10-31"
+      },
+      "panel": "be3860185ac68ffa04f31dacda0d934a08037c4e14d9a7fe676c01c7d4dbadbd",
+      "reports": 114
+    },
+    {
+      "day": "2026-11-12",
+      "history_head": "fc9044a58215712cf5213fc09c36ba6613281433a57b57a731267a8bb6333842",
+      "last_used": {
+        "document": "20261694",
+        "released_at": "2026-11-12T13:30:00Z",
+        "table": "a0d4d5fd4e888d0813f4cdb68101db09b989459c48cde8c2caa8f5bd00be9438",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261694.pdf",
+        "week": "2026-11-07"
+      },
+      "panel": "46624a898c664458510bdd20a3c893a15474acf2f290a385c3170d640ae67510",
+      "reports": 115
+    },
+    {
+      "day": "2026-11-19",
+      "history_head": "992e104f80b2bca7c31e04b3904cf037aab6cc2b51ac83ea79bae409cfc39dc6",
+      "last_used": {
+        "document": "20261722",
+        "released_at": "2026-11-19T13:30:00Z",
+        "table": "d00112461f273b9ac2c80ab3150d991c9413b068170cadeb5cbb49a0b5c4d01c",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261722.pdf",
+        "week": "2026-11-14"
+      },
+      "panel": "afb5e1f6ea2424518e1ec432b874214a63e928eddffb0122ae9f42dfa4004aba",
+      "reports": 116
+    },
+    {
+      "day": "2026-11-25",
+      "history_head": "698322e0200f15fb91165848557a10c374e2479f4721933cba94fea9b09cc691",
+      "last_used": {
+        "document": "20261732",
+        "released_at": "2026-11-25T13:30:00Z",
+        "table": "96abc588c4d0cba140b7ffedcc3ad8185cc5e6e0caf035ced36446d482385d4d",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261732.pdf",
+        "week": "2026-11-21"
+      },
+      "panel": "06a8984f751b2ce624f79a7ad76ff0d0fdffa102f9a03887b392a162b48a95b4",
+      "reports": 117
+    },
+    {
+      "day": "2026-12-03",
+      "history_head": "de717b3059190f0f1d67972b379538f3ecbb11c61ec60106677193c5e3f4b3ab",
+      "last_used": {
+        "document": "20261749",
+        "released_at": "2026-12-03T13:30:00Z",
+        "table": "1ee4744a14fffd6ecdb99a8a985c90470e793268ad965a05048c9da10442dfdd",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261749.pdf",
+        "week": "2026-11-28"
+      },
+      "panel": "673d17c7f948b36921b1f5e339e2d4e3bff54bbcc1f3f39940d5858e221f54dc",
+      "reports": 118
+    },
+    {
+      "day": "2026-12-10",
+      "history_head": "0330b7e73f646554f52d6e4dc6a0836cadfe00e6fa8ef3bb976e4f35939bf67c",
+      "last_used": {
+        "document": "20261767",
+        "released_at": "2026-12-10T13:30:00Z",
+        "table": "5e2d2af4e93ab28b13382fcdf79f7765c1c02cbf3c3f326478aba751df003a09",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261767.pdf",
+        "week": "2026-12-05"
+      },
+      "panel": "db25ff51f7aa4333df294006ebb9fd6041c7ed0da2f1fef46b4df92ee8bf3342",
+      "reports": 119
+    },
+    {
+      "day": "2026-12-17",
+      "history_head": "fb1378f76227aa485c1951cce05760ebf98f2aacf23595c66938fb3d7c2611d4",
+      "last_used": {
+        "document": "20261879",
+        "released_at": "2026-12-17T13:30:00Z",
+        "table": "95f210b2206d4fef26f082d13b83ea9ad4a5a64f55b66df4f38ecb0994b648fa",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261879.pdf",
+        "week": "2026-12-12"
+      },
+      "panel": "00260e7a3b1f62e789bfb91affa1dfd0197293e7470f93ce9c5707eb830898f1",
+      "reports": 120
+    },
+    {
+      "day": "2026-12-23",
+      "history_head": "c43af001b019c2dd6250f2ff9110c3335869a4a5349422b9c2697d5c52138233",
+      "last_used": {
+        "document": "20261898",
+        "released_at": "2026-12-23T13:30:00Z",
+        "table": "43f2c9df766f748d9814b3d40cce7513ab7000db511c856e89e324dbb9dd4217",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261898.pdf",
+        "week": "2026-12-19"
+      },
+      "panel": "4e8f8d4719f1a09c523598872b56c2316e1169286b01babd89fadd633c16d36f",
+      "reports": 121
+    }
+  ],
+  "models": {
+    "local": {
+      "office": {
+        "2025": {
+          "above": 214,
+          "below": 229,
+          "covered": 0.8069716775599128,
+          "n": 2295,
+          "score": 329.1815024747941,
+          "warmup": 0,
+          "width": 164.1817733691218
+        },
+        "2026": {
+          "above": 244,
+          "below": 260,
+          "covered": 0.8023529411764706,
+          "n": 2550,
+          "score": 306.06824042891776,
+          "warmup": 0,
+          "width": 128.58373264046986
+        },
+        "all": {
+          "above": 458,
+          "below": 489,
+          "covered": 0.8045407636738906,
+          "n": 4845,
+          "score": 317.0166277138066,
+          "warmup": 0,
+          "width": 145.445962459305
+        },
+        "high": {
+          "above": 136,
+          "below": 161,
+          "covered": 0.8046052631578947,
+          "n": 1520,
+          "score": 366.74047198225287,
+          "warmup": 0,
+          "width": 182.578213231
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": 1.4116937858167289,
+          "mean": 5.729613428329164,
+          "upper": 9.781112663662935
+        },
+        "low": {
+          "above": 322,
+          "below": 328,
+          "covered": 0.8045112781954887,
+          "n": 3325,
+          "score": 294.28572747680255,
+          "warmup": 0,
+          "width": 128.47121924938727
+        },
+        "marked": {
+          "above": 17,
+          "below": 32,
+          "covered": 0.10909090909090909,
+          "n": 55,
+          "score": 4335.819385779102,
+          "warmup": 0,
+          "width": 139.41506850234933
+        },
+        "plain": {
+          "above": 441,
+          "below": 457,
+          "covered": 0.8124869492587179,
+          "n": 4789,
+          "score": 270.8472227260182,
+          "warmup": 0,
+          "width": 145.4645466542206
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 388.1454206410469,
+          "warmup": 0,
+          "width": 388.1454206410469
+        }
+      },
+      "pooled": {
+        "2025": {
+          "above": 223,
+          "below": 233,
+          "covered": 0.8013071895424837,
+          "n": 2295,
+          "score": 318.42218045771295,
+          "warmup": 0,
+          "width": 145.9684200619455
+        },
+        "2026": {
+          "above": 263,
+          "below": 262,
+          "covered": 0.7941176470588235,
+          "n": 2550,
+          "score": 303.6446112264202,
+          "warmup": 0,
+          "width": 121.95109671940075
+        },
+        "all": {
+          "above": 486,
+          "below": 495,
+          "covered": 0.7975232198142415,
+          "n": 4845,
+          "score": 310.6445124412431,
+          "warmup": 0,
+          "width": 133.3277235658693
+        },
+        "high": {
+          "above": 130,
+          "below": 157,
+          "covered": 0.8111842105263158,
+          "n": 1520,
+          "score": 355.67944177224916,
+          "warmup": 0,
+          "width": 165.2203923870438
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": -2.8931856571642376,
+          "mean": -0.6425018442343551,
+          "upper": 1.5073087087292116
+        },
+        "low": {
+          "above": 356,
+          "below": 338,
+          "covered": 0.7912781954887218,
+          "n": 3325,
+          "score": 290.0571161756403,
+          "warmup": 0,
+          "width": 118.7482178190467
+        },
+        "marked": {
+          "above": 17,
+          "below": 33,
+          "covered": 0.09090909090909091,
+          "n": 55,
+          "score": 4367.036401884493,
+          "warmup": 0,
+          "width": 129.0757607358701
+        },
+        "plain": {
+          "above": 469,
+          "below": 462,
+          "covered": 0.8055961578617665,
+          "n": 4789,
+          "score": 264.06233840817885,
+          "warmup": 0,
+          "width": 133.34360655643286
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 291.12203740707446,
+          "warmup": 0,
+          "width": 291.12203740707446
+        }
+      },
+      "raw": {
+        "2025": {
+          "above": 281,
+          "below": 308,
+          "covered": 0.743355119825708,
+          "n": 2295,
+          "score": 318.86121074599265,
+          "warmup": 0,
+          "width": 128.95846200719518
+        },
+        "2026": {
+          "above": 328,
+          "below": 313,
+          "covered": 0.7486274509803922,
+          "n": 2550,
+          "score": 304.4702374710137,
+          "warmup": 0,
+          "width": 108.5892949400608
+        },
+        "all": {
+          "above": 609,
+          "below": 621,
+          "covered": 0.7461300309597523,
+          "n": 4845,
+          "score": 311.2870142854774,
+          "warmup": 0,
+          "width": 118.23784776133499
+        },
+        "high": {
+          "above": 174,
+          "below": 190,
+          "covered": 0.7605263157894737,
+          "n": 1520,
+          "score": 355.2332886599954,
+          "warmup": 0,
+          "width": 146.51982684712038
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": 0.0,
+          "mean": 0.0,
+          "upper": 0.0
+        },
+        "low": {
+          "above": 435,
+          "below": 431,
+          "covered": 0.7395488721804512,
+          "n": 3325,
+          "score": 291.19728885712635,
+          "warmup": 0,
+          "width": 105.3089430364045
+        },
+        "marked": {
+          "above": 17,
+          "below": 33,
+          "covered": 0.09090909090909091,
+          "n": 55,
+          "score": 4417.8303643543095,
+          "warmup": 0,
+          "width": 114.6485427846726
+        },
+        "plain": {
+          "above": 592,
+          "below": 588,
+          "covered": 0.753602004593861,
+          "n": 4789,
+          "score": 264.1346657284717,
+          "warmup": 0,
+          "width": 118.24863281489058
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 264.0,
+          "warmup": 0,
+          "width": 264.0
+        }
+      },
+      "status": {
+        "2025": {
+          "above": 222,
+          "below": 229,
+          "covered": 0.8034858387799564,
+          "n": 2295,
+          "score": 314.30841918111383,
+          "warmup": 0,
+          "width": 153.15711382715662
+        },
+        "2026": {
+          "above": 257,
+          "below": 255,
+          "covered": 0.7992156862745098,
+          "n": 2550,
+          "score": 288.9958213590563,
+          "warmup": 1,
+          "width": 141.40858091350475
+        },
+        "all": {
+          "above": 479,
+          "below": 484,
+          "covered": 0.8012383900928792,
+          "n": 4845,
+          "score": 300.9859992747678,
+          "warmup": 1,
+          "width": 146.97367545155035
+        },
+        "high": {
+          "above": 130,
+          "below": 156,
+          "covered": 0.8118421052631579,
+          "n": 1520,
+          "score": 350.73770889961094,
+          "warmup": 0,
+          "width": 178.14107514836283
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": -18.8657781486664,
+          "mean": -10.301015010709607,
+          "upper": -2.2041201357994096
+        },
+        "low": {
+          "above": 349,
+          "below": 328,
+          "covered": 0.796390977443609,
+          "n": 3325,
+          "score": 278.2423605891252,
+          "warmup": 1,
+          "width": 132.7257213044361
+        },
+        "marked": {
+          "above": 3,
+          "below": 10,
+          "covered": 0.7636363636363637,
+          "n": 55,
+          "score": 3529.3544413881277,
+          "warmup": 0,
+          "width": 1463.6162255868303
+        },
+        "plain": {
+          "above": 476,
+          "below": 474,
+          "covered": 0.8016287325120067,
+          "n": 4789,
+          "score": 263.917033244916,
+          "warmup": 0,
+          "width": 131.82805703810521
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 264.0,
+          "warmup": 1,
+          "width": 264.0
+        }
+      }
+    },
+    "network": {
+      "office": {
+        "2025": {
+          "above": 197,
+          "below": 285,
+          "covered": 0.7899782135076253,
+          "n": 2295,
+          "score": 395.09155496610924,
+          "warmup": 0,
+          "width": 205.55986510737748
+        },
+        "2026": {
+          "above": 222,
+          "below": 253,
+          "covered": 0.8137254901960784,
+          "n": 2550,
+          "score": 344.57597469502264,
+          "warmup": 0,
+          "width": 155.56662576626823
+        },
+        "all": {
+          "above": 419,
+          "below": 538,
+          "covered": 0.8024767801857585,
+          "n": 4845,
+          "score": 368.504407455011,
+          "warmup": 0,
+          "width": 179.24763387521472
+        },
+        "high": {
+          "above": 130,
+          "below": 148,
+          "covered": 0.8171052631578948,
+          "n": 1520,
+          "score": 495.486080552789,
+          "warmup": 0,
+          "width": 269.478742564436
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": -8.025588234286893,
+          "mean": 0.08449498178666129,
+          "upper": 7.784162555359998
+        },
+        "low": {
+          "above": 289,
+          "below": 390,
+          "covered": 0.7957894736842105,
+          "n": 3325,
+          "score": 310.45564261031245,
+          "warmup": 0,
+          "width": 137.99912704585643
+        },
+        "marked": {
+          "above": 16,
+          "below": 31,
+          "covered": 0.14545454545454545,
+          "n": 55,
+          "score": 4256.455017602035,
+          "warmup": 0,
+          "width": 168.21273148352574
+        },
+        "plain": {
+          "above": 403,
+          "below": 507,
+          "covered": 0.8099812069325538,
+          "n": 4789,
+          "score": 323.8562959037435,
+          "warmup": 0,
+          "width": 179.3384963093407
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 351.027068388687,
+          "warmup": 0,
+          "width": 351.027068388687
+        }
+      },
+      "pooled": {
+        "2025": {
+          "above": 199,
+          "below": 293,
+          "covered": 0.7856209150326797,
+          "n": 2295,
+          "score": 386.5294823000693,
+          "warmup": 0,
+          "width": 171.85472593144107
+        },
+        "2026": {
+          "above": 233,
+          "below": 256,
+          "covered": 0.808235294117647,
+          "n": 2550,
+          "score": 347.73313495595005,
+          "warmup": 0,
+          "width": 143.9285195372911
+        },
+        "all": {
+          "above": 432,
+          "below": 549,
+          "covered": 0.7975232198142415,
+          "n": 4845,
+          "score": 366.11035211895387,
+          "warmup": 0,
+          "width": 157.15672256609898
+        },
+        "high": {
+          "above": 170,
+          "below": 186,
+          "covered": 0.7657894736842106,
+          "n": 1520,
+          "score": 488.3454528851776,
+          "warmup": 0,
+          "width": 194.8775906435737
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": -7.951696079663922,
+          "mean": -2.3095603542704715,
+          "upper": 3.0388092944623084
+        },
+        "low": {
+          "above": 262,
+          "below": 363,
+          "covered": 0.8120300751879699,
+          "n": 3325,
+          "score": 310.23144891153726,
+          "warmup": 0,
+          "width": 139.91289715925336
+        },
+        "marked": {
+          "above": 16,
+          "below": 33,
+          "covered": 0.10909090909090909,
+          "n": 55,
+          "score": 4295.98962175109,
+          "warmup": 0,
+          "width": 151.5159209596341
+        },
+        "plain": {
+          "above": 416,
+          "below": 516,
+          "covered": 0.8053873460012528,
+          "n": 4789,
+          "score": 320.98211402783886,
+          "warmup": 0,
+          "width": 157.18293222786977
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 341.88274070127477,
+          "warmup": 0,
+          "width": 341.88274070127477
+        }
+      },
+      "raw": {
+        "2025": {
+          "above": 317,
+          "below": 460,
+          "covered": 0.661437908496732,
+          "n": 2295,
+          "score": 390.867384176847,
+          "warmup": 0,
+          "width": 128.95846200719998
+        },
+        "2026": {
+          "above": 363,
+          "below": 395,
+          "covered": 0.7027450980392157,
+          "n": 2550,
+          "score": 348.21718793996394,
+          "warmup": 0,
+          "width": 108.58929494007765
+        },
+        "all": {
+          "above": 680,
+          "below": 855,
+          "covered": 0.6831785345717234,
+          "n": 4845,
+          "score": 368.4199124732243,
+          "warmup": 0,
+          "width": 118.23784776134613
+        },
+        "high": {
+          "above": 248,
+          "below": 273,
+          "covered": 0.6572368421052631,
+          "n": 1520,
+          "score": 493.2267462481724,
+          "warmup": 0,
+          "width": 146.51982684712632
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": 0.0,
+          "mean": 0.0,
+          "upper": 0.0
+        },
+        "low": {
+          "above": 432,
+          "below": 582,
+          "covered": 0.6950375939849625,
+          "n": 3325,
+          "score": 311.36535989039095,
+          "warmup": 0,
+          "width": 105.30894303641804
+        },
+        "marked": {
+          "above": 18,
+          "below": 33,
+          "covered": 0.07272727272727272,
+          "n": 55,
+          "score": 4424.86317108231,
+          "warmup": 0,
+          "width": 114.6485427846726
+        },
+        "plain": {
+          "above": 662,
+          "below": 822,
+          "covered": 0.690123198997703,
+          "n": 4789,
+          "score": 321.8548760750146,
+          "warmup": 0,
+          "width": 118.24863281490185
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 264.0,
+          "warmup": 0,
+          "width": 264.0
+        }
+      },
+      "status": {
+        "2025": {
+          "above": 201,
+          "below": 286,
+          "covered": 0.7877995642701525,
+          "n": 2295,
+          "score": 382.8411727861774,
+          "warmup": 0,
+          "width": 178.95767487656533
+        },
+        "2026": {
+          "above": 229,
+          "below": 246,
+          "covered": 0.8137254901960784,
+          "n": 2550,
+          "score": 333.07744367073985,
+          "warmup": 1,
+          "width": 162.4878815835839
+        },
+        "all": {
+          "above": 430,
+          "below": 532,
+          "covered": 0.8014447884416924,
+          "n": 4845,
+          "score": 356.6497364096313,
+          "warmup": 1,
+          "width": 170.28936261710143
+        },
+        "high": {
+          "above": 169,
+          "below": 182,
+          "covered": 0.7690789473684211,
+          "n": 1520,
+          "score": 483.34904758596053,
+          "warmup": 0,
+          "width": 207.2621108141357
+        },
+        "loss_minus_raw": {
+          "blocks": 25,
+          "lower": -22.611270348780465,
+          "mean": -11.770176063593025,
+          "upper": -1.0699062739529104
+        },
+        "low": {
+          "above": 261,
+          "below": 350,
+          "covered": 0.8162406015037594,
+          "n": 3325,
+          "score": 298.7300513004522,
+          "warmup": 1,
+          "width": 153.38753486988577
+        },
+        "marked": {
+          "above": 3,
+          "below": 10,
+          "covered": 0.7636363636363637,
+          "n": 55,
+          "score": 3493.4617589146337,
+          "warmup": 0,
+          "width": 1447.3324369873862
+        },
+        "plain": {
+          "above": 427,
+          "below": 522,
+          "covered": 0.8018375443725203,
+          "n": 4789,
+          "score": 320.6438872759154,
+          "warmup": 0,
+          "width": 155.60339900721448
+        },
+        "zero": {
+          "above": 0,
+          "below": 0,
+          "covered": 1.0,
+          "n": 1,
+          "score": 264.0,
+          "warmup": 1,
+          "width": 264.0
+        }
+      }
+    }
+  },
+  "nominal": 0.8,
+  "rows": 38760
+}

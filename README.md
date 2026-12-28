@@ -80,7 +80,7 @@ python3 -m worldbranch depend examples/backup.json --summary
 
 ## What held up
 
-In 4,845 paired decisions across 95 release dates the full network changed 47 actions relative to the state-only model. Mean absolute error increased from 52.54 to 59.84 claims. Mean conditional regret fell from $31.92 to $31.64 but its paired interval includes zero. With 738 scenario evaluations per release, prioritizing interaction-sensitive decisions beat fixed rotation and random selection. Spreading work evenly and targeting small decision margins both did better. See the [machine-readable results](worldbranch/data/study.json) and [release ledger](results/chronology.csv).
+In 4,845 paired decisions across 95 release dates the full network changed 47 actions relative to the state-only model. Mean absolute error increased from 52.54 to 59.84 claims. Mean conditional regret fell from $31.92 to $31.64 but its paired interval includes zero. With 738 scenario evaluations per release, prioritizing interaction-sensitive decisions beat fixed rotation and random selection. Spreading work evenly and targeting small decision margins both did better. A [separate interval check](docs/coverage.md) lifted full-network coverage from 68.3% to 80.1% by learning from earlier misses. Flagged cases required much wider intervals. See the [machine-readable results](worldbranch/data/study.json) and [release ledger](results/chronology.csv).
 
 ```sh
 python3 -m unittest discover -v

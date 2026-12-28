@@ -47,7 +47,7 @@ let qSettings={phase:1.3,correction:1.3,sigma:.3,dephase:.08,fee:.12,shots:256,s
 let cases=["2026-07-02/WA","2026-12-23/NH","2026-07-02/ID","2025-02-06/NY","2025-07-03/TN"];
 let loading=false, paint=0, editNumber=0, programNumber=0;
 let pool=null, poolGraph="acs20", fee=1002, extra=null;
-const originals=new Map(),scores=new Map();
+const originals=new Map(),scores=new Map(),priorBands=new Map();
 const scope=()=>day+"/"+office;
 const first=()=>originals.get(scope());
 const input=()=>({state:office,date:day,world,id:data?.id});
@@ -65,6 +65,7 @@ async function api(route,body){
     if(route==="pool")return book.cases[day+"/"+office].pool[poolGraph];
     if(route==="study")return book.study||{status:"pending"};
     if(route==="bell")return book.bell[variant];
+    if(route==="bands")return book.bands[scope()]||{status:"warming up"};
     if(route==="market")return book.market;
     if(route==="noise")return book.noise[pairIndex].run;
     const pack=book.cases[day+"/"+office]?.[route==="settle"?first().key:key];
@@ -365,6 +366,33 @@ function offices(){
         `<button class="text" data-office="${r.state}">${esc(cat.states[r.state])}${changed(r)?" · flips":""}</button>`,num(r.advance),num(r.capacity),
         ...[r.gain,r.older,r.full,r.half,r.local].map(g=>`<span class="${g>0?"teal":""}">${usd(g)}</span>`)]))}`);
 }
+function intervalPanel(){
+  const q=priorBands.get(scope());
+  if(!q?.models)return panel("<h2>Past errors</h2><p>Waiting for 26 completed historical pairs.</p>");
+  const x=q.models.network;
+  const lines=[["raw","Original"],["office","Same office"],["pooled","All offices"],["status","Same flag"]];
+  const ref=x.history.status;
+  return `<div class="after">${panel(`<h2>How much uncertainty did earlier errors suggest?</h2>
+    <p>Reference 2016–20 transfers · ${num(q.reports)} earlier scored dates · ${esc(x.quality)} advance. These diagnostic intervals leave the original probability and decision unchanged.</p>
+    ${table(["Historical errors","Past cases","Low","High","Span"],lines.map(([k,label])=>[label,k==="raw"?"—":num(x.history[k].count),num(x[k][0],1),num(x[k][1],1),num(x[k][1]-x[k][0],1)]))}
+    <p class="hint">The target is 80% coverage. ${ref.count<4?"Fewer than four same-flag cases are available, so that row keeps the raw range.":"Same flag pools offices by marked, plain or zero advance."} These are historical adjustments. Future coverage is uncertain. ${go("Check performance","Experiments")}</p>`)}</div>`;
+}
+function intervalStudy(){
+  if(!extra?.bands)return "";
+  const models=extra.bands;
+  const names={raw:"Original",office:"Same office",pooled:"All offices",status:"Same flag"};
+  const stats=[];
+  for(const [k,label] of [["network","Full"],["local","Local"]]){
+    for(const rule of Object.keys(names)){
+      const x=models[k][rule],m=x.all;
+      stats.push([label+" · "+names[rule],pct(m.covered,2),num(m.width,1),num(m.score,1),pct(x.marked.covered,1),num(x.marked.width,1)]);
+    }
+  }
+  return panel(`<h2>Do later forecasts learn from earlier misses?</h2>
+    <p class="hint">Adjust the original 80% interval with earlier forecast errors. The interval score adds ten times the distance of any miss to the width. Lower is better.</p>
+    ${table(["Correction","Coverage","Width","Score","Flagged coverage","Flagged width"],stats)}
+    <p class="note">The 55 starred cases come from 30 report dates. Adjusting for the flag substantially widened those ranges. These post-study calculations do not change the reported original scores.</p>`);
+}
 function experiments(){
   if(!study?.main)return title("Experiments","No study is bundled in this build.")+panel("Run the evaluation described in the repository.");
   const methods={raw_exact:"Raw routing, exact",excess_agents:"Excess cohorts",network:"Full transfers",local:"Local only",history:"Past residence",agents:"Cohort agents",older:"2011–15 flows",half:"Half transfers",shuffle:"Shuffled",unclipped:"No clipping"};
@@ -380,7 +408,7 @@ function experiments(){
   const calib=panel(`<h2>Calibration</h2><p class="hint">Full transfers. Compare each bin’s mean probability with the observed frequency.</p>
      ${table(["Forecast","Observed","Cases"],s.main.network.bins.map(b=>[b.n?pct(b.p):"—",b.n?pct(b.rate):"—",num(b.n)]))}`);
   return title("Held-out results","Published study · "+num(s.main.network.n)+" office decisions · "+s.weeks+" dates · "+dateText(s.start)+" to "+dateText(s.end))+
-    stack(scoreTable,`<div class="twocol">${calib}${groups}</div>`,controls,additional());
+    stack(scoreTable,`<div class="twocol">${calib}${groups}</div>`,intervalStudy(),controls,additional());
 }
 
 function additional(){
@@ -458,7 +486,12 @@ async function render(){
   const stale=()=>request!==revision||p!==page||tick!==paint;
   chrome();
   refreshNote();
-  if(p==="Offices"){
+  if(p==="Timeline"&&!priorBands.has(scope())){
+    const entry=await api("bands",{date:day,state:office});
+    if(stale())return;
+    if(entry.models&&entry.panel!==data.checkpoint.panel)throw Error("Interval history and original differ.");
+    priorBands.set(scope(),entry);
+  }else if(p==="Offices"){
     const list=await api("portfolio",input());
     if(stale())return;
     portfolio=list;
@@ -484,7 +517,7 @@ async function render(){
     pool=rec;
   }
   const pages={"World builder":marketView,"Paired errors":pairExperiment,"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
-  root.innerHTML=pages[page]();
+  root.innerHTML=pages[page]()+ (page==="Timeline"?intervalPanel():"");
 }
 async function visit(dest){
   if(!Object.hasOwn(iconPaths,dest))return;
