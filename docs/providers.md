@@ -11,13 +11,51 @@ codex mcp add worldbranch -- python3 "$PWD/integrations/codex.py"
 codex mcp get worldbranch --json
 ```
 
-Or run `python3 -m worldbranch.mcp` as a local MCP server from the checkout. [Codex MCP documentation](https://developers.openai.com/codex/mcp/) and the [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) describe the client and protocol. The entry point handles one JSON-RPC message per line. It offers five read-only tools. Files, model credentials and network requests are outside the tool interface. Start a new process after the 128-call allowance is exhausted. The browser and CLI remain independent.
+You can also start the server with `python3 -m worldbranch.mcp` from the checkout. See the [Codex MCP documentation](https://developers.openai.com/codex/mcp/) and the [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) for client setup. All thirteen tools run locally against bundled data or inline inputs. They accept no file paths or provider options, make no network requests and leave the original forecasts unchanged.
 
-Try this request in a client with the server enabled.
+### Investigate a decision before revealing its outcome
 
-> Use wb_forecast for WA as of 2026-07-02. Save the ID. Use wb_compare with the same inputs to compare routing assumptions. Show me the measurement that matters before looking up the outcome. Only after that, use wb_score with the saved forecast_id.
+Try this request in a connected client.
 
-Use `wb_noise` with the two marginal rates `first` and `second`, joint rate `joint` and `fee` for the [correlated-noise example](dependence.md). Use `wb_bell` for the separate phase-correction demonstration. It has a cap of 1,024 matched trials. The full API supports more trials. Run `python3 -m unittest tests.test_providers -v` to exercise the protocol with real local evidence and a subprocess, including a mismatched lock.
+> Find the Washington disagreement with older flows in 2026 using wb_switches. Keep outcomes hidden. Use the case day as as_of for wb_forecast, wb_compare and wb_bands. Save the forecast ID. Explain what measurement would change the order and how the intervals differ. Stop before scoring.
+
+| Tool | Example arguments | What to read |
+|---|---|---|
+| `wb_switches` | `{"comparator":"older","state":"WA","year":"2026"}` | The historical index selects disagreements at the published contract. Positive gains favor reserving. |
+| `wb_forecast` | `{"as_of":"2026-07-02","state":"WA"}` | Save `id`, the issue-time `origin` and `forecast.action`. A date means the end of that Eastern day. Supply a UTC offset for a precise cutoff. |
+| `wb_compare` | Same arguments as the forecast | Compare the alternatives, paired cost differences and `comparison.observation`. The costs are conditional on the routing assumptions. |
+| `wb_bands` | `{"as_of":"2026-07-02","state":"WA"}` | Compare the network and local count intervals against their raw ranges. Each correction uses earlier errors available by the cutoff. It carries no coverage guarantee. |
+| `wb_score` | Original forecast arguments plus `forecast_id` set to the saved `id` | Explicitly request the next report. A mismatched ID fails and an unavailable outcome stays open. |
+
+The switch comparators are `local` (default), `older`, `half` and `shuffle`. Omit the state or year to widen the search. The default page has ten cases. Set `limit` from 1 through 20 and pass `next_offset` back as `offset` with the same filters until it is null. The counts cover the full selection. Only an explicit JSON boolean `"reveal":true` adds outcomes and a review of the full selection to that call.
+
+### Test assumptions
+
+* **Routing.** Call `wb_stress` with `{"as_of":"2026-07-02","state":"ID"}`. Holding workplace and residence totals fixed, the order first reverses at level 733, a 7.33% relative limit on each route. Repeat with `"ceiling":732` to see the bound below that switch. Each level is one ten-thousandth of the chosen scale. The default ceiling is 1,000 for `relative` and 10,000 for `survey`. You can edit contract terms in `world` while keeping the full 2016–20 flows. The result summarizes the edits. Use the SDK or CLI for the worker table.
+* **Capacity exchange.** Call `wb_market` with `{"budget":312}` for the New York example. The buyer waits when linked and reserves in isolation. The `cuts` entries identify which routes reverse that choice when removed. Market costs are in **cents**. Forecast and stress gains are in **dollars**. These results describe the simulated trades only.
+* **Custom markets.** Pass a complete [market object](builder.md) in `spec`. The tool schema includes an editable two-desk example. Each scenario costs four evaluations plus two per route. The default and maximum `budget` are 8,000 evaluations. An insufficient budget fails before the first evaluation. The response includes `calls`, `checkpoint` and `trace_id` and omits individual branch logs.
+* **Circuit simulations.** Use `wb_noise` with marginal rates `first` and `second`, joint rate `joint` and `fee` for the [correlated-noise example](dependence.md). Use `wb_bell` for the separate phase-correction demonstration, capped at 1,024 matched trials.
+
+### Investigate a switching point
+
+| Tool | Arguments | Interpretation |
+|---|---|---|
+| `wb_measurement` | `{"as_of":"2026-12-23","state":"NH","cost_cents":25,"seen":1}` | The best route and fixed alternative, plus a [stopping rule](measurement.md) after one hypothetical record. Supply no individual data. |
+| `wb_council` | `{"price_cents":775,"profile":"10000","budget":1664}` | [Joint orders](council.md) in input order. One means reserve. Compare the same offices with and without trade. The default profile has everyone waiting. Pass an inline `spec` like `wb_market` for up to eight offices. The budget covers two networks times all combinations times all scenarios, at most 40,960. |
+| `wb_stockroom` | `{"limit":3,"delay_percent":80,"day":3}` | [Multi-day inventory](timeline.md). Compare expected cost across 192 possible continuations with the illustrative day-three events. `calls` counts trace steps only. |
+| `wb_spins` | `{"sites":3,"graph":"ring","coupling":2,"field":2,"time":5,"steps":32}` | [CPU spin simulation](quantum.md). Check `convergence.gain_interval` before trusting the sign of the displayed gain. |
+
+### Check the session
+
+Send one UTF-8 JSON-RPC request per line, up to 32 KiB including the newline. Each process allows 128 tool attempts, including failed calls. Read `_meta["worldbranch/callsRemaining"]` on a tool result. Listing tools and pinging the server are free. Start a new process after the allowance runs out.
+
+After initialization, put all tool inputs under `params.arguments`. This request spends one session call and allows exactly 312 market evaluations.
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"wb_market","arguments":{"budget":312}}}
+```
+
+Check `isError` first. Successful calls return JSON text in `content[0].text`. Clients negotiating `2025-06-18` or `2025-11-25` also receive the same object in `structuredContent`. Run `python3 -m unittest tests.test_providers -v` to exercise the stdio entry point, outcome controls and budgets against the local evidence.
 
 ## Provider adapters
 

@@ -8,16 +8,20 @@ from base64 import b64encode
 from pathlib import Path
 
 from .archive import as_of
+from .audit_design import design
 from .bands import extract, stream
+from .briefing import briefing
 from .decision import analyze, worlds
 from .engine import canonical
 from .geo import DATA
 from .ledger import cycle
-from .market import example
+from .market import example, validate
 from .pool import simulate
 from .quantum import bell, paired_noise
 from .report import report
-from .server import STATIC, catalog, present, present_circuit
+from .server import STATIC, catalog, council_examples, present, present_circuit
+from .spins import quench
+from .stockroom import presets
 from .world import Panel, World
 
 CASES = (
@@ -29,14 +33,20 @@ CASES = (
 )
 
 
-def build(cases=CASES, *, directory=DATA):
-    book = {"catalog": catalog(directory), "cases": {}}
+def build(cases=CASES, *, directory=DATA, market=None):
+    book = {"catalog": catalog(directory), "cases": {}, "audit": {}}
+    if market is not None:
+        book.update(openMarket=True, market=validate(market).thaw(), referenceMarket=example())
+    else:
+        book["market"] = example()
     if not cases:
         raise ValueError("choose at least one case")
     for day, state in cases:
         panel = Panel(as_of(day, directory=directory))
         if panel.origin.current.released.isoformat() != day:
             raise ValueError("select a release date")
+        for price in (5, 25, 100):
+            book["audit"][f"{day}/{state}/{price}"] = design(panel, state, cost_cents=price)
         variants = {}
         # Include concrete stress witnesses only when this origin has them.
         pending = list(worlds(World()).items())
@@ -72,7 +82,19 @@ def build(cases=CASES, *, directory=DATA):
                 if day == data["day"]:
                     book["bands"][day + "/" + state] = extract(data, state)
     book["switches"] = json.loads((DATA / "switches.json").read_text())
-    book["market"] = example()
+    book["stockroom"] = [present_circuit(run) for run in presets()]
+    book["briefing"] = briefing(book["market"])
+    book["council"] = council_examples()
+    book["spins"] = [
+        present_circuit(quench(**params))
+        for params in [
+            {},
+            {"graph": "ring"},
+            {"graph": "off"},
+            {"sites": 4, "time": 5.0, "steps": 50},
+            {"sites": 4, "time": 5.0, "steps": 4, "field": 2.0, "coupling": 2.0},
+        ]
+    ]
     book["bell"] = [present_circuit(bell(dephase=q, shots=128)) for q in (0, 0.08, 0.25, 0.40, 0.5)]
     book["noise"] = []
     for label, edit in (
@@ -113,13 +135,22 @@ def inline(book):
     source = source.replace(
         "<!--offline-->", f'<script type="application/json" id="book">{payload}</script>'
     )
-    for name in ("reversals.js", "market.js", "noise.js", "studio.js"):
+    for name in (
+        "stockroom.js",
+        "measurement.js",
+        "spins.js",
+        "council.js",
+        "reversals.js",
+        "market.js",
+        "noise.js",
+        "studio.js",
+    ):
         js = (STATIC / name).read_text().replace("</script", r"<\/script")
         source = source.replace(f'<script src="{name}"></script>', "<script>" + js + "</script>")
     return source
 
 
-def export(path, cases=CASES, *, directory=DATA):
-    payload = inline(build(cases, directory=directory))
+def export(path, cases=CASES, *, directory=DATA, market=None):
+    payload = inline(build(cases, directory=directory, market=market))
     with Path(path).open("x", encoding="utf8") as f:
         f.write(payload)

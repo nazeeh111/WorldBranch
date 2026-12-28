@@ -171,7 +171,7 @@ def worlds(world):
         "acs20": replace(world, graph="acs20", strength=1.0, edges=(), worker_changes=()),
         "acs15": replace(world, graph="acs15", strength=1.0, edges=(), worker_changes=()),
         "half": replace(world, graph="acs20", strength=0.5, edges=(), worker_changes=()),
-        "none": replace(world, graph="none", edges=(), worker_changes=()),
+        "none": replace(world, graph="none", strength=1.0, edges=(), worker_changes=()),
         "shuffle": replace(world, graph="shuffle", strength=1.0, edges=(), worker_changes=()),
     }
 

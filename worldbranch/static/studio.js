@@ -6,6 +6,9 @@ const book = $("#book") ? JSON.parse($("#book").textContent) : null;
 const iconPaths = {
   Decision:"M3 12h6c5 0 4-7 9-7h3m-4-3 4 3-4 3M7 12c7 0 5 7 11 7h3m-4-3 4 3-4 3",
   Reversals:"M3 6h5l9 12h4m-4-3 4 3-4 3M3 18h5L17 6h4m-4-3 4 3-4 3",
+  Stockroom:"M3 7l9-4 9 4-9 4-9-4v10l9 4 9-4V7M12 11v10M8 5l9 4v5",
+  "Agent council":"M4 6h16M4 18h16M8 6v12m8-12v12M4 12h16",
+  "Quantum network":"M3 12h4m10 0h4M7 7l10 10M7 17 17 7M7 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0m14 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0M7 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0m14 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   "Service pool":"M3 8h18m-5-5 5 5-5 5M21 16H3m5-5-5 5 5 5",
   Network:"M7 6h10M6 8l5 9m7-9-5 9M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m-7.5 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
   Branches:"M5 4v16m0-8c15 0 14-2 14-8m-14 8c15 0 14 2 14 8M16 4h6m-6 16h6",
@@ -48,7 +51,7 @@ let qSettings={phase:1.3,correction:1.3,sigma:.3,dephase:.08,fee:.12,shots:256,s
 let cases=["2026-07-02/WA","2026-12-23/NH","2026-07-02/ID","2025-02-06/NY","2025-07-03/TN"];
 let loading=false, paint=0, editNumber=0, programNumber=0;
 let pool=null, poolGraph="acs20", fee=1002, extra=null;
-const originals=new Map(),scores=new Map(),priorBands=new Map();
+const originals=new Map(),scores=new Map(),priorBands=new Map(),pendingScores=new Map();
 const scope=()=>day+"/"+office;
 const first=()=>originals.get(scope());
 const input=()=>({state:office,date:day,world,id:data?.id});
@@ -67,8 +70,13 @@ async function api(route,body){
     if(route==="study")return book.study||{status:"pending"};
     if(route==="bell")return book.bell[variant];
     if(route==="switches")return book.switches;
+    if(route==="audit-design")return book.audit[auditKey()];
     if(route==="bands")return book.bands[scope()]||{status:"warming up"};
     if(route==="market")return book.market;
+    if(route==="council")return book.council;
+    if(route==="stockroom")return book.stockroom[0];
+    if(route==="spins")return book.spins[0];
+    if(route==="briefing")return book.briefing;
     if(route==="noise")return book.noise[pairIndex].run;
     const pack=book.cases[day+"/"+office]?.[route==="settle"?first().key:key];
     if(!pack)throw Error("This world needs the self-hosted SDK.");
@@ -89,8 +97,14 @@ function download(name,text,type="application/json"){
 }
 function chrome(){
   $("#mode").textContent=book?"Offline casebook":cat.updated?"Local archive":"Local session";
-  $("#nav").innerHTML=Object.keys(iconPaths).filter(v=>!book||v!=="Offices").map(v=>
-    `<button data-go="${v}" ${page===v?'aria-current="page"':""}>${icon(v)}${v}</button>`).join("");
+  const menu=[
+    ["Claims desk","Decision","Branches","Network","Timeline","Evidence","Offices","Reversals","Experiments"],
+    ["Simulation","World builder","Agent council","Service pool","Stockroom"],
+    ["Quantum","Quantum network","Paired errors","Circuit lab"],
+  ];
+  $("#nav").innerHTML=menu.map(([section,...pages])=>`<div class="group">${section}</div>`+
+    pages.filter(v=>!book||v!=="Offices").map(v=>
+      `<button data-go="${v}" ${page===v?'aria-current="page"':""}>${icon(v)}${v}</button>`).join("")).join("");
   $("#page").textContent=page;
   $("#cases").innerHTML=cases.map(v=>{
     const [d,s]=v.split("/");
@@ -100,12 +114,12 @@ function chrome(){
   $("#office").innerHTML=Object.entries(cat.states).filter(([s])=>!book||cases.includes(day+"/"+s)).map(([s,name])=>opt(s,name,s===office)).join("");
   $("#date").innerHTML=dates.slice().reverse().map(d=>opt(d,dateText(d),d===day)).join("");
   $("#prev").disabled=dates.indexOf(day)<=0;$("#next").disabled=dates.indexOf(day)>=dates.length-1;
-  $("#score").disabled=Boolean(settled);$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score original";
-  $("#context").hidden=["Experiments","Reversals","World builder","Paired errors","Circuit lab"].includes(page);
+  $("#score").disabled=Boolean(settled)||pendingScores.has(scope());$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score original";
+  $("#context").hidden=["Experiments","Reversals","Stockroom","Quantum network","Agent council","World builder","Paired errors","Circuit lab"].includes(page);
   $("#score").hidden=["Offices","Service pool"].includes(page);
   $("#save").hidden=page==="Service pool";
   $('[data-do="open"]').hidden=!!book;
-  document.title="WorldBranch · "+page+" · "+office;
+  document.title="WorldBranch · "+page+($("#context").hidden?"":" · "+office);
 }
 function settlement(){
   if(!settled)return "";
@@ -114,10 +128,11 @@ function settlement(){
   return `<div class="settled">${row(`<strong>${num(r.observed)} claims · ${link(source.url,dateText(source.released_at))}</strong>`,button("Hide","hide","text"))}Original ${esc(settled.forecast_id.slice(0,8))} · <b>${action(r.action)}</b> · Brier ${num(r.brier,4)} · Conditional regret ${usd(r.regret)}. Scored before ingestion.${settled.forecast_id!==data.id?" You are viewing a different scenario.":""}</div>`;
 }
 function refreshNote(){
-  $("#notice").innerHTML=["Experiments","Reversals","World builder","Paired errors","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
+  $("#notice").innerHTML=["Experiments","Reversals","Stockroom","Quantum network","Agent council","World builder","Paired errors","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
 }
 async function load(newWorld=world){
   const rev=++revision, origin=scope(), requestedKey=key;
+  pendingScores.clear();auditTrail=[];
   loading=true;
   $("#notice").textContent="Reconstructing the release…";
   $("#score").disabled=true;
@@ -291,7 +306,7 @@ function network(){
    ${edges.length?"":'<p class="hint">No nonzero edges.</p>'}
    ${world.edges.map(([src,dst,f])=>row(`<span>${src} → ${dst} · ${pct(f,0)} retained</span>`,`<button data-restore="${src}/${dst}">Restore</button>`,"listrow")).join("")}`);
   return title("Network assumptions",d.name+" · "+dateText(day)+" · "+nameFor(world),go("Back to decision","Decision"))+
-   `<div class="layout">${stack(top,transportControls(c),preservation,grid)}${stack(editor(),observation(c))}</div>`;
+   `<div class="layout">${stack(top,transportControls(c),preservation,grid)}${stack(editor(),observation(c),auditPanel())}</div>`;
 }
 function branches(){
   const d=data.checkpoint,t=data.branches.trace,c=d.terms;
@@ -360,7 +375,7 @@ function evidence(){
      ${stack(observation(c),...data.interviews.map(v=>panel(`<h2>${v.role==="planner"?"Planner":"Auditor"}</h2><small>${esc(v.label)}</small><p>${esc(v.text)}</p>`)))}</div>`;
 }
 function offices(){
-  const changed=r=>[r.older,r.half,r.full].some(g=>(g>0)!==(r.gain>0));
+  const changed=r=>[r.older,r.half,r.full,r.local].some(g=>(g>0)!==(r.gain>0));
   const sorted=portfolio.slice().sort((a,b)=>Number(changed(b))-Number(changed(a))||Math.abs(a.gain)-Math.abs(b.gain));
   return title("All offices",dateText(day)+" · "+nameFor(world))+
     panel(`<h2>${sorted.filter(changed).length} of ${sorted.length} offices change action in an alternative world</h2>
@@ -432,7 +447,20 @@ function additional(){
     ${table(["Who gets a second call","Total calls","Count error","Brier","Regret"],[["one","Nobody"],["interaction","Interaction"],["margin","Small margin"],["rotation","Fixed rotation"],["random","Random average"],["all","Everyone"]].map(([k,label])=>{const m=choices[k];return [label,m.calls,num(m.absolute,3),num(m.brier,6),usd(m.regret)]}))}
     <p>Every policy made the same purchases. Among ${num(counts.matched.n)} random schedules with the interaction policy’s exact token counts, ${pct(counts.matched.strictly_lower_mae,1)} achieved lower mean count error.</p>
     <small>Exploratory replay of saved responses. Random averages include all ${num(counts.schedules)} schedules. Conditioning on actual token use is a retrospective check. The main study above allocates numerical simulations.</small>`);
-  return stack(`<div class="twocol">${diagnostic}${voice}</div>`,opinions);
+  return stack(`<div class="twocol">${diagnostic}${voice}</div>`,opinions,boundaryPanel(extra.boundary));
+}
+function boundaryPanel(b){
+  if(!b)return "";
+  const results=panel(`<h2>Closer to the decision boundary</h2>
+    <p>On ${b.dates} historical dates, match each of ${b.pairs} offices where network assumptions change the purchase to a stable office on the same day. The prompts and rules were frozen before ${b.completed_calls} additional local calls. Outcomes had already been studied.</p>
+    ${table(["Estimate","Brier","Mean error¹","Regret"],[["local","State only"],["mix","Equal mix"],["records","Record moves"],["first","First call"],["direct","Direct pair"],["miro","Shared post"],["padded","Padded pair"]].map(([k,label])=>{const r=b.overall[k];return [label,num(r.brier,5),num(r.absolute,2),usd(r.regret)]}))}
+    <small>¹ Absolute count error. A direct answer of 100,000 for Idaho was kept. One large miss accounts for 37% of the direct pair’s total error.</small>`);
+  const policies=panel(`<h2>One extra call per pair</h2>
+    <p>All ${b.cases} offices get an initial estimate. Only one per pair gets a second. Values are mean conditional regret. Lower is better.</p>
+    ${table(["Recipient","Direct","Shared","Padded"],[["sensitive","Sensitive"],["stable","Stable"],["margin","Small margin"],["fixed","Fixed"],["random","Random mean"]].map(([k,label])=>[label,...["direct","miro","padded"].map(arm=>usd(b.allocation[arm][k]))]))}
+    <p>The shared answer repeated the first estimate ${b.agreement.miro} times out of ${b.cases}. Neither sharing nor a second direct call changed a purchase. Only the prompt-length control changed actions, in three offices. Its best allocation tied a simple margin rule.</p>
+    <small>Simulated interviews · ${num(b.inference.input_tokens)} input tokens · ${num(b.inference.decode_steps)} decoding steps. The match is approximate. Model training may overlap the sample.</small>`);
+  return `<div class="twocol">${results}${policies}</div>`;
 }
 function service(){
   const p=pool,a=p.paired[shot],r=p.individual_effect,solo=p.without_exchange;
@@ -488,7 +516,25 @@ async function render(){
   const stale=()=>request!==revision||p!==page||tick!==paint;
   chrome();
   refreshNote();
-  if(p==="Reversals"&&!reversalData){
+  try{
+  if(p==="Stockroom"&&!stockroomResult){
+    const result=await api("stockroom",{});
+    if(stale())return;
+    stockroomResult=result;
+  }else if(p==="Network"&&data.id===first()?.id&&!auditPlans.has(auditKey())){
+    const plan=await api("audit-design",{date:day,state:office,cost_cents:auditPrice});
+    if(stale())return;
+    if(plan?.forecast_id!==data.id||plan.cost_cents!==auditPrice)throw Error("The measurement plan and original forecast differ.");
+    auditPlans.set(auditKey(),plan);
+  }else if(p==="Agent council"&&!councilResult){
+    const result=await api("council");
+    if(stale())return;
+    councilPresets=result;councilResult=result;
+  }else if(p==="Quantum network"&&!spinResult){
+    const result=await api("spins",{});
+    if(stale())return;
+    spinResult=result;
+  }else if(p==="Reversals"&&!reversalData){
     const d=await api("switches");
     if(stale())return;
     reversalData=d;
@@ -518,11 +564,21 @@ async function render(){
     if(stale())return;
     quantum=result;
   }else if(p==="Service pool"){
+    pool=null;
+    root.innerHTML="<h1>Service pool</h1><p>Clearing both choices…</p>";
     const rec=await api("pool",{state:office,date:day,graph:poolGraph,price:fee});
-    if(stale()||poolGraph!==rec.graph||fee!==rec.price_cents)return;
+    if(stale())return;
+    if(poolGraph!==rec.graph||fee!==rec.price_cents||rec.state!==office||rec.panel!==data.checkpoint.panel){
+      throw Error("Pool response does not match the selected workload.");
+    }
     pool=rec;
   }
-  const pages={Reversals:reversalView,"World builder":marketView,"Paired errors":pairExperiment,"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
+  }catch(err){
+    if(stale())return;
+    root.innerHTML=`<h1>${esc(p)}</h1><p>Could not load this view for ${esc(office)}. ${button("Retry","retryPage","text")}</p>`;
+    throw err;
+  }
+  const pages={Stockroom:stockroomView,"Quantum network":spinView,"Agent council":councilView,Reversals:reversalView,"World builder":marketView,"Paired errors":pairExperiment,"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
   root.innerHTML=pages[page]()+ (page==="Timeline"?intervalPanel():"");
 }
 async function visit(dest){
@@ -557,6 +613,11 @@ async function handleClick(e){
   const a=el.dataset;
   if(loading&&!a.case)return;
   if(a.go)return visit(a.go);
+  if(a.do==="retryPage")return render();
+  if(page==="Stockroom"&&a.stock)return stockroomClick(a);
+  if(page==="Network"&&a.audit)return runAudit(a);
+  if(page==="Agent council"&&a.council!==undefined)return councilClick(a);
+  if(page==="Quantum network"&&a.spin)return spinClick(a);
   if(page==="World builder"&&(a.omit!==undefined||a.do?.startsWith("market")))return marketAction(a);
   if(page==="Reversals"&&(a.choice||a.month||["showMonths","saveSwitch","revealSwitches","resetSwitches"].includes(a.do)))return selectReversal(a);
   if(a.case){
@@ -592,25 +653,33 @@ async function handleClick(e){
     case "undoTransport":key="acs20";return load(data.challenge.worlds.acs20.world);
     case "reset":key="acs20";return load(cat.world);
     case "score":{
-      el.disabled=true;
-      const lock=first();
-      let outcome;
+      const origin=scope(),lock=first(),token={};
+      if(pendingScores.has(origin)||settled)return;
+      pendingScores.set(origin,token);
+      $("#score").disabled=true;
       try{
-        outcome=await api("settle",{date:day,state:office,id:lock.id,world:lock.world});
+        const outcome=await api("settle",{date:day,state:office,id:lock.id,world:lock.world});
+        if(pendingScores.get(origin)!==token||origin!==scope()||currentRev!==revision)return;
+        if(outcome.forecast_id!==lock.id)throw Error("Settlement does not match this forecast.");
+        scores.set(origin,outcome);settled=outcome;
+      }catch(err){
+        if(pendingScores.get(origin)===token&&origin===scope()&&currentRev===revision)throw err;
+        return;
       }finally{
-        if(revision===currentRev)el.disabled=false;
+        if(pendingScores.get(origin)===token)pendingScores.delete(origin);
+        if(scope()===origin)$("#score").disabled=Boolean(settled)||pendingScores.has(origin);
       }
-      if(data.id!==current||revision!==currentRev)return;
-      if(outcome.forecast_id!==lock.id)throw Error("Settlement does not match this forecast.");
-      scores.set(scope(),outcome);settled=outcome;return render();
+      return render();
     }
-    case "hide":scores.delete(scope());settled=null;return render();
+    case "hide":pendingScores.delete(scope());scores.delete(scope());settled=null;return render();
     case "cut":return reroute(data.challenge.deletion.remove);
-    case "save":return saveJSON("world",world);
+    case "save":return download(filename+"-world.json",JSON.stringify(world));
     case "issue":return download(filename+"-lock.json",data.files.lock);
     case "original":return download(filename+"-original.json",first().file);
     case "trace":return download(filename+"-replay.json",data.files.replay);
-    case "trades":return saveJSON("pool",pool);
+    case "trades":
+      if(!pool||pool.state!==office||pool.panel!==data.checkpoint.panel||pool.graph!==poolGraph||pool.price_cents!==fee)throw Error("Recalculate this pool before exporting.");
+      return saveJSON("pool",{...pool,released_at:data.checkpoint.origin.released_at});
     case "noiseFile":return download("noise-trials.json",pairRun.file);
     case "noiseProgram":return download("noise.json",JSON.stringify(pairRun.program,null,2));
     case "resetNoise":return runNoise({});
@@ -628,7 +697,10 @@ async function submit(e){
   e.preventDefault();
   if(loading)return;
   const values=Object.fromEntries(new FormData(e.target));
-  if(["market-spec","market-knobs"].includes(e.target.id))return marketForm(e.target.id,values);
+  if(e.target.id==="council-edit")return councilReprice(values["council-price"],values["council-percent"]);
+  if(e.target.id==="stock-edit")return stockroomSubmit(values);
+  if(e.target.id==="spin-edit")return spinSubmit(values);
+  if(["market-spec","market-knobs","market-csv","market-world"].includes(e.target.id))return marketForm(e.target.id,values);
   if(e.target.id==="noise-edit")return editNoise(values);
   if(e.target.id==="aid-fee"){
     fee=Number(values["service-price"]);shot=0;await render();
@@ -649,6 +721,10 @@ async function submit(e){
 }
 async function change(e){
   const el=e.target;
+  if(el.id.startsWith("stock-"))return stockroomChange(el);
+  if(el.id.startsWith("spin-"))return spinChange(el);
+  if(el.id.startsWith("council-"))return councilChange(el);
+  if(["market-person","market-question"].includes(el.id))return marketSelect(el);
   if(el.id.startsWith("compare-")){
     const name={"compare-year":"year","compare-office":"state","compare-network":"comparison"}[el.id];
     if(name){
@@ -663,17 +739,15 @@ async function change(e){
   }
   if(el.id==="market-file"&&el.files.length){
     const f=el.files[0];el.value="";
-    if(f.size>64000)throw Error("Use a JSON market file of 64 KB or less.");
-    const guard=paint,spec=JSON.parse(await f.text());
-    if(guard===paint&&page==="World builder")await editMarket(spec);
-    return;
+    return marketLoadFile(f);
   }
   if(el.id==="file"&&el.files.length){
     const f=el.files[0];el.value="";
-    if(f.size>24000)throw Error("Choose a world file smaller than 24 KB.");
+    if(f.size>131072)throw Error("Choose a world file under 128 KB.");
     const request=revision, imported=JSON.parse(await f.text());
     if(request!==revision)return;
     if(typeof imported!=="object"||!imported||Array.isArray(imported))throw Error("Expected a JSON world object.");
+    if(new Blob([JSON.stringify(imported)]).size>31000)throw Error("The compact world exceeds 31 KB.");
     page="Network";await load(imported);
   }
   if(el.id==="aid"){poolGraph=el.value;shot=0;await render()}
@@ -690,7 +764,8 @@ listen("click",handleClick);
 listen("submit",submit);
 listen("change",change);
 listen("input",e=>{
-  if(e.target.id==="market-json")marketBuffer=e.target.value;
+  if(page==="World builder")marketInput(e.target);
+  if(e.target.id==="spin-frame")return spinChange(e.target);
   if(["first","second"].includes(e.target.id))showRange();
   if(e.target.id==="strength")$("#strength-out").value=pct(+e.target.value,0);
 });
@@ -707,6 +782,7 @@ async function start(){
     const rank=v=>cases.includes(v)?cases.indexOf(v):999;
     cases=Object.keys(book.cases).sort((a,b)=>rank(a)-rank(b));
     [day,office]=cases[0].split("/");
+    if(book.openMarket)page="World builder";
   }
   await load();
 }

@@ -92,9 +92,38 @@ def present_circuit(result):
     return {**result, "file": canonical(result)}
 
 
+@lru_cache(maxsize=1)
+def council_examples():
+    from .council import council
+
+    return {**council(), "offers": [council(price_cents=775), council(price_cents=725)]}
+
+
 def dispatch(route, options, directory=DATA):
     if not isinstance(options, dict):
         raise ValueError("expected object")
+    if route == "stockroom":
+        from .stockroom import plan
+
+        return present_circuit(plan(**options))
+    if route == "spins":
+        from .spins import quench
+
+        return present_circuit(quench(**options))
+    if route == "briefing":
+        from .briefing import briefing
+
+        return briefing(options)
+    if route == "audit-design":
+        from .audit_design import design
+
+        return design(
+            panel(options["date"], directory),
+            options["state"],
+            cost_cents=options.get("cost_cents", 5),
+            records=options.get("records", 100),
+            weight=options.get("weight", 0.5),
+        )
     if route == "bell":
         return present_circuit(bell(**options))
     if route == "noise":
@@ -168,6 +197,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(catalog(self.directory))
         if path == "/api/switches":
             return self.send((DATA / "switches.json").read_bytes())
+        if path == "/api/council":
+            return self.send(council_examples())
         if path == "/api/market":
             from .market import example
 

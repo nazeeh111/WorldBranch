@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sqlite3
 from pathlib import Path
 
 from .archive import as_of, releases
@@ -11,6 +12,7 @@ from .geo import DATA
 from .ledger import Ledger, cycle
 from .receipts import inspect_open, publish
 from .report import report
+from .verification import load_market, read_market
 from .world import World
 
 
@@ -57,12 +59,56 @@ def main(argv=None):
     p.add_argument("original", type=Path)
     p.add_argument("report", help="eight-digit archived document or new DOL .txt/.pdf path")
     p.add_argument("destination", type=Path)
+    p = command("verify", "recompute a full studio download and check every field")
+    p.add_argument("file", type=Path)
+    p.add_argument("--original", type=Path, help="matching issue file for a paired claims replay")
     p = command("audit", "verify the local event journal")
     p.add_argument("file", type=Path)
     p = commands.add_parser("export", help="write a portable, offline HTML casebook")
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("file", type=Path)
     p.add_argument("--case", nargs=2, action="append", metavar=("DATE", "STATE"))
+    p.add_argument(
+        "--market", type=Path, help="open the offline casebook on an applied market JSON"
+    )
+    p = command("stockroom", "fork a five-day inventory plan from the second evening")
+    for key, value in dict(
+        seed=17,
+        trial=0,
+        limit=6,
+        delay_percent=50,
+        bay_rush_cents=1000,
+        hill_rush_cents=1200,
+        dispatch_cents=600,
+        per_kit_cents=100,
+        transfer_cents=300,
+    ).items():
+        p.add_argument("--" + key.replace("_", "-"), type=int, default=value)
+    p.add_argument("--summary", action="store_true")
+    p = command("council", "enumerate all office orders and best responses")
+    p.add_argument("file", nargs="?", type=Path)
+    p.add_argument("--price", type=int, help="reservation price in cents")
+    p.add_argument("--ratio", type=float, default=0.15)
+    p.add_argument("--budget", type=int, default=40960, help="maximum council clearings")
+    p.add_argument("--summary", action="store_true")
+    p = command("briefing", "ask a simulated participant about recorded trades")
+    p.add_argument("file", nargs="?", type=Path)
+    p.add_argument("--agent")
+    p.add_argument("--question", choices=["act", "pay", "failure", "test"], default="act")
+    p = command("spins", "evolve an Ising network with and without a pulse")
+    p.add_argument("--graph", choices=["chain", "ring", "off"], default="chain")
+    for key, value in dict(
+        sites=5, steps=32, coupling=1.0, field=0.85, time=2.0, noise=0.0, seed=1701
+    ).items():
+        p.add_argument("--" + key, type=type(value), default=value)
+    p.add_argument("--summary", action="store_true")
+    p = command("measurement", "compare stopping early, fixed audit and no sample")
+    p.add_argument("date")
+    p.add_argument("state")
+    p.add_argument("--records", type=int, default=100)
+    p.add_argument("--cost-cents", type=int, default=5)
+    p.add_argument("--weight", type=float, default=0.5)
+    p.add_argument("--summary", action="store_true")
     p = command("market", "evaluate a custom capacity network locally")
     p.add_argument("file", nargs="?", type=Path, help="market JSON or omit for a public example")
     p.add_argument("--template", action="store_true", help="write the editable world only")
@@ -139,7 +185,10 @@ def main(argv=None):
                 from .server import catalog
 
                 chosen = [(catalog(args.data)["default"], "WA")]
-            export(args.file, chosen, directory=args.data)
+            market = None
+            if args.market:
+                market = load_market(args.market)
+            export(args.file, chosen, directory=args.data, market=market)
             return
         if cmd == "switches":
             from .switches import switches
@@ -212,11 +261,81 @@ def main(argv=None):
             )
             x = issue(as_of(args.date, directory=args.data), args.state.upper())
             result = Session(model, Budget(timeout=args.timeout)).request(x)
+        elif cmd == "stockroom":
+            from .stockroom import plan
+
+            result = plan(
+                seed=args.seed,
+                trial=args.trial,
+                limit=args.limit,
+                delay_percent=args.delay_percent,
+                bay_rush_cents=args.bay_rush_cents,
+                hill_rush_cents=args.hill_rush_cents,
+                dispatch_cents=args.dispatch_cents,
+                per_kit_cents=args.per_kit_cents,
+                transfer_cents=args.transfer_cents,
+            )
+            if args.summary:
+                result.pop("branches")
+                result.pop("prefix")
+        elif cmd == "council":
+            from .council import council
+
+            spec = load_market(args.file) if args.file else None
+            result = council(
+                spec, block_ratio=args.ratio, price_cents=args.price, budget=args.budget
+            )
+            if args.summary:
+                for name in ("linked", "disconnected"):
+                    result[name]["profile_count"] = len(result[name].pop("profiles"))
+        elif cmd == "briefing":
+            from .briefing import briefing, interview
+            from .market import example
+
+            spec = load_market(args.file) if args.file else example()
+            result = interview(spec, args.agent, args.question) if args.agent else briefing(spec)
+        elif cmd == "measurement":
+            from .audit_design import design
+            from .world import Panel
+
+            result = design(
+                Panel(as_of(args.date, directory=args.data)),
+                args.state.upper(),
+                records=args.records,
+                cost_cents=args.cost_cents,
+                weight=args.weight,
+            )
+            if args.summary:
+                result["route_count"] = len(result.pop("routes"))
+                result.pop("policy")
+        elif cmd == "spins":
+            from .spins import quench
+
+            result = quench(
+                sites=args.sites,
+                graph=args.graph,
+                coupling=args.coupling,
+                field=args.field,
+                time=args.time,
+                steps=args.steps,
+                noise=args.noise,
+                seed=args.seed,
+            )
+            if args.summary:
+                result["branches"] = {
+                    key: {"loss": value["loss"], "coarse_loss": value["coarse_loss"]}
+                    for key, value in result["branches"].items()
+                }
         elif cmd == "market":
             from .market import example, simulate, validate
 
-            spec = json.loads(args.file.read_text()) if args.file else example()
-            result = validate(spec).thaw() if args.template else simulate(spec, budget=args.budget)
+            spec, run = (
+                read_market(args.file, budget=args.budget) if args.file else (example(), None)
+            )
+            if args.template:
+                result = validate(spec).thaw()
+            else:
+                result = run if run is not None else simulate(spec, budget=args.budget)
             if args.summary and not args.template:
                 trace = result.pop("trace")
                 result["trace_id"] = trace["id"]
@@ -249,11 +368,18 @@ def main(argv=None):
             from .intake import advance
 
             result = advance(args.original, args.report, args.destination, directory=args.data)
+        elif cmd == "verify":
+            from .verification import read_record, verify_run
+
+            result = verify_run(
+                read_record(args.file),
+                original=read_record(args.original) if args.original else None,
+                directory=args.data,
+            )
         elif cmd == "audit":
             if not args.file.is_file():
                 raise ValueError("missing journal")
-            with Ledger(args.file) as book:
-                result = book.audit()
+            result = Ledger.audit_file(args.file)
         else:
             state = args.state.upper()
             world = World.read(json.loads(args.world.read_text())) if args.world else World()
@@ -287,5 +413,13 @@ def main(argv=None):
                 f.write(text)
         else:
             print(text, end="")
-    except (ValueError, TypeError, KeyError, OSError) as exc:
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        OSError,
+        sqlite3.Error,
+        OverflowError,
+        RecursionError,
+    ) as exc:
         ap.error(str(exc))

@@ -7,6 +7,9 @@ Run from the checkout. The first-party code uses Python 3.11 or later, with the 
 ```sh
 python3 -m unittest discover -v
 node tests/casebook.mjs
+node tests/market_ui.mjs
+node tests/builder_edit.mjs
+node tests/stockroom_ui.mjs output/casebook.html
 node tests/session.mjs output/casebook.html check-downloads
 python3 -m tests.downloads check-downloads
 python3 -m tests.update check-advance
@@ -15,7 +18,7 @@ python3 -m worldbranch replay 2026-07-02 WA -o branches.json
 python3 -m research.rebuild check-run
 ```
 
-Use new directories for the downloads and replay. Node 22 or later runs the optional interface tests. The first checks HTML fragments. The second drives the studio event handlers with a small DOM test double. It sends requests to the real Python HTTP parser in memory, tests out-of-order responses and writes the same blobs as a user download. The CLI replays those downloads and verifies trace digests. These tests do not exercise a real browser or a listening socket. The last command regenerates forecasts, the release chain, experiments, article inputs and portable HTML. It reconciles the scored observations with the original milestones. It replays recorded model responses. Independent fresh generation is optional and described below. CPU and elapsed times vary. The release includes measurements for the recorded run.
+Use new directories for the downloads and replay. Node 22 or later runs the optional interface tests. The first checks HTML fragments. The market tests exercise CSV previews, rejection of altered downloads and simulated interviews. The session test drives the studio event handlers with a small DOM test double. It sends requests to the real Python HTTP parser in memory, tests out-of-order responses and writes the same blobs as a user download. The CLI replays those downloads and verifies trace digests. These tests do not exercise a real browser or a listening socket. The last command regenerates forecasts, the release chain, experiments, article inputs and portable HTML. It reconciles the scored observations with the original milestones. It replays recorded model responses. Independent fresh generation is optional and described below. CPU and elapsed times vary. The release includes measurements for the recorded run.
 
 The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9d164f103eab71a98a53`. Both paths have 26 workload rows with identical weeks and quantities. The mean saving from reserving is negative $135.02. The following report gives 5,671 claims.
 
@@ -28,6 +31,9 @@ The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9
 | Which model or compute policy helped? | [Protocol](../research/protocol.md), [study](../worldbranch/data/study.json), [paired rows](../results/forecasts.csv.gz), [allocation rows](../results/allocation.csv.gz), [CPU](../results/compute.json), [calibration diagnostics](coverage.md) |
 | Which models saw a peer estimate? | [Simulated interview traces](../results/interviews.jsonl), [scores](../results/voice-scores.csv), [padding](../results/padding.jsonl), [matched inputs](../results/matched.csv), [one-call and concentration checks](../results/matched.json), [allocating second opinions](second-look.md) |
 | How many comparisons can be certified? | [Screening](../results/screening.json), [sensitivity](../results/diagnostics.json), [four-cell changes](../results/rewiring.json), [simultaneous worker edits](network-limits.md), [service clearing](../results/pooling.json) |
+| Do second opinions help near a switch? | [Follow-up](boundary.md), [frozen inputs](../results/boundary-cases.jsonl), [230 calls](../results/boundary-calls.jsonl), [322 scores](../results/boundary.csv) |
+| Where do prices and evidence change a recommendation? | [Joint orders](council.md), [sequential sampling](measurement.md), [custom worlds](builder.md) |
+| How accurate are the small quantum examples? | [Independent full-matrix and density-matrix checks](quantum.md#check-against-independent-calculations) |
 | What survived independent challenge? | [First review](../reviews/methods.md), [responses](../reviews/methods-disposition.md), [manuscript review](../reviews/paper.md), [resolution](../reviews/paper-disposition.md), [replication and PDF checks](../reviews/accepted.md) |
 
 ## Optional fresh model calls
@@ -47,6 +53,8 @@ python3 -m research.matched scratch/padding --cli /path/to/llama-cli /path/to/we
 
 The main comparison calls the model 192 times. The additional sensitivity run generates 48 second answers against the **released** paired records, not a new first-round transcript. Use `--limit 1` on `research.voices` to run one cell. Each completed cell is saved separately. Verify the evidence, model and pinned components before reusing it. Each new call can take up to 1,800 seconds. There is no paid API, automatic fallback, retry or online retrieval. Exact generation depends on the CPU, runtime and weights.
 
+The separate [boundary experiment](boundary.md) has its own frozen prompts, receipts and scoring code. To collect new answers after installing the same prerequisites, use `python3 -m research.margins external /path/to/llama-cli /path/to/weights.gguf scratch/boundary` and then `python3 -m research.boundary_score scratch/boundary scratch/score-boundary`. Existing complete cells are checked before they are reused.
+
 The adapter hash-checks every imported source or SQL fragment. It loads the original activation method, IPC handler, OASIS step and interview methods, SQLite trace and explicit post/search operations. It supplies two roles, a fixed topology and schedule, a local model interface, and direct calls to the platform in place of a message queue. Feed updates are disabled. No platform-scale swarm, cloud entity extraction, automatic profile building, general social feed or report generation was run. The one post is visible only inside a disposable SQLite simulation.
 
 ## Package or host
@@ -61,9 +69,22 @@ For a source install, pip resolves the build backend. The prebuilt wheel needs n
 
 The [world builder](builder.md) also runs on arbitrary validated capacity networks directly in the offline file. To make a book with your own dates use `python3 -m worldbranch export my-book.html --case 2026-07-02 WA --case 2026-12-23 NH`. Choose publication dates, not reference Saturdays. Each book embeds all chosen variants and their historical settlements for offline use. Hiding an outcome in the interface is a presentation feature. For blind forecasting, use the streaming SDK with separated release inputs.
 
+## Check the simulations
+
+Run `python3 -m examples.stockroom` to see the [multi-day intervention](timeline.md) and its delayed-delivery control. Try `python3 -m worldbranch council --price 775 --summary` for the [five-office market](council.md) and `python3 -m worldbranch measurement 2026-12-23 NH --cost-cents 25 --summary` for a [stopping policy](measurement.md). With optional NumPy, `python3 -m research.spin_check --sweep` and `python3 -m research.noise_check` compare the quantum examples to independent matrix calculations. No hardware access or external calls are required.
+
 ## The decision graphic
 
 The README uses a rasterized crop of Figure 1 in the verified paper. With Poppler installed, regenerate it in a new file using `pdftoppm -f 1 -l 1 -singlefile -scale-to 2100 -x 225 -y 1140 -W 1176 -H 438 -png output/pdf/claims.pdf decision`.
+
+## Verify the custom handoff
+
+```sh
+python3 -m worldbranch export team.html --market examples/market.json --case 2025-02-06 NY
+node tests/handoff.mjs team.html
+```
+
+The handoff test runs the embedded scripts without network access, sends the market to council, then restores the original claims case. See [replaying saved results](replay.md) to check individual downloads.
 
 ## Verify the package and historical index
 

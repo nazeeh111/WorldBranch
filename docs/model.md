@@ -21,6 +21,8 @@ A staffing decision minimizes mean dollar cost. Waiting pays for overflow at the
 - **Compare numerical work.** `python3 -m worldbranch integrate 2026-07-02 --budget 738` returns action bounds for an equal mixture of the two ACS networks and the half-strength network. It counts detailed payoff evaluations after saturation checks. The interval controls error relative to this finite mixture. It provides no guarantee about an actual office.
 - **Trade while holding demand fixed.** `python3 -m worldbranch pool 2025-02-06 NY` models bilateral purchases of spare regular capacity. Each route's cap is the lender's regular capacity times its commuting share to the borrower. Higher shares clear first, with postal codes breaking ties. Offices act as price takers. Lenders earn $10.02 per slot and spend $8.02 in handling. Borrowers avoid a $12.03 rush charge. Nobody can lend a purchased block. Internal payments cancel in the system sum. This is a hypothetical contract, with no evidence of actual cross-state service eligibility.
 
+The [measurement planner](measurement.md) searches all differing incident routes and compares a fixed sample with sequential decisions that pay per record. The [agent council](council.md) enumerates joint orders, checks whether each one is stable and identifies where the preferred action conflicts with the total bill. The inputs are conditional scenarios. Neither exercise supplies a new observation to the historical journal.
+
 ## Beyond this decision
 
 Use `Checkpoint.freeze` with a JSON mapping and `fork` with named actions. The kernel receives a fresh copy for every action and trial. Call `tape.uniform("weather", day)` for a draw keyed by event, not by branch or call order. Branches can consume different numbers of events without moving the other draws. Keep kernels deterministic, avoid ambient clocks and files, and name different events differently. The call budget is checked in advance. It does not contain side effects inside a user-written kernel.
@@ -28,6 +30,8 @@ Use `Checkpoint.freeze` with a JSON mapping and `fork` with named actions. The k
 The [warehouse](../examples/warehouse.py) illustrates changing a stock over several days. The [circuit experiment](../examples/circuit.py) evolves complex amplitudes. In the Bell experiment, the success probability is one half times one plus the residual phase cosine attenuated by a Gaussian drift and the probability of a phase flip. The interface compares that analytic integral with matched simulated measurements. This small demonstration has no empirical hardware calibration or quantum speedup claim.
 
 For the [paired-error lab](dependence.md), the exact loss comparison covers every joint rate compatible with two marginal rates. A separate density-matrix calculation checks both actions. The same SDK method accepts four-cell risk tables for general simulation problems.
+
+Use [the step-by-step SDK](timeline.md) to save a running system and try several actions from the same day. The [spin lab](quantum.md) compares trajectories after a single pulse and reports numerical error bounds for the final target.
 
 ## Historical disagreements
 

@@ -4,6 +4,7 @@ import argparse
 import base64
 import csv
 import io
+from configparser import ConfigParser
 from email.parser import BytesParser
 from hashlib import sha256
 from pathlib import Path
@@ -55,8 +56,15 @@ def verify(wheel):
             raise ValueError("wheel identity changed")
         if any("extra ==" not in r for r in meta.get_all("Requires-Dist", [])):
             raise ValueError("unexpected runtime dependency")
-        if b"worldbranch=worldbranch.cli:main" not in z.read(prefix + "entry_points.txt").replace(
-            b" ", b""
+        if meta.get_all("Requires-Python") != [">=3.11"]:
+            raise ValueError("wrong interpreter requirement")
+        config = ConfigParser(interpolation=None)
+        config.optionxform = str
+        config.read_string(z.read(prefix + "entry_points.txt").decode())
+        if (
+            config.defaults()
+            or config.sections() != ["console_scripts"]
+            or dict(config["console_scripts"]) != {"worldbranch": "worldbranch.cli:main"}
         ):
             raise ValueError("wrong console command")
         seen = set()

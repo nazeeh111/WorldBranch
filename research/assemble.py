@@ -30,6 +30,15 @@ def assemble(root=Path("results")):
         }
         for m, rows in summary["models"].items()
     }
+    b = get("boundary.json")
+    data["boundary"] = {
+        k: b[k]
+        for k in ("cases", "dates", "pairs", "agreement", "overall", "completed_calls", "inference")
+    }
+    data["boundary"]["allocation"] = {
+        arm: {k: v["regret"] for k, v in frame["policies"].items()}
+        for arm, frame in b["allocations"].items()
+    }
     return data
 
 

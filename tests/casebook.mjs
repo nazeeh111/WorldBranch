@@ -21,12 +21,24 @@ const marketScript=fs.readFileSync("worldbranch/static/market.js","utf8");
 assert.ok(html.includes(marketScript.trim()));
 const switchesScript=fs.readFileSync("worldbranch/static/reversals.js","utf8");
 assert.ok(html.includes(switchesScript.trim()));
-const code=switchesScript+"\n"+marketScript+"\n"+noiseScript+"\n"+script.split('start().catch(error);')[0];
+const newModules=["stockroom","measurement","spins","council"].map(name=>fs.readFileSync("worldbranch/static/"+name+".js","utf8"));
+for(const src of newModules)assert.ok(html.includes(src.trim()));
+const code=newModules.join("\n")+"\n"+switchesScript+"\n"+marketScript+"\n"+noiseScript+"\n"+script.split('start().catch(error);')[0];
 new vm.Script(code+`
 cat=book.catalog;
 study=book.study;extra=book.extra;
 for (const caseName of Object.keys(book.cases)){
  [day,office]=caseName.split("/");
+ originals.set(scope(),{id:book.cases[caseName].acs20.run.id});
+ for(const price of [5,25,100]){
+   auditPrice=price;
+   data=book.cases[caseName].acs20.run;
+   const policy=book.audit[auditKey()];
+   assert.equal(policy.forecast_id,data.id);
+   auditPlans.set(auditKey(),policy);
+   assert.doesNotMatch(auditPanel(),/NaN|undefined|Infinity/);
+ }
+ auditPrice=5;
  for(key of Object.keys(book.cases[caseName])){
   if(key==="pool"){
     for(pool of Object.values(book.cases[caseName].pool))assert.ok(service().includes("Service pool"));
@@ -59,6 +71,19 @@ for(filters.comparison of reversalData.comparators){
     const html=reversalView();
     assert.doesNotMatch(html,/NaN|undefined|Infinity/);
     assert.equal(filteredReversals().rows.length,study.paired[filters.comparison].flips);
+  }
+}
+councilResult=book.council;
+assert.equal(councilSaving(1/3),"+0.3333¢");
+assert.equal(councilSaving(-1/8000),"-0.0001¢");
+for(const width of [390,768,1440]){
+  window.innerWidth=width;
+  for(stockroomResult of book.stockroom)assert.doesNotMatch(stockroomView(),/NaN|undefined|Infinity/);
+  assert.doesNotMatch(councilView(),/NaN|undefined|Infinity/);
+  for(spinResult of book.spins){
+    spinFrame=null;
+    const body=spinView();
+    assert.doesNotMatch(body,/NaN|undefined|Infinity/);
   }
 }
 stageMarket(book.market,true);

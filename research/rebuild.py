@@ -14,6 +14,7 @@ from worldbranch.receipts import inspect_open
 
 from . import (
     assemble,
+    boundary_score,
     calibration,
     diagnostics,
     evaluate,
@@ -90,6 +91,7 @@ def run(out):
     voice_results.evaluate(inputs, out / "forecasts.csv", out)
     matched.evaluate(out, RESULTS / "padding.jsonl")
     second_look.write(out / "second-look.json", out)
+    boundary_score.write(RESULTS / "boundary-calls.jsonl", out)
     for name in (
         "voice-scores.csv",
         "interviews.jsonl",
@@ -98,6 +100,9 @@ def run(out):
         "padding.jsonl",
         "matched.csv",
         "second-look.json",
+        "boundary.json",
+        "boundary.csv",
+        "boundary-calls.jsonl",
     ):
         same((out / name).read_bytes(), (RESULTS / name).read_bytes(), name)
     same(
