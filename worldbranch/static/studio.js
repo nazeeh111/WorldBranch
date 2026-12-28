@@ -43,6 +43,7 @@ let cat, data, settled=null, office="WA", day="2026-07-02", world, key="acs20", 
 let revision=0, shot=0, study=null, portfolio=[], quantum=null, variant=1, program=[["h",0],["cx",0,1]], qubits=2, reg=null;
 let qSettings={phase:1.3,correction:1.3,sigma:.3,dephase:.08,fee:.12,shots:256,seed:1701};
 let cases=["2026-07-02/WA","2026-12-23/NH","2026-07-02/ID","2025-02-06/NY","2025-07-03/TN"];
+let loading=false, paint=0, editNumber=0, programNumber=0;
 let pool=null, poolGraph="acs20", fee=1002, extra=null;
 const originals=new Map(),scores=new Map();
 const scope=()=>day+"/"+office;
@@ -109,28 +110,32 @@ function refreshNote(){
   $("#notice").innerHTML=["Experiments","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
 }
 async function load(newWorld=world){
-  const rev=++revision;
+  const rev=++revision, origin=scope(), requestedKey=key;
+  loading=true;
   $("#notice").textContent="Reconstructing the release…";
   $("#score").disabled=true;
   root.setAttribute("aria-busy","true");
   try {
     const fresh=await api("run",{date:day,state:office,world:newWorld});
     if(rev!==revision)return;
-    data=fresh;world=fresh.checkpoint.world;shot=0;
-    if(!originals.has(scope())){
-      const baseline=(book&&key!=="acs20")?book.cases[scope()].acs20.run:
-        (!book&&JSON.stringify(world)!==JSON.stringify(cat.world)?await api("run",{state:office,date:day,world:cat.world}):data);
+    // Commit the selected case only after its original is also available.
+    // This keeps an edited forecast from becoming its own scoring target.
+    if(!originals.has(origin)){
+      const edited=JSON.stringify(fresh.checkpoint.world)!==JSON.stringify(cat.world);
+      const baseline=book?book.cases[origin].acs20.run:
+          (edited?await api("run",{state:office,date:day,world:cat.world}):fresh);
       if(rev!==revision)return;
-      originals.set(scope(),{id:baseline.id,world:baseline.checkpoint.world,key:"acs20",snapshot:baseline.checkpoint});
+      originals.set(origin,{id:baseline.id,world:baseline.checkpoint.world,key:"acs20",file:baseline.files.lock});
     }
-    settled=scores.get(scope())||null;
+    data=fresh;world=fresh.checkpoint.world;shot=0;key=requestedKey;
+    settled=scores.get(origin)||null;
     await render();
   } catch(e){
     if(rev===revision){
       if(data){office=data.checkpoint.state;day=data.checkpoint.origin.released_at.slice(0,10);world=data.checkpoint.world;key=activeKey()||"acs20";chrome()}
       error(e);
     }
-  } finally{if(rev===revision)root.removeAttribute("aria-busy")}
+  } finally{if(rev===revision){loading=false;root.removeAttribute("aria-busy")}}
 }
 function costAt(d,x){
   const t=d.terms,ys=d.scenarios;
@@ -182,7 +187,7 @@ function observation(c){
   return panel(`<h2>What to measure</h2><p>Count excess filings linked from ${cat.states[a.work]} liability to ${cat.states[a.home]} residence.</p>
     <div class="linkcard">${row("Selected network",`<b>${num(a.selected_count,1)}</b>`)}${row(presets[c.compare],`<b>${num(a.other_count,1)}</b>`)}</div>
     <p class="hint">Compare with matched ordinary weeks. These are implied transfers. Aggregate totals cannot verify the route.</p>
-    ${c.probe?`<div class="divide"><h3>Is a sample worth collecting?</h3><p class="hint">With equal prior weights, a hypothetical sample of ${c.probe.records} independent excess records is worth ${usd(c.probe.gross_value)} before collection cost.</p>
+    ${c.probe?`<div class="divide"><h3>Is a sample worth collecting?</h3><p class="hint">With equal prior weights, a hypothetical sample of ${c.probe.records} independent excess records is worth ${usd(c.probe.gross_value)} before collection cost. The sample updates network weights only. Expected savings within each network must stay fixed.</p>
      <p class="hint">${c.probe.rule.map(v=>num(v.from)+"–"+num(v.through)+" linked → "+v.action).join(" · ")}</p></div>`:""}`);
 }
 function decision(){
@@ -195,7 +200,7 @@ function decision(){
       <p class="hint">Expected savings from reserving, in dollars. Above zero, reserve.</p>
       ${legend([nameFor(world)+" · "+usd(f.gain)], [presets[c.compare]+" · "+usd(alt.gain),"alt"])}
       <figure class="chart">${crossing(d,c)}</figure>
-      <div class="divide"><p>${lead}</p><p class="hint">${a?`A mixture breaks even at ${pct(c.mixture_break_even,2)} weight on the selected world. This is a threshold, not a probability estimate.`:`The break-even shift is ${signed(d.switch_shift,2)} records.`}</p></div>`);
+      <div class="divide"><p>${lead}</p><p class="hint">${a?`A mixture breaks even at ${pct(c.mixture_break_even,2)} weight on the selected world. This threshold does not estimate the probability of that world.`:`The break-even shift is ${signed(d.switch_shift,2)} records.`}</p></div>`);
   const compare=panel(`${row("<h2>Matched branches</h2>",go("Inspect shocks","Branches"))}
       ${table(["Action","Extra slots","Mean cost"],[["Wait for demand","0",usd(f.wait)],["Reserve a block",num(t.block),usd(f.reserve)]])}
       <p class="note">Both actions use the same ${d.scenarios.length} shocks and ${num(t.capacity)} regular slots. ${usd(t.price_cents/100)} per slot booked, ${usd(t.rush_cents/100)} for rush cover.</p>`);
@@ -359,10 +364,12 @@ function additional(){
     <p>The range-only rule made exactly the same selections as the interaction rule in all ${num(a.identical)} runs. Only ${num(a.positive)} of ${num(a.picks)} selections had positive pilot information value.</p>
     <p>Screening with exact bounds reproduced ${num(z.certified)} decisions at ${num(z.spent,1)} detailed cost evaluations per week on average. The weekly maximum was ${num(z.max_spent)}. Screening itself takes work. This was a later experiment.</p>
     <p class="note">The zero row is a single case. Marked means a starred advance. The high and low groups split the full sample by cross-state employment.</p>`);
+  const pair=extra.matched, audit=pair.review;
   const voice=panel(`<h2>Simulated model interviews</h2>
-    <p class="hint">${x.n} decisions across ${x.dates} dates. Two Qwen3-0.6B calls per arm. The restricted MiroFish and OASIS run shares a peer post. It omits feed ranking and the full report pipeline.</p>
-    ${table(["Arm","Brier","Error","Regret"],[["direct","Independent"],["miro","Shared post"],["local","Local only"],["network","Full transfers"]].map(([k,label])=>{const m=x.methods[k];return [label,num(m.brier,5),num(m.absolute,2),usd(m.regret)]}))}
-    <p>The peer post changed ${x.changed_second_answer} second answers and ${x.changed_action} final actions.</p>`);
+    <p class="hint">${x.n} decisions across ${x.dates} dates. All methods see the same rounded evidence. Each pair gets two local Qwen3-0.6B calls. The MiroFish and OASIS component shares a post and omits feed ranking and report generation.</p>
+    ${table(["Method","Brier","Error","Regret"],[["local","State only"],["shift","Full shift"],["independent_agents","Record moves"],["first","First call only"],["direct","Direct pair"],["padded","Padded direct"],["miro","Shared post"]].map(([k,label])=>{const m=pair.methods[k];return [label,num(m.brier,5),num(m.absolute,2),usd(m.regret)]}))}
+    <p>The second answer matched the first in ${audit.second_equals_first.miro} of ${x.n} shared cases and ${audit.second_equals_first.direct} direct cases. Communication changed ${x.changed_second_answer} estimates and ${x.changed_action} actions. The first call alone reproduced every shared forecast.</p>
+    <p class="hint">All language-model regret came from Maryland on November 5, 2026. Padding matches the shared run’s input and decoding counts by reusing 48 direct first calls and adding 48 new answers.</p>`);
   return `<div class="twocol">${diagnostic}${voice}</div>`;
 }
 function service(){
@@ -415,18 +422,25 @@ function circuits(){
     cell("Fee ceiling",num(q.break_even_fee,3),"Break-even cost"),cell("Matched trials",num(t.draws),"Seed "+t.seed)),gauge,dots)}${stack(controls,custom)}</div>`;
 }
 async function render(){
-  const request=revision,p=page;
+  const request=revision,p=page,tick=++paint;
+  const stale=()=>request!==revision||p!==page||tick!==paint;
   chrome();
   refreshNote();
-  if(page==="Offices")portfolio=await api("portfolio",input());
-  if(page==="Experiments"&&!study){
-    [study,extra]=await Promise.all([api("study"),api("extra")]);
-  }
-  if(page==="Circuit lab"&&!quantum)quantum=await api("bell",qSettings);
-  if(request!==revision||p!==page)return;
-  if(page==="Service pool"){
+  if(p==="Offices"){
+    const list=await api("portfolio",input());
+    if(stale())return;
+    portfolio=list;
+  }else if(p==="Experiments"&&!study){
+    const tables=await Promise.all([api("study"),api("extra")]);
+    if(stale())return;
+    [study,extra]=tables;
+  }else if(p==="Circuit lab"&&!quantum){
+    const result=await api("bell",qSettings);
+    if(stale())return;
+    quantum=result;
+  }else if(p==="Service pool"){
     const rec=await api("pool",{state:office,date:day,graph:poolGraph,price:fee});
-    if(request!==revision||page!==p||poolGraph!==rec.graph||fee!==rec.price_cents)return;
+    if(stale()||poolGraph!==rec.graph||fee!==rec.price_cents)return;
     pool=rec;
   }
   const pages={"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
@@ -461,6 +475,7 @@ async function handleClick(e){
   if(el.id==="menu"){nav(!document.body.classList.contains("menu-open"));return}
   nav(false);
   const a=el.dataset;
+  if(loading&&!a.case)return;
   if(a.go)return visit(a.go);
   if(a.case){
     const [d,s]=a.case.split("/");
@@ -488,7 +503,13 @@ async function handleClick(e){
     case "reset":key="acs20";return load(cat.world);
     case "score":{
       el.disabled=true;
-      const lock=first();const outcome=await api("settle",{date:day,state:office,id:lock.id,world:lock.world});
+      const lock=first();
+      let outcome;
+      try{
+        outcome=await api("settle",{date:day,state:office,id:lock.id,world:lock.world});
+      }finally{
+        if(revision===currentRev)el.disabled=false;
+      }
       if(data.id!==current||revision!==currentRev)return;
       if(outcome.forecast_id!==lock.id)throw Error("Settlement does not match this forecast.");
       scores.set(scope(),outcome);settled=outcome;return render();
@@ -496,11 +517,11 @@ async function handleClick(e){
     case "hide":scores.delete(scope());settled=null;return render();
     case "cut":return reroute(data.challenge.deletion.remove);
     case "save":return saveJSON("world",world);
-    case "issue":return saveJSON("lock",{forecast_id:data.id,snapshot:data.checkpoint});
-    case "original":return saveJSON("original",{forecast_id:first().id,snapshot:first().snapshot});
-    case "trace":return saveJSON("replay",data.branches);
+    case "issue":return download(filename+"-lock.json",data.files.lock);
+    case "original":return download(filename+"-original.json",first().file);
+    case "trace":return download(filename+"-replay.json",data.files.replay);
     case "trades":return saveJSON("pool",pool);
-    case "shots":return download("bell-trials.json",JSON.stringify(quantum,null,2));
+    case "shots":return download("bell-trials.json",quantum.file);
     case "report":{
       const r=await api("report",{...input(),reveal:!!settled&&data.id===first().id});
       if(data.id===current)download(filename+".md",r.text,"text/markdown");
@@ -512,6 +533,7 @@ async function handleClick(e){
 }
 async function submit(e){
   e.preventDefault();
+  if(loading)return;
   const values=Object.fromEntries(new FormData(e.target));
   if(e.target.id==="aid-fee"){
     fee=Number(values["service-price"]);shot=0;await render();
@@ -520,11 +542,13 @@ async function submit(e){
     await load({...world,...values});
   }else if(e.target.id==="quantum-edit"){
     for(const k in values)values[k]=Number(values[k]);
-    const run=await api("bell",values);
+    const edit=++editNumber,run=await api("bell",values);
+    if(edit!==editNumber)return;
     quantum=run;qSettings=values;await render();
   }else if(e.target.id==="program"){
     const n=Number(values.qubits),gates=JSON.parse(values.gates);
-    const outcome=await api("circuit",{qubits:n,gates});
+    const edit=++programNumber,outcome=await api("circuit",{qubits:n,gates});
+    if(edit!==programNumber)return;
     qubits=n;program=gates;reg=outcome;await render();
   }
 }
@@ -533,7 +557,8 @@ async function change(e){
   if(el.id==="file"&&el.files.length){
     const f=el.files[0];el.value="";
     if(f.size>24000)throw Error("Choose a world file smaller than 24 KB.");
-    const imported=JSON.parse(await f.text());
+    const request=revision, imported=JSON.parse(await f.text());
+    if(request!==revision)return;
     if(typeof imported!=="object"||!imported||Array.isArray(imported))throw Error("Expected a JSON world object.");
     page="Network";await load(imported);
   }
@@ -554,7 +579,7 @@ listen("input",e=>{
 });
 listen("keydown",e=>{if(e.key==="Escape")nav(false)});
 let mobile=isMobile();
-window.addEventListener("resize",()=>{if(data&&isMobile()!==mobile){mobile=isMobile();render().catch(error)}});
+window.addEventListener("resize",()=>{if(data&&!loading&&isMobile()!==mobile){mobile=isMobile();render().catch(error)}});
 async function start(){
   cat=await api("catalog");world=cat.world;
   if(book){

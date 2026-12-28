@@ -7,12 +7,14 @@ Run from the checkout. The first-party code uses Python 3.11 or later, with the 
 ```sh
 python3 -m unittest discover -v
 node tests/casebook.mjs
+node tests/session.mjs output/casebook.html check-downloads
+python3 -m tests.downloads check-downloads
 python3 -m worldbranch report 2026-07-02 WA --reveal
 python3 -m worldbranch replay 2026-07-02 WA -o branches.json
 python3 -m research.rebuild check-run
 ```
 
-Choose a new output directory. Node 22 or later is used only for the optional fragment test. The last command regenerates forecasts, the release chain, experiments, article inputs and portable HTML. It reconciles the scored observations with the original milestones. It replays recorded model responses. Independent fresh generation is optional and described below. CPU and elapsed times vary. The release includes measurements for the recorded run.
+Use new directories for the downloads and replay. Node 22 or later runs the optional interface tests. The first checks HTML fragments. The second drives the studio event handlers with a small DOM test double. It sends requests to the real Python HTTP parser in memory, tests out-of-order responses and writes the same blobs as a user download. The CLI replays those downloads and verifies trace digests. These tests do not exercise a real browser or a listening socket. The last command regenerates forecasts, the release chain, experiments, article inputs and portable HTML. It reconciles the scored observations with the original milestones. It replays recorded model responses. Independent fresh generation is optional and described below. CPU and elapsed times vary. The release includes measurements for the recorded run.
 
 The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9d164f103eab71a98a53`. Both paths have 26 workload rows with identical weeks and quantities. The mean saving from reserving is negative $135.02. The following report gives 5,671 claims.
 
@@ -23,7 +25,7 @@ The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9
 | What was actually published? | [Reconstruction recipe](data.md), [release table](../worldbranch/data/releases.csv), [observations](../worldbranch/data/claims.csv), [worker counts](../worldbranch/data/flows.csv) |
 | Was the original scored? | [Forecast and outcome pairing](../results/chronology.csv), [Washington](../results/washington.md), [open cohort](../results/open-2026-12-23.jsonl) |
 | Which model or compute policy helped? | [Protocol](../research/protocol.md), [study](../worldbranch/data/study.json), [paired rows](../results/forecasts.csv.gz), [allocation rows](../results/allocation.csv.gz), [CPU](../results/compute.json) |
-| Which models saw a peer estimate? | [Simulated interview traces](../results/interviews.jsonl), [scores](../results/voice-scores.csv), [padding](../results/padding.jsonl), [matched inputs](../results/matched.csv) |
+| Which models saw a peer estimate? | [Simulated interview traces](../results/interviews.jsonl), [scores](../results/voice-scores.csv), [padding](../results/padding.jsonl), [matched inputs](../results/matched.csv), [one-call and concentration checks](../results/matched.json) |
 | How many comparisons can be certified? | [Screening](../results/screening.json), [sensitivity](../results/diagnostics.json), [four-cell changes](../results/rewiring.json), [service clearing](../results/pooling.json) |
 | What survived independent challenge? | [First review](../reviews/methods.md), [responses](../reviews/methods-disposition.md) |
 

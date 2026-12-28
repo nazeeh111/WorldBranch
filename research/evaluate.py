@@ -271,12 +271,12 @@ def measure(rows):
     return {"n": n, **means, "ece": ece, "bins": bins}
 
 
-def interval(differences):
+def interval(differences, width=4):
     """Resample entire non-overlapping blocks of weeks. No block spans a gap."""
     blocks = []
     last = None
     for day, vals in sorted(differences.items()):
-        if last is None or (day - last).days not in (6, 7, 8) or len(blocks[-1]) >= 4:
+        if last is None or (day - last).days not in (6, 7, 8) or len(blocks[-1]) >= width:
             blocks.append([])
         blocks[-1].append(fmean(vals))
         last = day
@@ -336,6 +336,12 @@ def summary(rows, alloc, scenarios, shuffles, locks):
             for key in ("regret", "absolute", "brier"):
                 diffs[key][date.fromisoformat(row["day"])].append(row[key] - ref[key])
         paired[label] = {"flips": flips, **{k: interval(v) for k, v in diffs.items()}}
+        if label == "local":
+            # Exploratory dependence sensitivity. The original four-week analysis is unchanged.
+            paired[label]["block_lengths"] = {
+                str(w): {key: interval(values, w) for key, values in diffs.items()}
+                for w in (1, 8, 13, 26)
+            }
     allocation = {}
     policies = {k: [r for r in alloc if r["policy"] == k] for k in STRATEGIES}
     for policy, values in policies.items():

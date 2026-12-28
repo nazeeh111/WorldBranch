@@ -12,7 +12,7 @@ def assemble(root=Path("results")):
     data = {
         "screening": get("screening.json")["2025-26"],
         "rewiring": {k: witness[k] for k in ("n", "count", "limits")},
-        "pooling": {"counts": simulation["counts"], "n": simulation["n"]},
+        "pooling": {k: simulation[k] for k in ("counts", "n", "service_regret", "after_switch")},
         "interviews": get("voice-study.json"),
     }
     if (root / "matched.json").is_file():

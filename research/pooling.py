@@ -55,6 +55,19 @@ def run():
         "label": "Conditional unilateral costs only. No observed trades.",
         "n": len(rows),
         "counts": {k: sum(action(r, k) != action(r, "acs20") for r in rows) for k in networks},
+        "after_switch": {
+            "helped": sum(r["conditional_gain_on_report"] < -1e-9 for r in switches),
+            "hurt": sum(r["conditional_gain_on_report"] > 1e-9 for r in switches),
+        },
+        # At every switch the new decision is wait. Its loss minus reserving is g.
+        "drop_one": {
+            d: fmean(
+                r["conditional_gain_on_report"] if action(r, "none") != action(r, "acs20") else 0.0
+                for r in rows
+                if r["date"] != d
+            )
+            for d in sorted({r["date"] for r in rows})
+        },
         "service_regret": {
             k: fmean(
                 max(0.0, r["conditional_gain_on_report"])

@@ -15,7 +15,7 @@ from .ledger import cycle
 from .pool import simulate
 from .quantum import bell
 from .report import report
-from .server import STATIC, catalog
+from .server import STATIC, catalog, present, present_circuit
 from .world import Panel, World
 
 CASES = (
@@ -40,7 +40,7 @@ def build(cases=CASES):
             result = analyze(panel, state, w)
             receipt = cycle(day, state, w)
             variants[label] = {
-                "run": result,
+                "run": present(result),
                 "settle": {
                     k: receipt[k]
                     for k in ("case", "mode", "status", "forecast_id", "settlement", "order")
@@ -52,7 +52,7 @@ def build(cases=CASES):
             g: simulate(panel, state, graph=g) for g in ("acs20", "acs15", "none", "shuffle")
         }
         book["cases"][day + "/" + state] = variants
-    book["bell"] = [bell(dephase=q, shots=128) for q in (0, 0.08, 0.25, 0.40, 0.5)]
+    book["bell"] = [present_circuit(bell(dephase=q, shots=128)) for q in (0, 0.08, 0.25, 0.40, 0.5)]
     extra = DATA / "comparisons.json"
     if extra.exists():
         book["extra"] = json.loads(extra.read_text())

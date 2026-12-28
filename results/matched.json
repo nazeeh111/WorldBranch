@@ -2,6 +2,7 @@
   "cells": 48,
   "changed_controls": 4,
   "compute": {
+    "calls": 96,
     "decode_steps": 392,
     "input_tokens": 23292,
     "seconds": 7418.704
@@ -50,6 +51,50 @@
       "reserve": 0.25,
       "saving": 502.4195833333333,
       "wape": 0.00779963592944062,
+      "width": 185.0
+    },
+    "first": {
+      "absolute": 81.35416666666667,
+      "bins": [
+        {
+          "bin": 0,
+          "n": 36,
+          "p": 0.009615384615384616,
+          "rate": 0.0
+        },
+        {
+          "bin": 1,
+          "n": 0
+        },
+        {
+          "bin": 2,
+          "n": 0
+        },
+        {
+          "bin": 3,
+          "n": 1,
+          "p": 0.6538461538461539,
+          "rate": 0.0
+        },
+        {
+          "bin": 4,
+          "n": 11,
+          "p": 0.9895104895104896,
+          "rate": 1.0
+        }
+      ],
+      "brier": 0.00958456607495069,
+      "cost": 7712.316041666666,
+      "covered": 0.5833333333333334,
+      "ece": 0.02323717948717947,
+      "error": 11.020833333333334,
+      "event": 0.22916666666666666,
+      "n": 48,
+      "probability": 0.24759615384615385,
+      "regret": 11.946458333333332,
+      "reserve": 0.25,
+      "saving": 502.4195833333333,
+      "wape": 0.007889542366135377,
       "width": 185.0
     },
     "independent_agents": {
@@ -271,6 +316,88 @@
       "saving": 506.3460416666667,
       "wape": 0.00882982226810704,
       "width": 185.0
+    }
+  },
+  "review": {
+    "changed_padded_vs_peer": 11,
+    "first_compute": {
+      "calls": 48,
+      "decode_steps": 196,
+      "input_tokens": 11524,
+      "seconds": 4900.919
+    },
+    "new_padding_compute": {
+      "calls": 48,
+      "decode_steps": 196,
+      "input_tokens": 11768,
+      "seconds": 2517.785
+    },
+    "peer_vs_direct": {
+      "absolute": {
+        "higher": 7,
+        "lower": 3,
+        "same": 38
+      },
+      "brier": {
+        "higher": 2,
+        "lower": 0,
+        "same": 46
+      },
+      "reserve": {
+        "higher": 0,
+        "lower": 0,
+        "same": 48
+      }
+    },
+    "positive_regret": {
+      "direct": [
+        [
+          "2026-11-05",
+          "MD",
+          573.43
+        ]
+      ],
+      "first": [
+        [
+          "2026-11-05",
+          "MD",
+          573.43
+        ]
+      ],
+      "independent_agents": [
+        [
+          "2026-03-05",
+          "DC",
+          384.96
+        ]
+      ],
+      "local": [],
+      "miro": [
+        [
+          "2026-11-05",
+          "MD",
+          573.43
+        ]
+      ],
+      "padded": [
+        [
+          "2026-11-05",
+          "MD",
+          573.43
+        ]
+      ],
+      "shift": [
+        [
+          "2026-03-05",
+          "DC",
+          384.96
+        ]
+      ]
+    },
+    "second_equals_first": {
+      "direct": 38,
+      "miro": 48,
+      "padded": 37
     }
   }
 }

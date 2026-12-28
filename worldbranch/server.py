@@ -70,11 +70,21 @@ def overview(p, w):
     return result
 
 
+def present(result):
+    """Carry exact checkout bytes through JS, whose number type merges 1.0 with 1."""
+    lock = {"forecast_id": result["id"], "snapshot": result["checkpoint"]}
+    return {**result, "files": {"lock": canonical(lock), "replay": canonical(result["branches"])}}
+
+
+def present_circuit(result):
+    return {**result, "file": canonical(result)}
+
+
 def dispatch(route, options):
     if not isinstance(options, dict):
         raise ValueError("expected object")
     if route == "bell":
-        return bell(**options)
+        return present_circuit(bell(**options))
     if route == "circuit":
         reg = Register.zero(options["qubits"]).run(options["gates"])
         return {"amplitudes": reg.dump(), "probabilities": reg.probs()}
@@ -100,7 +110,7 @@ def dispatch(route, options):
     w = World.read(options.get("world", {}))
     p = panel(day)
     if route == "run":
-        return analyze(p, state, w)
+        return present(analyze(p, state, w))
     if route == "portfolio":
         return overview(p, w)
     if options.get("id") != issue(p, state, w).id:

@@ -24,7 +24,11 @@ def _binomial(n, p):
 
 
 def value(g1, g2, p1, p2, n, weight=0.5):
-    """Exact finite-sample value of an assumed binomial signal, before collection cost."""
+    """Gross value if the sample only updates the network probabilities.
+
+    Conditional on the network, observing the signal must leave expected
+    contract saving unchanged. Independent binomial draws alone do not ensure this.
+    """
     integer(n, "records", 0, 10000)
     for label, p in (("prior", weight), ("rate 1", p1), ("rate 2", p2)):
         bounded(p, label, 0, 1)

@@ -69,3 +69,35 @@ class Artifacts(unittest.TestCase):
         for key in ("decode_steps", "input_tokens"):
             self.assertEqual(audit["compute"][key], original["methods"]["miro"]["compute"][key])
         self.assertEqual(original["changed_action"], 0)
+
+    def test_one_call_and_counterexamples(self):
+        summary = json.loads((RESULTS / "matched.json").read_text())
+        self.assertEqual(summary["methods"]["miro"], summary["methods"]["first"])
+        v = summary["review"]
+        self.assertEqual(v["second_equals_first"], {"direct": 38, "miro": 48, "padded": 37})
+        self.assertEqual(v["first_compute"]["input_tokens"], 11524)
+        self.assertEqual(v["new_padding_compute"]["calls"], 48)
+        self.assertEqual(v["peer_vs_direct"]["absolute"], {"higher": 7, "same": 38, "lower": 3})
+        self.assertEqual(v["peer_vs_direct"]["reserve"]["same"], 48)
+        with (RESULTS / "matched.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 48 * 7)
+        self.assertEqual(
+            [dict(r, method="miro") for r in rows if r["method"] == "first"],
+            [r for r in rows if r["method"] == "miro"],
+        )
+        for name in ("direct", "miro", "padded", "first"):
+            self.assertEqual(v["positive_regret"][name], [["2026-11-05", "MD", 573.43]])
+
+    def test_release_influence(self):
+        v = json.loads((RESULTS / "pooling.json").read_text())
+        self.assertEqual(v["after_switch"], {"helped": 14, "hurt": 7})
+        self.assertAlmostEqual(
+            sum(i["conditional_gain_on_report"] for i in v["changes"]) / v["n"],
+            v["service_regret"]["acs20"] - v["service_regret"]["none"],
+        )
+        self.assertEqual([d for d, x in v["drop_one"].items() if x > 0], ["2025-06-12"])
+        study = json.loads((ROOT / "worldbranch/data/study.json").read_text())
+        self.assertEqual(sum(x > 0 for x in study["influence"]["drop_one"].values()), 4)
+        self.assertGreater(study["paired"]["local"]["brier"]["lower"], 0)
+        self.assertLess(study["paired"]["local"]["block_lengths"]["13"]["brier"]["lower"], 0)

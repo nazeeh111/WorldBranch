@@ -25,18 +25,23 @@ class App(Handler):
         pass
 
 
+def roundtrip(path, body=None, kind="application/json"):
+    content = b"" if body is None else json.dumps(body).encode()
+    request = (
+        f"{'GET' if body is None else 'POST'} {path} HTTP/1.1\r\nHost: localhost\r\n"
+        f"Content-Length: {len(content)}\r\nContent-Type: {kind}\r\n\r\n"
+    ).encode() + content
+    wire = Wire(request)
+    App(wire, ("127.0.0.1", 10000), None)
+    response = HTTPResponse(Wire(wire.output.getvalue()))
+    response.begin()
+    data = response.read()
+    return response, data
+
+
 class Surface(unittest.TestCase):
     def request(self, path, body=None, code=200, kind="application/json"):
-        content = b"" if body is None else json.dumps(body).encode()
-        request = (
-            f"{'GET' if body is None else 'POST'} {path} HTTP/1.1\r\nHost: localhost\r\n"
-            f"Content-Length: {len(content)}\r\nContent-Type: {kind}\r\n\r\n"
-        ).encode() + content
-        wire = Wire(request)
-        App(wire, ("127.0.0.1", 10000), None)
-        response = HTTPResponse(Wire(wire.output.getvalue()))
-        response.begin()
-        data = response.read()
+        response, data = roundtrip(path, body, kind)
         self.assertEqual(response.status, code, data[:150])
         self.assertEqual(int(response.headers["Content-Length"]), len(data))
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
