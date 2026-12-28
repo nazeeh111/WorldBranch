@@ -1,0 +1,860 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs}
+\usepackage[letterpaper,left=1in,right=1in,top=.88in,bottom=.95in,footskip=28pt]{geometry}
+\usepackage{xcolor}
+\definecolor{dark}{HTML}{172629}
+\definecolor{teal}{HTML}{116372}
+\definecolor{slate}{HTML}{44565A}
+\definecolor{copper}{HTML}{854814}
+\definecolor{rule}{HTML}{CBD5D6}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={When Do Commuting Links Change a Capacity Decision?},
+ pdfsubject={A real-time reconstruction of weekly unemployment claims},
+ pdfauthor={}}
+\input{figures}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathbf{1}}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\captiontext}[2]{\par\noindent{\small\textbf{#1.} #2\par}}
+\newcommand{\refdoi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\archive}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\usdol}[2]{\href{https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/#1.pdf}{#2}}
+\newcommand{\codeurl}{https://github.com/nazeeh111/WorldBranch/tree/37242353d63a3a50d8caf188c1fd20b3898074d8}
+\newcommand{\cohorturl}{https://github.com/nazeeh111/WorldBranch/blob/d972e5fd1fbc07de8c80d6ca7af24d9571ccfaae/results/open-2026-12-23.jsonl}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2.2pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\title{\vspace{-2em}\bfseries When Do Commuting Links Change\\ a Capacity Decision?}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-4.4em}
+\begin{abstract}
+A US state first reports unemployment claims by payment liability. The
+next report allocates the same reference week by residence and revises
+counts. We use this delay to test whether commuting information changes a
+hypothetical purchase of overflow capacity. Across 4,845 state-week decisions,
+routing excess claims changed 47 purchases relative to a state-only forecast.
+It increased mean absolute error by 7.30 claims. The estimated reduction in
+contract regret was \$0.28 per decision, with a paired interval spanning zero.
+Two measured commuting networks disagreed on only two actions. We give a
+finite search for the smallest relative change in four commuting cells that
+switches an action while preserving all geographic margins. We also test
+where to spend simulation effort. A network-sensitive allocation beat
+fixed rotation and random selection but lost to an even split and to a
+margin rule. Ranking solely by the tie-breaker reproduced every selection. The results
+separate forecast performance, sensitivity to an assumed network and the
+economic value of learning about it.
+\end{abstract}
+
+\section{A small difference with a decision attached}
+
+On July 2, 2026, Washington had 5,629 advance initial claims.
+An office planning follow-up work could wait to pay for overflow or
+prepay for 784 extra slots. Under the contract studied here, applying
+one Census commuting table favors waiting by \$135.02. Applying an older
+one favors buying by \$7.30. A one-cent increase in the slot price erases
+the latter advantage. The next report gives an outcome against which
+both choices can be priced \cite{wa}.
+
+\begin{center}\FrontierPlot\end{center}
+\captiontext{Figure 1}{Washington's two routing assumptions on the same
+cost curve. The dots correspond to net shifts of 131.77 and 144.08 records.
+Only the second exceeds the 143.45-record break-even point.}
+
+\newpage
+\section{What was known, and when}
+
+We target the first subsequently published residence count. Later
+revisions stay outside the evaluation. Real-time data analysis emphasizes what each vintage
+actually contained \cite{vintage}. This case offers a particularly direct
+test because a single publication both resolves an earlier question and
+poses the next one. The reference week has ended before the prediction.
+We predict how the agency will report the completed week.
+
+\topic{Clock}
+Let $t$ index a Saturday. In the first report for $t$, let $A_{it}$ be
+the unadjusted advance count for liable jurisdiction $i$. Let $Y_{it}$ be
+the prior-week count for $t$ in the report whose own reference week is
+$t+7$ days. For example, the next Washington release gives both a new
+advance of 5,328 and $Y_{it}=5{,}671$. Reading the new advance as the old
+outcome would change the question.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Date in 2026 & Event & Information about June 27 & Count\\
+\midrule
+June 27 & Reference week ends & No report yet & ---\\
+July 2, 08:30 ET & First report & Liability, advance & 5,629\\
+July 9, 08:30 ET & Next report & Residence, prior week & 5,671\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 1}{The Washington release clock. The last row is
+ineligible as a feature on July 2.}
+
+\topic{Archive}
+We extracted 149 dated Department of Labor releases from January 4,
+2024 through December 23, 2026. All print an 08:30 Eastern embargo,
+140 on Thursdays and nine on Wednesdays. We convert the actual date to
+UTC with daylight saving time. This assumes access at the embargo. We
+do not observe posting delays or prove that a current PDF is byte-identical
+to the file at its first posting. Within each report we check both
+national totals, every advance-minus-prior difference and the prior
+column against a separate state table. The 7,897 rows cover the states,
+the District of Columbia, Puerto Rico and the Virgin Islands. We keep
+the territories for reconciliation and model the other 51 jurisdictions.
+
+\topic{Score before updating}
+A pending distribution and its cost rule are frozen with a digest of
+their source prefix. When the exact successor arrives, we score that
+distribution before adding the new rows to history. The journal commits
+the score and ingestion together. A retry returns the existing result.
+During the 2025 appropriations lapse, seven releases were not published
+\cite{lapse}. The September 25 origin therefore stays open. The next
+available report cannot resolve it. Our cutoff leaves December 23, 2026
+open as well. Nine scored residence outcomes carry estimate markers,
+so even the external evaluation target can be provisional.
+
+\newpage
+\section{The purchase and its loss}
+
+Imagine a team that plans one follow-up record per resident claim.
+It books extra slots between reports and processes the work after the
+residence count is released. We hold historical filings fixed in both
+branches. We observe the reported count. We do not observe office costs,
+worker productivity or how many follow-ups actually occurred.
+
+\topic{Prices and capacity}
+Let $m_i$ be the median of the last eight residence counts for which
+both releases are available. Set regular capacity $C_i$ to $m_i$ rounded
+to an integer, and the block $K_i$ to the larger of one and the rounded
+value of $0.15m_i$. Ties round to even. The May 2022 national mean wage
+of \$24.05 per hour for government eligibility interviewers
+\cite{wage} gives \$8.02 for an assumed twenty minutes, after rounding.
+We use $b=\$8.02$ per reserved slot and $r=\$12.03$ per rush slot.
+The factor 1.5 is a price scenario motivated by an overtime premium
+\cite{premium}. Neither the assumed duration nor this contract is an
+estimate of an agency's obligations.
+
+For one office suppress $i$ and write $[x]_+=\max(0,x)$. Waiting
+($a=0$) and reserving ($a=1$) have incremental costs
+\begin{equation}
+ L_a(y)=abK+r\pos{y-C-aK},\qquad
+ g(y)=L_0(y)-L_1(y)=r\min\{K,\pos{y-C}\}-bK .
+ \label{eq:cost}
+\end{equation}
+The committed regular cost is common to both. Reserving makes sense if
+the expected saving $\E g(Y)$ is positive. Ties favor waiting. Every
+reserved slot is paid for even when unused. One additional record
+can increase the saving by at most $r$. Once all extra slots are
+used the saving stops growing.
+
+\topic{What gets scored}
+For integer workloads the event that the block is strictly cheaper
+begins at
+\begin{equation}
+ H=C+\lfloor bK/r\rfloor+1 .
+\end{equation}
+The probability forecast is the share of simulated workloads at least
+$H$. Simulated workloads are fractional planning units. We use the
+integer event boundary for that probability and continuous loads for
+pricing. A majority vote over scenarios need not minimize expected cost.
+
+We report the Brier loss $(p-\I\{Y\ge H\})^2$, absolute error of
+the predictive median, and coverage of the empirical 10th to 90th
+percentile interval. We use the inverse empirical distribution for
+interval endpoints and the midpoint convention for an even-sample
+median. The economic loss is
+$L_{\hat a}(Y)-\min_a L_a(Y)$, regret against perfect information at
+the same contract. This distinction between predictive accuracy and
+decision loss follows the motivation of proper scoring and
+decision-focused prediction \cite{scoring,spo}.
+
+\newpage
+\section{Transporting excess workload}
+
+\topic{A shared local distribution}
+At an origin, use the last $n=26$ mature pairs, indexed by $h$.
+In every state use the same historical weeks in the same order.
+Define the state-only support
+\begin{equation}
+ B_{ih}=A_i\,\mathrm{clip}_{[0.5,1.5]}(Y_{ih}/A_{ih}).
+ \label{eq:base}
+\end{equation}
+A zero in a historical denominator receives a neutral ratio of one.
+For a zero current advance, use $B_{ih}=Y_{ih}$ instead and retain the
+printed zero in the record. Clipping is a modeling choice. The empirical scenarios
+can vary with calendar time and reporting practices.
+
+Let $m_i^A$ be the median of the last eight paired advances. Rescale to
+the current size of the panel using
+\begin{equation}
+ \lambda=\frac{\sum_i \widetilde A_i}{\sum_i m_i^A},\qquad
+ e_i=\min\left\{\min_h B_{ih},\,\pos{A_i-\lambda m_i^A}\right\},
+ \label{eq:excess}
+\end{equation}
+where $\widetilde A_i$ substitutes $m_i^A$ for a reported zero. The
+positive excess $e_i$ is the only mobile part of the workload. The cap
+keeps every load nonnegative even if all excess leaves.
+
+\topic{Directed networks}
+Aggregate county pairs in two five-year American Community Survey
+commuting tables, 2011--15 and 2016--20 \cite{flows}. Let $F_{ij}$ count
+workers aged 16 or older with workplace $i$ and residence $j$, restricting
+both ends to the 51 jurisdictions. Totals are 143,522,595 and
+153,579,419 respectively. The two geographic sorts of the newer table
+agree cell by cell after aggregation. We use the later table as the
+reference graph. Set $P_{ij}=F_{ij}/\sum_k F_{ik}$. With edge multipliers
+$0\le z_{ij}\le 1$ the scenarios are
+\begin{align}
+ d_i&=\sum_{j\ne i}e_jP_{ji}z_{ji}-e_i\sum_{j\ne i}P_{ij}z_{ij},
+ &Y^{*}_{ih}&=B_{ih}+d_i. \label{eq:flow}
+\end{align}
+The untransferred part stays at the sender. Each debit has one credit, so
+$\sum_i Y^*_{ih}=\sum_i B_{ih}$ for each $h$. Full routing sets all
+multipliers to one. Half routing halves each transfer. It tests attenuation
+motivated by changes in where people work \cite{remote}, with no claim
+that one half is an estimated factor.
+
+Commuting shares for workers may differ from those for filers. The advance
+table also uses a proxy for workshare equivalents \cite{wa}. The local
+ratios can already reflect cross-border patterns. Adding a transport
+term risks counting them twice. The comparison with $z=0$ tests the
+incremental prediction, while a shuffled network preserves each sender's
+diagonal and multiset of external shares.
+
+\newpage
+\section{Which changes can reverse an order?}
+
+For a fixed office and local support write
+\begin{equation}
+ G(d)=n^{-1}\sum_h g(B_h+d),\qquad
+ d^\star=\sup\{d:G(d)\le 0\}.
+\end{equation}
+The extension to negative arguments uses the same positive parts in
+\eqref{eq:cost}. Only nonnegative workloads are admissible in the actual
+comparisons. Since $0<b<r$, the two tails have opposite signs. The curve
+is continuous, nondecreasing and piecewise linear. Its breakpoints are
+$C-B_h$ and $C+K-B_h$. Sorting the $2n$ points and sweeping from the
+right finds $d^\star$ in $O(n\log n)$ time. Sweeping from that end handles
+a flat interval of ties. Reserving is optimal precisely above $d^\star$.
+
+\topic{Deletion certificate}
+For independently attenuated incident links, the attainable shifts
+fill $[-O,I]$, where $O$ is the initial gross outflow and $I$ the gross
+inflow. The two endpoints follow by deleting all inflows or all outflows
+respectively. Interpolation supplies intermediate shifts. If both
+endpoints prescribe the same action, no weakening can reverse it. For
+a purchase, the best $k$ deletions remove the $k$ largest inflows.
+Exchanging any smaller deletion for a larger one cannot increase
+$G$. For waiting, the corresponding deletions remove the largest
+outflows. This gives the minimum number of deletions, or a certificate
+that no such deletion exists. The certificate concerns one office.
+
+\topic{A stricter challenge}
+Can the recommendation change while preserving workplace totals, home
+totals, within-state counts and the set of positive corridors? Consider one
+integer rectangle exchange, with $u,v,i,k$ distinct. For focal home $i$,
+add $m$ to $F_{ui}$ and $F_{vk}$ and subtract $m$ from $F_{uk}$ and
+$F_{vi}$. Set $s_j=e_j/\sum_l F_{jl}$. The net change in focal shift is
+\begin{equation}
+ d'_i-d_i=m(s_u-s_v).
+ \label{eq:rectangle}
+\end{equation}
+A rectangle missing home column $i$ cannot matter, since the focal
+diagonal and row sum are fixed. Once the ordered pair $u,v$ is fixed,
+the least positive integer $m$ crossing the threshold follows from
+\eqref{eq:rectangle}, with equality sufficient only when switching to wait.
+
+We minimize the largest relative cell edit, restricting it to less than
+one. This edit is $m$ divided by the smallest of the four original counts. For this pair
+the best eligible $k$ maximizes $\min(F_{uk},F_{vk})$. Retain the best
+two such columns before excluding $i$. At most one can be the focal
+home. This reduces each target search to a scan over row pairs after
+precomputation. We check the winning exchange by recomputing the whole
+table and testing one fewer worker. This result does not cover multiple
+rectangles or endogenous changes to the local forecast.
+
+\newpage
+\section{Evaluation at the release clock}
+
+\topic{Design}
+The 2024 reports supply initial histories. We test each 2025 and 2026
+origin through December 23, 2026. Only mature pairs enter a feature
+window. Of 97 test origins, 95 have an exact successor. All 51 offices
+enter on each of these dates. These are held-out dates relative to
+each fit in a retrospective study. Design choices, diagnostic tests
+and examples were informed by looking at the archive. We make no
+preregistration claim.
+
+\topic{Comparison unit}
+For each origin we expose the same public prefix and use the same
+contracts and 26-scenario ceiling per office. The history baseline uses
+the 26 prior residence counts. The statistical baseline uses
+\eqref{eq:base}. The transport models share the entire local vector.
+For the shuffle, sort the other destinations by a seeded random key
+within each sender and permute shares in that order. Every historical
+shock is evaluated under both actions. Common random inputs eliminate
+spurious branch differences from different shocks \cite{crn}. Exact
+enumeration of this support removes within-support Monte Carlo error,
+but not model uncertainty.
+
+\topic{Classical agents}
+We specify the population, update order and observable outputs explicitly
+\cite{odd}. Workplace agents split the advance into at most 128 equally
+weighted cohorts. For a zero advance the raw routing model uses $m_i$.
+For each sender and scenario, draw one uniform offset $U$ and send
+cohort $j$, starting at zero, to the inverse row cumulative probability
+at $(j+U)/J$ for $J$ cohorts. All senders move once, simultaneously.
+Sum arriving mass by residence. This model has no independent behavioral
+data on individual workers. We also compute the exact raw mean and,
+as a matched control, route only $e_i$ with cohorts while retaining
+$B_{ih}-e_i$ at home. Neither price nor staff choices affect filing counts.
+
+\topic{Uncertainty in loss comparisons}
+We pair differences within an office and average offices within each
+release. We form nonoverlapping blocks of up to four successive report
+dates, splitting at the publication gap. The 25 blocks are resampled
+with replacement 2,000 times. Each replicate averages all selected
+weeks, retaining state dependence and weighting short blocks by their
+length. Reported intervals use the 2.5th and 97.5th percentiles.
+They are descriptive. Longer dependence, sparse changes, model
+selection and testing many variants limit their interpretation.
+
+The original study fixes the support, tie rule and contract before each
+subsequent label is processed. In the separate language-model exercise
+we equalize the evidence text and bound calls explicitly (Section~\ref{sec:reviews}).
+We report both operation counts and measured costs because a common
+resource ceiling need not imply equal expenditure.
+
+\newpage
+\section{Forecast error and contract regret}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Brier & MAE & Coverage & Regret & Saving\\
+\midrule
+\WorkloadRows
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 2}{All 4,845 resolved office-weeks. Mean absolute error
+(MAE) is in claims. Coverage is percent inside a nominal 80\% interval.
+Regret and saving relative to always waiting are USD per office-week.
+The shuffle shown uses seed 1701.}
+
+\topic{Different rankings}
+Full transfers increased MAE by 7.30 claims (paired interval 4.63
+to 9.97) and Brier loss by .00223 (.00039 to .00409) relative to the
+state-only baseline. Mean regret changed by $-\$0.28$ ($-\$2.16$ to
+$+\$1.49$). Of the 47 changes in action, 20 helped and 27 hurt.
+Omitting any one of four dates reverses the regret comparison. Dropping
+January 22, 2026 alone gives $+\$0.14$. With thirteen-week blocks the
+Brier interval also crosses zero ($-.00017$ to $+.00435$, eight blocks).
+Across 20 shuffles regret ranged from \$34.82 to \$41.12. A shuffle
+alone would be a weak benchmark.
+
+\begin{center}\ReliabilityPlot\end{center}
+\captiontext{Figure 2}{Full-transfer calibration. Horizontal position is
+mean forecast probability and vertical position is observed frequency.
+The diagonal represents equality. Most cases fall in the outer bins.}
+
+The size-weighted mean absolute calibration gap across bins is 1.12
+percentage points for full transfer and 0.75 for the state-only model.
+Neither achieves nominal interval coverage. The small average gap hides
+the middle bin's 13.6-point discrepancy on just 51 decisions.
+
+\newpage
+\section{Who bears the errors?}
+
+Define a high-exposure office by $1-P_{ii}>0.05$ in the 2016--20
+table. This is the share of workers in a workplace state who live
+elsewhere, within the restricted panel. The groups describe offices.
+They do not identify the experience of protected or demographic groups.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{MAE} & \multicolumn{2}{c}{Brier} & \multicolumn{2}{c}{Regret}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Slice & Cases & Full & Local & Full & Local & Full & Local\\
+\midrule
+\GroupRows
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 3}{Each panel partitions the same test sample. The
+starred slice uses the advance-table markers as printed, whose exact
+definitions vary by report. The zero case is Idaho on October 1, 2026.}
+
+\topic{Exposure and measurement quality}
+In the high-exposure group absolute errors sum to 2.44\% of reported
+volume under full routing versus 1.93\% locally. The corresponding
+shares are 1.09\% and 1.03\% elsewhere. Full-routing coverage is 65.7\%
+and 69.5\% in the two groups. In the starred cases it is only 7.3\%.
+Both policies have the same average regret there. Combining marked
+inputs with a zero would attribute a difference to the marked group
+that comes entirely from one unmarked zero. Dropping the nine marked
+outcomes leaves the overall signed regret difference near $-\$0.28$.
+
+\topic{Price and capacity sensitivity}
+At 90\% and 110\% of regular capacity, holding block size fixed,
+mean full versus local regret is \$24.48 versus \$21.39 and \$22.43
+versus \$21.99 respectively. Repricing the block to \$6.82 per slot
+gives \$33.51 versus \$31.55. At \$9.22 it gives \$30.55 versus \$27.58.
+Every one of these variants favors the local rule. Removing ratio clipping
+changes full-transfer MAE by less than 0.01 and does not alter mean
+regret at cent precision. Deterministic routing of all raw advances
+costs \$56.21 in regret. Its gap from the cohort simulation is much
+smaller than either model's gap from the excess-only approaches.
+
+\newpage
+\section{Structural sensitivity and useful measurements}
+
+Weakening arbitrary subsets of the reference network leaves 4,786
+actions invariant by the endpoint certificate. In the smaller set
+of full, old and half-strength alternatives, 23 of 4,845 actions vary.
+Only two disagree across the measured ACS vintages. In Washington the
+older table raises modeled net inflow from 131.77 to 144.08.
+Waiting was cheaper at the reported 5,671. In Tennessee on July 3,
+2025, the newer table favors a block by \$2.11 and the older favors
+waiting by \$1.24. The report of 3,148 records makes buying
+\$172.43 more expensive. These two cases are selected for disagreement.
+
+\topic{Fixed worker totals}
+A positive four-cell change with relative edits below 100\% can switch
+12 decisions. None switches at or below 10\%, and four switch at or
+below 25\%. The smallest maximum relative edit is 12.47\%. It moves
+446 workers in each of four cells for Idaho on July 2, 2026.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Workplace to home & Published & Perturbed & Difference\\
+\midrule
+\WorkerRows
+\bottomrule
+\end{tabular}\end{center}
+\captiontext{Table 4}{Integer reallocation in the 2016--20 table. The
+saving falls from \$9.34 to $-\$0.02$. At 445 workers it remains
+positive by less than a cent. This stress test has no assigned likelihood.}
+
+\topic{Which observation could settle a dispute?}
+Suppose two networks have expected savings $G_1,G_2$ and prior weights
+$\pi,1-\pi$. In an external sample of $m$ independent excess records,
+let $D$ count matches on one route. Use binomial masses $f_j(k)$ for
+network $j$. Assume that the signal updates only the network weights,
+so \mbox{$\E[g(Y)\mid j,D=k]=G_j$}. If it also signals load within a
+network, this valuation requires new conditional savings. Gross sample value
+\cite{evsi} is
+\begin{equation}
+ V_m=\sum_{k=0}^m \pos{\pi G_1 f_1(k)+(1-\pi)G_2 f_2(k)}
+     -\pos{\pi G_1+(1-\pi)G_2}.
+\end{equation}
+The first term optimizes after observing $k$, with the predictive
+mass already multiplied in. For Oregon liability and Washington residence
+the rates are 3.71\% and 4.03\%. With equal priors, at least 38 of 100
+must match to justify buying. Gross value is below one cent. Actual use
+requires linked, aggregate liability-by-residence data, a defensible
+comparison against routine filings and an account of dependence.
+
+\newpage
+\section{Where should extra simulation go?}
+
+Here the reference decision integrates the same 26 shocks in each of
+three equally weighted networks (full, old and half strength). Equal
+weights are a stated sensitivity choice. There are $51\cdot26\cdot3
+=3{,}978$ office-shock-network evaluations per report. We count explicit
+simulations. We cannot observe a model's internal reasoning.
+
+\topic{Common pilot}
+Draw two historical weeks without replacement for all offices and
+networks. Write $g_{iw}$ for office $i$'s average saving on these
+weeks in world $w$ and $\bar g_i$ for its three-world mean. Rank by
+\begin{equation}
+ v_i=\tfrac13\sum_w[g_{iw}]_+-[\bar g_i]_+,\qquad
+ u_i=\frac{\max_w g_{iw}-\min_w g_{iw}}{0.01+|\bar g_i|}.
+\end{equation}
+The first number values knowing the network in this pilot. The second
+compares network spread to the margin in dollars. Prioritize larger
+$v_i$ rounded to seven decimals, then larger $u_i$, then archive order.
+Refine six offices completely. The pilot costs 306 evaluations and
+refinement costs 432 more. A fixed rotating set and a random set
+also refine six offices. An even split gives every office two more
+weeks in all three worlds, and 42 offices a third. The margin rule
+takes the six smallest $|\bar g_i|/K_i$. Each policy sees only its
+selected cells. We average 32 paired permutations per office-week.
+
+\begin{center}\AllocationPlot\end{center}
+\captiontext{Figure 3}{Paired difference in contract regret at 738
+evaluations. Negative values favor the interaction rule. Whiskers show
+the descriptive block intervals.}
+
+\topic{Attribution}
+The interaction rule costs \$35.27 in mean regret versus \$38.85 for
+fixed rotation, \$38.60 for random, \$33.38 for even allocation and
+\$32.72 for margin alone. Using only $v_i$ costs \$37.47.
+Using only $u_i$ selects exactly the same six offices as the joint rule
+in all 3,040 release-permutation runs. Just 738 of 18,240 selected
+positions have positive $v_i$. The improvement over random cannot be
+credited to the primary information-value score. Ties matter.
+
+\newpage
+\section{A decision bound for incomplete calculations}
+
+A separate exploratory method uses the special form of the contract.
+It was designed after inspecting the preceding results. For a given
+office, compute the smallest and largest shifts across the three
+networks. If even the largest shifted load is at most $C$, all three
+savings equal $\ell=-bK$. If even the smallest load is at least
+$C+K$, all equal $u=(r-b)K$. Eliminate these complete triples and
+keep their contributions in $S$.
+
+\topic{Guarantee}
+With $m$ individual entries left and $S$ including every evaluated
+entry, the full mean is in
+\begin{equation}
+ [L,U]=[(S+m\ell)/(3n),\ (S+mu)/(3n)].
+\end{equation}
+Each unqueried term lies between the two saturation levels, which proves
+the bound without an independence assumption. A positive lower bound
+certifies a purchase. A nonpositive upper bound certifies waiting. In
+the remaining cases choosing the sign of the midpoint bounds the
+loss against full integration by $\min(-L,U)$ because waiting can
+lose at most $U$ and reserving at most $-L$. A certificate applies
+only to the finite mixture. The next report remains uncertain.
+
+We take the unresolved office with greatest bound and evaluate its
+most recent remaining triple. We repeat until certified or until
+fewer than three evaluations remain. Index ties favor the later row.
+The implementation uses a numerical zero tolerance of $10^{-9}$ dollars.
+The checker recomputes every term independently of this selection loop.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Cap & Mean calls & Certified & Disagree & Model loss & Report regret\\
+\midrule
+\ScreenRows
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 5}{Calls per release exclude setup and verification.
+Disagreements are relative to full integration. The two loss columns
+are mean USD against the model optimum and observed-count optimum.}
+
+Each screen examines 1,326 office-week pairs after computing the graph
+shifts. Of 85,416 entries in retained triples across the test, 83,654
+are individually interior. The unrestricted run calls 44,679 gains,
+44,047 of them interior. The maximum per release is 1,134.
+For 123 origins with full history, including unscored origins and 2024,
+the screen used 0.225 CPU seconds versus 0.193 for direct integration,
+after 0.138 for common shifts in one run. Fewer detailed evaluations
+did not produce a measured speedup for this inexpensive cost function.
+
+\newpage
+\section{A restricted model comparison}\label{sec:reviews}
+
+Does showing a second simulated reviewer the first estimate improve
+their joint decision? We isolate communication from other components
+of forecasting systems \cite{halawi}. The diagnostic subset covers
+eight offices (CA, TX, OH, MI, NJ, MD, DC, DE) on the first release
+of each odd month of 2026. Six dates limit generalization.
+
+\topic{Protocol}
+All methods see the state, advance, 26 rounded scenarios, net shift
+to tenths, capacity and block size. We recenter the local support on
+the single estimate or pair average and floor at zero. The individual
+control moves each record independently with probability equal to
+absolute shift divided by pool size. Use the advance for inflows and
+the lesser of advance and scenario load for outflows.
+
+We run pinned MiroFish activation and interview code and OASIS
+interaction methods \cite{miro,oasis}. One local Qwen3-0.6B reviewer
+posts a count. The second searches for it. The direct arm sees no
+peer estimate. We supply roles, schedule, model bridge and memory.
+We omit feed ranking, cloud graph extraction, automatic profile
+generation and reporting. This tests a specific component.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Brier & MAE & Coverage (\%) & Regret\\
+\midrule
+\DiagnosticRows
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 6}{Shared text inputs and a ceiling of two model
+calls and 26 workload scenarios per case. Numerical methods use no
+language-model calls. Regret is conditional USD per decision.}
+
+With a post, the second count equaled the first in 48 of 48 cases,
+versus 38 directly. Reusing the first answer alone reproduces all
+communicating forecasts in 48 calls (11,524 input tokens, 196 decode
+steps). The logs cannot establish why. Of ten changes, three reduced
+absolute error and seven increased it. Two worsened Brier loss. No
+action changed. All language-model regret comes from Maryland on
+November 5 (\$573.43). All adjustment regret comes from DC on March 5
+(\$384.96).
+
+Padding the direct prompt with underscores changed four second counts.
+Length itself conveys information. Combining 48 reused first calls
+and 48 new second calls matches the communication arm's 23,292 input
+tokens and 392 decode steps.
+
+\newpage
+\section{Interaction after the forecast}
+
+Changing the measurement network redistributes predicted counts. An
+office can also face a different decision with \emph{every} predicted
+count unchanged. To separate these mechanisms, consider a hypothetical
+exchange in which offices may sell spare regular slots to one another.
+We have no evidence that the jurisdictions can or do make such trades.
+This experiment tests the consequences of those rules.
+
+\topic{Agent incentives and clearing}
+Fix the 51 workloads from full routing for each shock. One focal office
+chooses whether to buy its block. All others wait. An office with load
+$y_i$ may lend up to $[C_i-y_i]_+$ slots, and one with unmet work may
+buy up to $[y_i-C_i-a_iK_i]_+$, where $a_i$ here denotes its purchase
+indicator. A purchased block is nontransferable. On route $i\to j$,
+assume a capacity of $C_iP_{ij}$ for $i\ne j$. This is a proxy for joint
+service eligibility. It varies separately from the network used to
+generate the fixed workloads.
+
+Each borrower pays \$10.02 per slot and avoids a \$12.03 rush charge.
+A lender incurs \$8.02 in assumed handling expense. Both
+sides prefer a feasible trade at these prices. Process eligible links
+in descending order of their share, breaking ties by sender then
+recipient postal code. At each step trade the minimum of remaining
+supply, demand and link capacity. This priority mechanism need not
+maximize total surplus. If $R_i$ is residual rush demand and $q_{ij}$
+the traded quantities, the sum of office costs is
+\begin{equation}
+ \sum_i (a_i b K_i + r R_i)+ 8.02\sum_{i\ne j} q_{ij}.
+\end{equation}
+Internal payments cancel. There is no implicit subsidy or double use of
+capacity in this sum. A real implementation would also need to account
+for skill compatibility, timing, coordination and lawful access.
+
+\topic{Unilateral comparisons}
+For a focal buyer, reducing its need cannot change any earlier trade
+until its new need is met. It therefore receives the smaller of the
+previous borrowed quantity and the reduced need. Other offices may
+then receive the released slots. We use this shortcut only for the
+buyer's own costs and clear both branches again for spillover reports.
+
+Access to borrowing reversed 21 purchases to waiting. The older
+eligibility matrix changed none of these 4,845 decisions relative to
+the newer one. A shuffle changed 18. Pricing both policies under
+the newer clearing rules, 14 switches helped and seven hurt. Mean
+private regret fell from \$31.84 to \$30.63. Massachusetts gained
+\$6,167.38 on June 12, 2025. Omitting that release changes the mean
+difference from $-\$1.20$ to $+\$0.07$.
+
+In New York on February 6, 2025 the expected saving from reserving
+fell from $+\$955.00$ to $-\$229.98$ with borrowing. Replaying the
+reported workload favors buying by \$3,522.21. These unilateral
+comparisons address neither a coordinated policy nor actual trades.
+
+\newpage
+\section{An open forecast and its limits}
+
+On December 23, 2026, New Hampshire reported 316 advance filings.
+At the same time Massachusetts reported 8,264 \cite{december}.
+New Hampshire's contract has 406 regular slots and a block of 61.
+Under full routing, the forecast median is 474.0 records, with a
+central 80\% interval from 427.2 to 505.7. The probability of reaching
+447 is 19 out of 26. The purchase decision comes from mean saving.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Network assumption & Shift & Saving (USD) & Preferred action\\
+\midrule
+\PendingRows
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 7}{An unresolved decision. The graph changes what the
+model expects, even though it sees the same advance in every row.}
+
+\topic{Two different thresholds}
+Scaling every cross-state edge continuously gives break-even at
+$38.40/54.92\approx 69.9\%$ of full strength. Mixing the full and
+half-strength \emph{distributions} instead gives break-even at 46.2\%
+probability on the full model. In the latter calculation the savings
+average linearly. Neither weight is an inferred probability.
+
+The largest differing link maps Massachusetts liability into New
+Hampshire residence. The assumed rates are 2.288\% and 1.144\%. Under
+equal prior weights and the binomial experiment above, zero or one
+match out of 100 favors waiting, and at least two favor buying. The
+hypothetical sample is worth \$13.51 before costs, well below the
+\$45.23 value of perfect model information. No interview or sample
+was conducted with real people.
+
+\topic{Status}
+All 51 original forecasts for the week ending December 19 were
+recorded between 22:49:40 and 22:49:45 UTC on December 27, 2026.
+The public snapshot \cite{replication} records the digests and the
+frozen supports. They remained open at the analysis cutoff.
+These are prospective forecasts of a later publication for an
+already elapsed week. The digest establishes consistency with the
+snapshot. It cannot independently establish when a person first
+saw the data.
+
+\newpage
+\section{Interpretation and reproducibility}
+
+\topic{What the evidence supports}
+An intervention can be sensitive to a graph without a graph improving
+the forecast. Most of the 47 switches relative to no links were costly
+under the assumed contract. A few large improvements offset them in
+the mean. Switching between actual commuting vintages produces just
+two reversals and both are economically fragile. The useful output
+for an office is therefore a threshold, the competing costs and the
+measurement that would test the fragile assumption.
+
+The mechanism is only partially observable. A shift between two
+published counts cannot separate a change of state assignment from a
+late submission, correction or proxy adjustment. The two reports
+are external to the forecaster but are related administrative measurements.
+Aggregate worker flows are dated estimates, potentially stale and
+subject to survey error. We vary them structurally, without a sampling
+distribution for every county cell. No network is identified as the
+true filing network. Historical shock reuse also misses novel changes
+in the reporting process. The particularly weak performance on marked
+advances argues for caution before using these estimates operationally.
+
+\topic{Replication}
+The \href{\codeurl}{fixed replication tree} contains public aggregate
+tables, models, study code, prompts, recorded responses and tests.
+For each published week the index gives the normalized table
+digest and the source document number. Store the next publication
+outside the fitted history until its predecessor is scored. The
+following commands, run from the tree, require no network or model
+access and write to new local files.
+\begin{quote}\small\ttfamily
+python3 -m worldbranch report 2026-07-02 WA --reveal\\
+python3 -m worldbranch replay 2026-07-02 WA -o paired.json\\
+python3 -m research.rebuild replication
+\end{quote}
+
+\topic{Resource accounting and exposure}
+Before adding block-length checks the numerical study used 18.57 CPU
+seconds in a recorded single-process run on an Apple M4. The direct and communication arms took 9,551 and
+9,845 summed wall seconds respectively, including model startup on a
+shared host. The unpadded direct arm used 23,096 input tokens. Both
+arms cap each prompt at 1,536 UTF-8 bytes before tokenization and
+each completion at eight tokens, using greedy CPU decoding with
+seed 43. We use a local quantization of a model family announced in
+April 2025 \cite{qwen}. The 2026 reports postdate that announcement,
+but we cannot verify the exact training corpus, weight provenance
+beyond the recorded digest or absence of exposure to related data.
+The comparison reuses historical public records and does not establish
+prospective model performance.
+
+\topic{Review}
+An independent model-based check of a frozen packet prompted the
+tie-breaker ablation, split of zero and marked inputs, influence
+analysis and matched routing controls. A separate review of the
+manuscript motivated the one-call control and pooling sensitivity.
+Both reviews were computational. Human peer review remains outstanding.
+
+\newpage
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{4pt}
+\bibitem{wa}
+US Department of Labor. \emph{Unemployment insurance weekly claims}.
+\usdol{20261132}{July 2, 2026} and \usdol{20261188}{July 9, 2026}.
+Unadjusted state tables and technical notes, pp.~5, 7, 9.
+\bibitem{vintage}
+D.~Croushore and T.~Stark.
+\href{https://www.philadelphiafed.org/the-economy/macroeconomics/a-real-time-data-set-for-macroeconomists}{A real-time data set for macroeconomists}.
+Federal Reserve Bank of Philadelphia, Working Paper 99-04, 1999.
+\bibitem{lapse}
+US Department of Labor. \usdol{20251509}{Unemployment insurance weekly
+claims}, November 20, 2025. Publication notice, p.~1.
+\bibitem{wage}
+US Bureau of Labor Statistics.
+\href{https://www.bls.gov/oes/2022/may/oes434061.htm}{Occupational
+employment and wages, May 2022. Eligibility interviewers, government
+programs, occupation 43-4061}. National mean hourly wage.
+\bibitem{premium}
+US Department of Labor, Wage and Hour Division.
+\href{https://www.dol.gov/agencies/whd/overtime}{Overtime pay}.
+General description of the federal premium.
+\bibitem{scoring}
+T.~Gneiting and A.~E.~Raftery.
+\refdoi{10.1198/016214506000001437}{Strictly proper scoring rules,
+prediction, and estimation}. \emph{Journal of the American Statistical
+Association}, 102, 359--378, 2007.
+\bibitem{spo}
+A.~N.~Elmachtoub and P.~Grigas.
+\archive{1710.08005}{Smart \textquotedblleft{}Predict, then Optimize\textquotedblright}. arXiv:1710.08005, 2017.
+\bibitem{flows}
+US Census Bureau. Five-year ACS commuting flows.
+\href{https://www.census.gov/data/tables/2015/demo/metro-micro/commuting-flows-2015.html}{2011--2015, Table 1}
+and \href{https://www.census.gov/data/tables/2020/demo/metro-micro/commuting-flows-2020.html}{2016--2020, Tables 1 and 2}.
+Residence county to workplace county.
+\bibitem{remote}
+US Census Bureau.
+\href{https://www.census.gov/newsroom/press-releases/2022/people-working-from-home.html}{The number of people primarily working from home tripled
+between 2019 and 2021}. September 15, 2022.
+\bibitem{crn}
+P.~Glasserman and D.~Yao.
+\href{https://business.columbia.edu/faculty/research/some-guidelines-and-guarantees-common-random-numbers}{Some guidelines and guarantees for common random numbers}.
+\emph{Management Science}, 38, 884--908, 1992.
+\bibitem{odd}
+V.~Grimm et al. \refdoi{10.18564/jasss.4259}{The ODD protocol for describing
+agent-based and other simulation models: A second update to improve
+clarity, replication, and structural realism}. \emph{Journal of Artificial
+Societies and Social Simulation}, 23(2), 2020.
+\bibitem{evsi}
+A.~Heath et al.
+\archive{1905.12013}{Calculating the expected value of sample information
+in practice: Considerations from three case studies}. arXiv:1905.12013, 2019.
+\bibitem{halawi}
+D.~Halawi et al.
+\archive{2402.18563}{Approaching human-level forecasting with language
+models}. arXiv:2402.18563, 2024.
+\bibitem{miro}
+MiroFish contributors.
+\href{https://github.com/666ghj/MiroFish/blob/7657031ac01184afe2cb220f5ee3545573b5e843/backend/scripts/run_twitter_simulation.py}{Twitter simulation runner and interview handler}.
+Source revision \texttt{7657031a}.
+\bibitem{oasis}
+Z.~Yang et al.
+\archive{2411.11581}{OASIS: Open agent social interaction simulations
+with one million agents}. arXiv:2411.11581, 2024.
+\href{https://github.com/camel-ai/oasis/tree/e97a1d83761605a24a7dc91fa4d4e9defffa7e23}{Source revision \texttt{e97a1d83}}.
+\bibitem{december}
+US Department of Labor.
+\usdol{20261898}{Unemployment insurance weekly claims}, December 23,
+2026. Advance state claims, p.~5.
+\bibitem{replication}
+\href{\cohorturl}{Timestamped forecast cohort}, December 2026,
+revision \texttt{d972e5fd}. \href{\codeurl}{Replication data, code and
+experimental returns}, revision \texttt{37242353}.
+\bibitem{qwen}
+Qwen Team. \href{https://qwenlm.github.io/blog/qwen3/}{Qwen3:
+Think deeper, act faster}. April 28, 2025.
+\end{thebibliography}
+\end{document}
