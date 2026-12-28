@@ -17,7 +17,9 @@ const context=vm.createContext({
 });
 const noiseScript=fs.readFileSync("worldbranch/static/noise.js","utf8");
 assert.ok(html.includes(noiseScript.trim()));
-const code=noiseScript+"\n"+script.split('start().catch(error);')[0];
+const marketScript=fs.readFileSync("worldbranch/static/market.js","utf8");
+assert.ok(html.includes(marketScript.trim()));
+const code=marketScript+"\n"+noiseScript+"\n"+script.split('start().catch(error);')[0];
 new vm.Script(code+`
 cat=book.catalog;
 study=book.study;extra=book.extra;
@@ -48,6 +50,12 @@ for (const caseName of Object.keys(book.cases)){
   assert.ok(settlement().includes(record.status==="open"?"Open forecast":"Brier"));
   settled=null;
  }
+}
+stageMarket(book.market,true);
+for(const width of [390,768,1440]){
+ window.innerWidth=width;
+ assert.match(marketView(),/New York overflow desk/);
+ assert.doesNotMatch(marketView(),/NaN|undefined|Infinity/);
 }
 for(const [i,entry] of book.noise.entries()){
  pairIndex=i;pairRun=entry.run;

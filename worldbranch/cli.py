@@ -63,6 +63,11 @@ def main(argv=None):
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("file", type=Path)
     p.add_argument("--case", nargs=2, action="append", metavar=("DATE", "STATE"))
+    p = command("market", "evaluate a custom capacity network locally")
+    p.add_argument("file", nargs="?", type=Path, help="market JSON or omit for a public example")
+    p.add_argument("--template", action="store_true", help="write the editable world only")
+    p.add_argument("--budget", type=int, default=8000)
+    p.add_argument("--summary", action="store_true", help="omit branch logs")
     p = command("depend", "test the complete range of joint rates for two binary events")
     p.add_argument("file", type=Path, help="risk-table JSON")
     p.add_argument("--summary", action="store_true", help="omit individual trials")
@@ -184,6 +189,15 @@ def main(argv=None):
             )
             x = issue(as_of(args.date, directory=args.data), args.state.upper())
             result = Session(model, Budget(timeout=args.timeout)).request(x)
+        elif cmd == "market":
+            from .market import example, simulate, validate
+
+            spec = json.loads(args.file.read_text()) if args.file else example()
+            result = validate(spec).thaw() if args.template else simulate(spec, budget=args.budget)
+            if args.summary and not args.template:
+                trace = result.pop("trace")
+                result["trace_id"] = trace["id"]
+                result["checkpoint"] = trace["checkpoint"]
         elif cmd in ("noise", "depend"):
             from .dependence import depend
             from .quantum import paired_noise

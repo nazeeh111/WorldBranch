@@ -20,6 +20,14 @@ python3 -m worldbranch serve
 
 Open [the studio](http://127.0.0.1:8765/). Switch the network from 2016–20 to 2011–15, then inspect the paired shocks under **Branches**. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision plus paired-error and phase-correction experiments.
 
+## Bring your own decision
+
+Choose **World builder** in the casebook or studio. Change the agents, add dated workload scenarios and set prices. The builder checks release times, pays each seller once and shows which routes change the order. Save the edited world and replay it outside the studio. [Builder guide](docs/builder.md) · [Example JSON](examples/market.json)
+
+```sh
+python3 -m worldbranch market examples/market.json --summary
+```
+
 ## Replay from the terminal
 
 ```sh

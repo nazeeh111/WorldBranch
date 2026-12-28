@@ -29,6 +29,23 @@ def check(folder):
             if variant == "lock" and pair != json.loads(Path(f"{file}-replay.json").read_text()):
                 raise AssertionError("exported branches changed")
             print(prefix, variant, pair["forecast_id"], pair["gain"])
+        market = json.loads((folder / f"{prefix}-market-run.json").read_text())
+        spec = json.loads((folder / f"{prefix}-market.json").read_text())
+        assert spec == market["world"]
+        via_cli = json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    "-m",
+                    "worldbranch",
+                    "market",
+                    str(folder / f"{prefix}-market.json"),
+                ]
+            )
+        )
+        for k, v in market["result"].items():
+            if v != (via_cli["trace"]["branches"] if k == "branches" else via_cli[k]):
+                raise AssertionError(f"market {k} differs between browser and CLI")
         bell = json.loads((folder / f"{prefix}-bell-trials.json").read_text())
         require_trace(bell["trace"])
         run = json.loads((folder / f"{prefix}-noise-trials.json").read_text())

@@ -7,6 +7,7 @@ from .dependence import depend
 from .engine import Checkpoint, Tape, fork
 from .intake import advance
 from .ledger import Ledger, cycle
+from .market import simulate as market
 from .quantum import Register, paired_noise
 from .transport import stress
 from .world import Contract, Panel, World
@@ -16,6 +17,7 @@ __all__ = [
     "History",
     "advance",
     "stress",
+    "market",
     "Origin",
     "Release",
     "as_of",

@@ -12,6 +12,7 @@ from .decision import analyze, worlds
 from .engine import canonical
 from .geo import DATA
 from .ledger import cycle
+from .market import example
 from .pool import simulate
 from .quantum import bell, paired_noise
 from .report import report
@@ -62,6 +63,7 @@ def build(cases=CASES, *, directory=DATA):
             g: simulate(panel, state, graph=g) for g in ("acs20", "acs15", "none", "shuffle")
         }
         book["cases"][day + "/" + state] = variants
+    book["market"] = example()
     book["bell"] = [present_circuit(bell(dephase=q, shots=128)) for q in (0, 0.08, 0.25, 0.40, 0.5)]
     book["noise"] = []
     for label, edit in (
@@ -102,7 +104,7 @@ def inline(book):
     source = source.replace(
         "<!--offline-->", f'<script type="application/json" id="book">{payload}</script>'
     )
-    for name in ("noise.js", "studio.js"):
+    for name in ("market.js", "noise.js", "studio.js"):
         js = (STATIC / name).read_text().replace("</script", r"<\/script")
         source = source.replace(f'<script src="{name}"></script>', "<script>" + js + "</script>")
     return source

@@ -159,6 +159,10 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/catalog":
             return self.send(catalog(self.directory))
+        if path == "/api/market":
+            from .market import example
+
+            return self.send(example())
         if path == "/api/extra":
             file = DATA / "comparisons.json"
             return self.send(file.read_bytes() if file.exists() else {})
