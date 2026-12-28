@@ -13,7 +13,7 @@ from .engine import canonical
 from .geo import DATA
 from .ledger import cycle
 from .pool import simulate
-from .quantum import bell
+from .quantum import bell, paired_noise
 from .report import report
 from .server import STATIC, catalog, present, present_circuit
 from .world import Panel, World
@@ -53,6 +53,14 @@ def build(cases=CASES):
         }
         book["cases"][day + "/" + state] = variants
     book["bell"] = [present_circuit(bell(dephase=q, shots=128)) for q in (0, 0.08, 0.25, 0.40, 0.5)]
+    book["noise"] = []
+    for label, edit in (
+        ("Shared phase flips", {}),
+        ("Independent errors", {"joint": 0.0144}),
+        ("No decoder", {"decode": []}),
+        ("Mixed X and Z errors", {"errors": "xz"}),
+    ):
+        book["noise"].append({"name": label, "run": present_circuit(paired_noise(**edit))})
     extra = DATA / "comparisons.json"
     if extra.exists():
         book["extra"] = json.loads(extra.read_text())
@@ -84,8 +92,10 @@ def inline(book):
     source = source.replace(
         "<!--offline-->", f'<script type="application/json" id="book">{payload}</script>'
     )
-    js = (STATIC / "studio.js").read_text().replace("</script", r"<\/script")
-    return source.replace('<script src="studio.js"></script>', "<script>" + js + "</script>")
+    for name in ("noise.js", "studio.js"):
+        js = (STATIC / name).read_text().replace("</script", r"<\/script")
+        source = source.replace(f'<script src="{name}"></script>', "<script>" + js + "</script>")
+    return source
 
 
 def export(path, cases=CASES):

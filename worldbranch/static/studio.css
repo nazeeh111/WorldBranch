@@ -185,3 +185,7 @@ td.changed{color:var(--teal);font-weight:600}
 }
 @media(max-width:430px){:root{--pad:13px;--gap:13px}.runtime{font-size:11px}.panel{padding:13px}.date-control select{max-width:130px}.brand{font-size:16px}.titleline .mono{font-size:11px}}
 @media print{aside,header,.toolbar,.skip,button{display:none!important}body{padding:0}main{border:none}.panel{break-inside:avoid}.layout{display:block}.stack{margin-bottom:12px}}
+#noise-edit details{margin-top:14px}
+#noise-edit summary{cursor:pointer;color:var(--ink);font-weight:500}
+#noise-edit .controls{flex-wrap:wrap}
+.program-path{background:var(--raised);border-left:3px solid var(--teal);padding:12px 14px;line-height:1.9;font-size:13px;overflow-wrap:anywhere}

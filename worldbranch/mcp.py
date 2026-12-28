@@ -11,7 +11,7 @@ from .decision import analyze
 from .engine import canonical, integer
 from .geo import STATES
 from .ledger import cycle
-from .quantum import bell
+from .quantum import bell, paired_noise
 from .world import World
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -59,6 +59,15 @@ TOOLS = [
         ("as_of", "state", "forecast_id"),
     ),
     tool(
+        "wb_noise",
+        "Compare independence with correlated phase flips on a Bell pair. Conditional CPU simulation.",
+        {
+            key: {"type": "number", "minimum": 0, "maximum": 1}
+            for key in ("first", "second", "joint", "fee")
+        },
+        (),
+    ),
+    tool(
         "wb_bell",
         "Simulate two phase-correction choices on a classical CPU with matched shocks.",
         CIRCUIT,
@@ -75,6 +84,10 @@ def call(name, args):
         or not set(spec["required"]) <= args.keys() <= spec["properties"].keys()
     ):
         raise ValueError("unknown tool or invalid arguments")
+    if name == "wb_noise":
+        out = paired_noise(**args)
+        out["trace_id"] = out.pop("trace")["id"]
+        return out
     if name == "wb_bell":
         integer(args.get("shots", 256), "shots", 2, 1024)
         integer(args.get("seed", 1701), "seed", 0, 2**32 - 1)

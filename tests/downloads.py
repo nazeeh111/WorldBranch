@@ -31,6 +31,15 @@ def check(folder):
             print(prefix, variant, pair["forecast_id"], pair["gain"])
         bell = json.loads((folder / f"{prefix}-bell-trials.json").read_text())
         require_trace(bell["trace"])
+        run = json.loads((folder / f"{prefix}-noise-trials.json").read_text())
+        require_trace(run["trace"])
+        rerun = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-m", "worldbranch", "noise", str(folder / f"{prefix}-noise.json")]
+            )
+        )
+        if run != rerun:
+            raise AssertionError("downloaded program does not reproduce the complete run")
 
 
 if __name__ == "__main__":

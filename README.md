@@ -2,7 +2,7 @@
 
 **Which connections change the decision?** Replay a weekly staffing forecast with only the evidence published by that date. Reserve overflow capacity or pay as demand arrives. Compare the two costs on identical shocks. Change a network, a route or a price and find the point where the answer switches.
 
-[Offline casebook](output/casebook.html) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [Providers and Codex](docs/providers.md) · [Source data](docs/data.md)
+[Offline casebook](output/casebook.html) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Paper](output/pdf/claims.pdf) · [TeX bundle](output/claims-arxiv.zip) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [Providers and Codex](docs/providers.md) · [Source data](docs/data.md)
 
 This is a self-hosted research studio and a Python SDK. The first world models 50 US states and the District of Columbia. Its target is the next report’s count of initial unemployment claims by residence. Staffing costs are illustrative and no intervention effect on claimants is identified.
 
@@ -14,7 +14,7 @@ Use Python 3.11 or later with the IANA time-zone database. Run from the checkout
 python3 -m worldbranch serve
 ```
 
-Open [the studio](http://127.0.0.1:8765/). In **Washington, July 2, 2026**, change the network from 2016–20 to 2011–15. Waiting saves $135.02 in the newer world. Reserving saves just $7.30 in the older world. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision and a separate Bell circuit demonstration.
+Open [the studio](http://127.0.0.1:8765/). In **Washington, July 2, 2026**, change the network from 2016–20 to 2011–15. Waiting saves $135.02 in the newer world. Reserving saves just $7.30 in the older world. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision plus paired-error and phase-correction experiments.
 
 ## Replay from the terminal
 
@@ -46,6 +46,15 @@ print(issue(origin, "NH", edited).thaw()["forecast"]["action"])
 A network is an assumption about where excess filings might appear in the residence report. The case above switches to waiting after removing one link. Query linked, aggregated liability and residence records to test that assumption. The [51 timestamped originals](results/open-2026-12-23.jsonl) are still open.
 
 Use [a custom warehouse kernel](examples/warehouse.py) to branch a different process. The [state-vector example](examples/circuit.py) and `python3 -m worldbranch bell` use a classical CPU to simulate small circuits. The workforce model uses no quantum hardware or quantum explanation of behavior.
+
+## Keep the individual rates, change the interaction
+
+In the [paired-error lab](docs/dependence.md), both wires have a 12% error rate. Under independence, protecting one wire saves 0.0712 loss units. When errors coincide 10% of the time, the same intervention costs 0.10 more. The studio finds the 5% break-even rate, simulates both actions on matched noise and shows which measurement distinguishes the worlds. Edit a circuit or use the same calculation for two redundant suppliers.
+
+```sh
+python3 -m worldbranch noise examples/noise.json --summary
+python3 -m worldbranch depend examples/backup.json --summary
+```
 
 ## Three ways to challenge a choice
 

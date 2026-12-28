@@ -42,6 +42,7 @@ class TestTools(unittest.TestCase):
                 ("wb_score", dict(args, forecast_id=f.id)),
                 ("wb_score", dict(args, forecast_id="wrong")),
                 ("wb_bell", {"shots": 24}),
+                ("wb_noise", {"joint": 0.1}),
             ]
         )
         entry = Path(__file__).resolve().parents[1] / "integrations/codex.py"
@@ -55,7 +56,7 @@ class TestTools(unittest.TestCase):
         ).stdout.splitlines()
         decoded = [json.loads(s)["result"] for s in rows]
         self.assertEqual(decoded[0]["protocolVersion"], "2025-06-18")
-        self.assertEqual(len(decoded[1]["tools"]), 4)
+        self.assertEqual(len(decoded[1]["tools"]), 5)
 
         def value(n):
             return json.loads(decoded[n]["content"][0]["text"])
@@ -66,6 +67,8 @@ class TestTools(unittest.TestCase):
         self.assertEqual(value(4)["order"], ["issue", "score", "ingest"])
         self.assertTrue(decoded[5]["isError"])
         self.assertEqual(value(6)["recommended"], "correct")
+        self.assertTrue(value(7)["reversal"])
+        self.assertAlmostEqual(value(7)["switch"], 0.05)
 
     def test_caps(self):
         out = StringIO()

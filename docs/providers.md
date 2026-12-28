@@ -11,13 +11,13 @@ codex mcp add worldbranch -- python3 "$PWD/integrations/codex.py"
 codex mcp get worldbranch --json
 ```
 
-Or run `python3 -m worldbranch.mcp` as a local MCP server from the checkout. [Codex MCP documentation](https://developers.openai.com/codex/mcp/) and the [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) describe the client and protocol. The entry point handles one JSON-RPC message per line. It offers four read-only tools. Files, model credentials and network requests are outside the tool interface. Start a new process after the 128-call allowance is exhausted. The browser and CLI remain independent.
+Or run `python3 -m worldbranch.mcp` as a local MCP server from the checkout. [Codex MCP documentation](https://developers.openai.com/codex/mcp/) and the [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) describe the client and protocol. The entry point handles one JSON-RPC message per line. It offers five read-only tools. Files, model credentials and network requests are outside the tool interface. Start a new process after the 128-call allowance is exhausted. The browser and CLI remain independent.
 
 Try this request in a client with the server enabled.
 
 > Use wb_forecast for WA as of 2026-07-02. Save the ID. Use wb_compare with the same inputs to compare routing assumptions. Show me the measurement that matters before looking up the outcome. Only after that, use wb_score with the saved forecast_id.
 
-Use `wb_bell` for the separate circuit demonstration. It has a cap of 1,024 matched trials. The full API supports more trials. Run `python3 -m unittest tests.test_providers -v` to exercise the protocol with real local evidence and a subprocess, including a mismatched lock.
+Use `wb_noise` with the two marginal rates `first` and `second`, joint rate `joint` and `fee` for the [correlated-noise example](dependence.md). Use `wb_bell` for the separate phase-correction demonstration. It has a cap of 1,024 matched trials. The full API supports more trials. Run `python3 -m unittest tests.test_providers -v` to exercise the protocol with real local evidence and a subprocess, including a mismatched lock.
 
 ## Provider adapters
 

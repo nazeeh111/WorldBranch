@@ -3,8 +3,10 @@
 from .archive import History, Origin, Release, as_of, releases
 from .budget import integrate
 from .decision import analyze, challenge, interview, issue, replay, score
+from .dependence import depend
 from .engine import Checkpoint, Tape, fork
 from .ledger import Ledger, cycle
+from .quantum import Register, paired_noise
 from .world import Contract, Panel, World
 
 __version__ = "0.1.0"
@@ -15,6 +17,9 @@ __all__ = [
     "as_of",
     "releases",
     "integrate",
+    "depend",
+    "Register",
+    "paired_noise",
     "analyze",
     "challenge",
     "interview",

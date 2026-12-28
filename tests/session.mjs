@@ -11,8 +11,8 @@ const html=fs.readFileSync(process.argv[2]||"output/casebook.html","utf8");
 const payload=html.match(/<script type="application\/json" id="book">(.+?)<\/script>/s)[1];
 const output=process.argv[3];
 if(output)fs.mkdirSync(output);
-const source=fs.readFileSync("worldbranch/static/studio.js","utf8");
-assert.ok(html.includes(source.trim()));
+const source=["noise.js","studio.js"].map(name=>fs.readFileSync("worldbranch/static/"+name,"utf8")).join("\n");
+for(const name of ["noise.js","studio.js"])assert.ok(html.includes(fs.readFileSync("worldbranch/static/"+name,"utf8").trim()));
 const endpoint=spawn(process.env.PYTHON||"python3",["-m","tests.session"],{stdio:["pipe","pipe","inherit"]});
 const responses=createInterface({input:endpoint.stdout})[Symbol.asyncIterator]();
 const queue=[];
@@ -113,6 +113,23 @@ async function flow(offline){
   else await form("quantum-edit",{phase:1.3,correction:1.3,sigma:.3,dephase:.5,fee:.12,shots:16,seed:17});
   assert.equal(inspect("quantum.recommended"),"leave");
   await click({do:"shots"});
+  await click({go:"Paired errors"});
+  assert.match(view(),/Decision reverses/);
+  assert.match(view(),/5.00%/);
+  assert.ok(element("#context").hidden);
+  await click({do:"noiseFile"});
+  await click({do:"noiseProgram"});
+  if(offline){
+    await change("noise-case","2");
+  }else{
+    const program=JSON.parse(await files["noise.json"].text());
+    const {qubits,prepare,wires,errors,target,decode,budget,...params}=program;
+    await form("noise-edit",{...params,channel:JSON.stringify({qubits,prepare,wires,errors,target,decode:[]})});
+  }
+  assert.match(view(),/cannot distinguish/);
+  assert.equal(inspect("pairRun.invariant"),true);
+  assert.doesNotMatch(view(),/NaN|undefined|Infinity/);
+  assert.doesNotMatch(note(),/class="error"/);
   await click({case:"2026-12-23/NH"});
   assert.match(view(),/105\.24/);
   await click({world:"half"});

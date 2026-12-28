@@ -175,3 +175,103 @@ def bell(*, phase=1.3, correction=1.3, sigma=0.3, dephase=0.08, fee=0.12, seed=1
         "paired_se": stdev(gains) / math.sqrt(shots),
         "trace": run,
     }
+
+
+def paired_noise(
+    *,
+    qubits=2,
+    prepare=(("h", 0), ("cx", 0, 1)),
+    decode=(("cx", 0, 1), ("h", 0)),
+    wires=(0, 1),
+    errors="zz",
+    target="00",
+    first=0.12,
+    second=0.12,
+    joint=0.10,
+    fee=0.02,
+    seed=1701,
+    draws=128,
+    budget=4096,
+    samples=20,
+    prior=0.5,
+):
+    """Compare ideal suppression of the first Pauli error against leaving the pair alone.
+
+    Compute exact target probabilities after the four possible Pauli patterns.
+    Each pattern starts at the same prepared state. The protection scenario
+    removes only the first error, leaving the other wire's channel untouched.
+    This is an illustrative channel, with no hardware calibration.
+    """
+    from .dependence import depend
+
+    integer(qubits, "qubits", 2, 12)
+    integer(draws, "draws", 2, 4096)
+    integer(budget, "budget", 1, 16384)
+    if 4 * draws > budget:
+        raise ValueError("four branches exceed the paired trial budget")
+    if not isinstance(wires, (list, tuple)) or len(wires) != 2:
+        raise ValueError("choose two noise wires")
+    a, b = (integer(q, "noise wire", 0, qubits - 1) for q in wires)
+    if a == b:
+        raise ValueError("noise wires must differ")
+    if not isinstance(errors, str) or len(errors) != 2 or set(errors) - set("xyz"):
+        raise ValueError("choose two lowercase Pauli letters")
+    if not isinstance(target, str) or len(target) != qubits or set(target) - set("01"):
+        raise ValueError("target must be one bit per qubit")
+    if not all(isinstance(p, (tuple, list)) and len(p) <= 256 for p in (prepare, decode)):
+        raise ValueError("use lists of at most 256 gates")
+    work = (len(prepare) + 4 * len(decode) + 4) * (1 << qubits)
+    if work > 1_500_000:
+        raise ValueError("reduce the circuit length or register size for this four-pattern run")
+    initial = Register.zero(qubits).run(prepare)
+    # Compress unitary evolutions into a loss table before drawing any shots.
+    losses = []
+    for pattern in range(4):
+        reg = initial
+        if pattern & 2:
+            reg = reg.gate(errors[0], a)
+        if pattern & 1:
+            reg = reg.gate(errors[1], b)
+        probability = abs(reg.run(decode).amplitudes[int(target, 2)]) ** 2
+        failure = 1 - probability
+        losses.append(0.0 if failure < 1e-14 else 1.0 if 1 - failure < 1e-14 else failure)
+    result = depend(
+        losses,
+        [losses[0], losses[1]] * 2,
+        first=first,
+        second=second,
+        joint=joint,
+        fee=fee,
+        seed=seed,
+        draws=draws,
+        budget=budget,
+        samples=samples,
+        prior=prior,
+    )
+    checkpoint = Checkpoint.freeze(
+        {
+            "qubits": qubits,
+            "prepare": prepare,
+            "decode": decode,
+            "wires": wires,
+            "errors": errors,
+            "target": target,
+            "first": first,
+            "second": second,
+            "joint": joint,
+            "fee": fee,
+            "draws": draws,
+            "budget": budget,
+            "seed": seed,
+            "samples": samples,
+            "prior": prior,
+        }
+    )
+    return {
+        **result,
+        "label": "Conditional Pauli noise on a classical CPU. No hardware measurements.",
+        "program": checkpoint.thaw(),
+        "program_id": checkpoint.id,
+        "prepared_id": Checkpoint.freeze({"amplitudes": initial.dump()}).id,
+        "gate_amplitude_visits": work,
+    }

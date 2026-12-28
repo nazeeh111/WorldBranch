@@ -15,7 +15,9 @@ const context=vm.createContext({
   document: {querySelector:s=>byId[s]??={},addEventListener:()=>{}},
   window:{innerWidth:1440,addEventListener:()=>{}},assert
 });
-const code=script.split('start().catch(error);')[0];
+const noiseScript=fs.readFileSync("worldbranch/static/noise.js","utf8");
+assert.ok(html.includes(noiseScript.trim()));
+const code=noiseScript+"\n"+script.split('start().catch(error);')[0];
 new vm.Script(code+`
 cat=book.catalog;
 study=book.study;extra=book.extra;
@@ -45,6 +47,15 @@ for (const caseName of Object.keys(book.cases)){
   settled=record;
   assert.ok(settlement().includes(record.status==="open"?"Open forecast":"Brier"));
   settled=null;
+ }
+}
+for(const [i,entry] of book.noise.entries()){
+ pairIndex=i;pairRun=entry.run;
+ for(const width of [390,768,1440]){
+  window.innerWidth=width;
+  const panel=pairExperiment();
+  assert.ok(panel.includes("<h1>Paired errors"));
+  assert.doesNotMatch(panel,/NaN|undefined|Infinity/);
  }
 }
 for(quantum of book.bell){

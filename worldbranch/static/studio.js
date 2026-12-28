@@ -12,6 +12,7 @@ const iconPaths = {
   Offices:"M3 20h18M4 18V9h4v9m2 0V3h4v15m2 0v-6h4v6",
   Evidence:"M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4",
   Experiments:"M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8",
+  "Paired errors":"M4 7h3l3 4 4-7 4 6h3M4 17h3l3-4 4 7 4-6h3",
   "Circuit lab":"M3 7h4m0-3h6v6H7zM13 7h8M3 17h18M16 7v10m3 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
 };
 const presets = {acs20:"2016–20 flows",acs15:"2011–15 flows",half:"Half transfers",none:"No links",shuffle:"Shuffled links"};
@@ -63,6 +64,7 @@ async function api(route,body){
     if(route==="pool")return book.cases[day+"/"+office].pool[poolGraph];
     if(route==="study")return book.study||{status:"pending"};
     if(route==="bell")return book.bell[variant];
+    if(route==="noise")return book.noise[pairIndex].run;
     const pack=book.cases[day+"/"+office]?.[route==="settle"?first().key:key];
     if(!pack)throw Error("This world needs the self-hosted SDK.");
     return route==="report"?{text:body.reveal?pack.scored_report:pack.report}:pack[route];
@@ -94,7 +96,7 @@ function chrome(){
   $("#date").innerHTML=dates.slice().reverse().map(d=>opt(d,dateText(d),d===day)).join("");
   $("#prev").disabled=dates.indexOf(day)<=0;$("#next").disabled=dates.indexOf(day)>=dates.length-1;
   $("#score").disabled=Boolean(settled);$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score original";
-  $("#context").hidden=["Experiments","Circuit lab"].includes(page);
+  $("#context").hidden=["Experiments","Paired errors","Circuit lab"].includes(page);
   $("#score").hidden=["Offices","Service pool"].includes(page);
   $("#save").hidden=page==="Service pool";
   $('[data-do="open"]').hidden=!!book;
@@ -107,7 +109,7 @@ function settlement(){
   return `<div class="settled">${row(`<strong>${num(r.observed)} claims · ${link(source.url,dateText(source.released_at))}</strong>`,button("Hide","hide","text"))}Original ${esc(settled.forecast_id.slice(0,8))} · <b>${action(r.action)}</b> · Brier ${num(r.brier,4)} · Conditional regret ${usd(r.regret)}. Scored before ingestion.${settled.forecast_id!==data.id?" You are viewing a different scenario.":""}</div>`;
 }
 function refreshNote(){
-  $("#notice").innerHTML=["Experiments","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
+  $("#notice").innerHTML=["Experiments","Paired errors","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
 }
 async function load(newWorld=world){
   const rev=++revision, origin=scope(), requestedKey=key;
@@ -416,7 +418,7 @@ function circuits(){
     <form id="program">${field("Qubits","qubits",qubits,1,1,12)}<div class="field"><label for="gates">Circuit JSON</label><textarea rows="4" name="gates" id="gates">${esc(JSON.stringify(program))}</textarea></div>
     <button type="submit">Evaluate state</button></form>
     ${reg?table(["State","Probability"],reg.probabilities.map((p,i)=>[i.toString(2).padStart(qubits,"0"),p]).filter(x=>x[1]>1e-12).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([s,p])=>[s,pct(p,3)]))+"<small>Up to 12 most likely states.</small>":""}
-    <p class="note">X, Y, Z, H, S, T, RX, RY, RZ, CX, CZ, SWAP. Up to 12 qubits and 256 gates.</p>`);
+    <p>${go("Test correlated errors","Paired errors")}</p><p class="note">X, Y, Z, H, S, T, RX, RY, RZ, CX, CZ, SWAP. Up to 12 qubits and 256 gates.</p>`);
   return title("Circuit lab","Classical state-vector simulation · separate from the workforce model",tag("Conditional"))+
     `<div class="layout">${stack(strip(cell("Action",q.recommended==="leave"?"Leave":"Correct","Exact expected loss","teal"),
     cell("Fee ceiling",num(q.break_even_fee,3),"Break-even cost"),cell("Matched trials",num(t.draws),"Seed "+t.seed)),gauge,dots)}${stack(controls,custom)}</div>`;
@@ -434,6 +436,10 @@ async function render(){
     const tables=await Promise.all([api("study"),api("extra")]);
     if(stale())return;
     [study,extra]=tables;
+  }else if(p==="Paired errors"&&!pairRun){
+    const guard=++pairRequest, result=await api("noise",{});
+    if(stale()||guard!==pairRequest)return;
+    pairRun=result;
   }else if(p==="Circuit lab"&&!quantum){
     const result=await api("bell",qSettings);
     if(stale())return;
@@ -443,7 +449,7 @@ async function render(){
     if(stale()||poolGraph!==rec.graph||fee!==rec.price_cents)return;
     pool=rec;
   }
-  const pages={"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
+  const pages={"Paired errors":pairExperiment,"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
   root.innerHTML=pages[page]();
 }
 async function visit(dest){
@@ -521,6 +527,9 @@ async function handleClick(e){
     case "original":return download(filename+"-original.json",first().file);
     case "trace":return download(filename+"-replay.json",data.files.replay);
     case "trades":return saveJSON("pool",pool);
+    case "noiseFile":return download("noise-trials.json",pairRun.file);
+    case "noiseProgram":return download("noise.json",JSON.stringify(pairRun.program,null,2));
+    case "resetNoise":return runNoise({});
     case "shots":return download("bell-trials.json",quantum.file);
     case "report":{
       const r=await api("report",{...input(),reveal:!!settled&&data.id===first().id});
@@ -535,6 +544,7 @@ async function submit(e){
   e.preventDefault();
   if(loading)return;
   const values=Object.fromEntries(new FormData(e.target));
+  if(e.target.id==="noise-edit")return editNoise(values);
   if(e.target.id==="aid-fee"){
     fee=Number(values["service-price"]);shot=0;await render();
   }else if(e.target.id==="editor"){
@@ -566,6 +576,7 @@ async function change(e){
   if(el.id==="trade-shot"){shot=+el.value;root.innerHTML=service();$("#trade-shot").focus({preventScroll:true})}
   if(el.id==="date")await selectDay(el.value);
   if(el.id==="office")await selectDay(day,el.value);
+  if(el.id==="noise-case"){pairIndex=+el.value;await runNoise({})}
   if(el.id==="preset-q"){variant=+el.value;quantum=null;await render()}
 }
 function listen(type,fn){
@@ -575,6 +586,7 @@ listen("click",handleClick);
 listen("submit",submit);
 listen("change",change);
 listen("input",e=>{
+  if(["first","second"].includes(e.target.id))showRange();
   if(e.target.id==="strength")$("#strength-out").value=pct(+e.target.value,0);
 });
 listen("keydown",e=>{if(e.key==="Escape")nav(false)});

@@ -27,7 +27,7 @@ The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9
 | Which model or compute policy helped? | [Protocol](../research/protocol.md), [study](../worldbranch/data/study.json), [paired rows](../results/forecasts.csv.gz), [allocation rows](../results/allocation.csv.gz), [CPU](../results/compute.json) |
 | Which models saw a peer estimate? | [Simulated interview traces](../results/interviews.jsonl), [scores](../results/voice-scores.csv), [padding](../results/padding.jsonl), [matched inputs](../results/matched.csv), [one-call and concentration checks](../results/matched.json) |
 | How many comparisons can be certified? | [Screening](../results/screening.json), [sensitivity](../results/diagnostics.json), [four-cell changes](../results/rewiring.json), [service clearing](../results/pooling.json) |
-| What survived independent challenge? | [First review](../reviews/methods.md), [responses](../reviews/methods-disposition.md) |
+| What survived independent challenge? | [First review](../reviews/methods.md), [responses](../reviews/methods-disposition.md), [manuscript review](../reviews/paper.md), [resolution](../reviews/paper-disposition.md), [replication and PDF checks](../reviews/accepted.md) |
 
 ## Optional fresh model calls
 

@@ -58,6 +58,12 @@ def main(argv=None):
     p = commands.add_parser("export", help="write a portable, offline HTML casebook")
     p.add_argument("file", type=Path)
     p.add_argument("--case", nargs=2, action="append", metavar=("DATE", "STATE"))
+    p = command("depend", "test the complete range of joint rates for two binary events")
+    p.add_argument("file", type=Path, help="risk-table JSON")
+    p.add_argument("--summary", action="store_true", help="omit individual trials")
+    p = command("noise", "test two correlated Pauli errors on an editable circuit")
+    p.add_argument("file", nargs="?", type=Path, help="circuit JSON or omit for a Bell pair")
+    p.add_argument("--summary", action="store_true", help="omit individual trials")
     p = command("bell", "branch a noisy Bell circuit")
     p.add_argument("--dephase", type=float, default=0.08)
     p.add_argument("--shots", type=int, default=256)
@@ -140,6 +146,17 @@ def main(argv=None):
             )
             x = issue(as_of(args.date, directory=args.data), args.state.upper())
             result = Session(model, Budget(timeout=args.timeout)).request(x)
+        elif cmd in ("noise", "depend"):
+            from .dependence import depend
+            from .quantum import paired_noise
+
+            params = json.loads(args.file.read_text()) if args.file else {}
+            if not isinstance(params, dict):
+                raise ValueError("expected a JSON object")
+            result = (depend if cmd == "depend" else paired_noise)(**params)
+            if args.summary:
+                trace = result.pop("trace")
+                result["simulation"] = {k: trace[k] for k in ("calls", "seed", "draws", "id")}
         elif cmd == "bell":
             from .quantum import bell
 

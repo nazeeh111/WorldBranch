@@ -1,0 +1,16 @@
+{
+  "qubits": 2,
+  "prepare": [["h", 0], ["cx", 0, 1]],
+  "decode": [["cx", 0, 1], ["h", 0]],
+  "wires": [0, 1],
+  "errors": "zz",
+  "target": "00",
+  "first": 0.12,
+  "second": 0.12,
+  "joint": 0.10,
+  "fee": 0.02,
+  "draws": 128,
+  "seed": 1701,
+  "samples": 20,
+  "prior": 0.5
+}

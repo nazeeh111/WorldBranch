@@ -14,7 +14,7 @@ from .decision import analyze, issue
 from .engine import canonical
 from .geo import DATA, NAMES, STATES
 from .ledger import cycle
-from .quantum import Register, bell
+from .quantum import Register, bell, paired_noise
 from .report import report
 from .world import Panel, World, position
 
@@ -85,6 +85,8 @@ def dispatch(route, options):
         raise ValueError("expected object")
     if route == "bell":
         return present_circuit(bell(**options))
+    if route == "noise":
+        return present_circuit(paired_noise(**options))
     if route == "circuit":
         reg = Register.zero(options["qubits"]).run(options["gates"])
         return {"amplitudes": reg.dump(), "probabilities": reg.probs()}
