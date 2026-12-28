@@ -10,6 +10,7 @@ from .intake import advance
 from .ledger import Ledger, cycle
 from .market import simulate as market
 from .quantum import Register, paired_noise
+from .switches import switches
 from .transport import stress
 from .world import Contract, Panel, World
 
@@ -19,6 +20,7 @@ __all__ = [
     "bands",
     "advance",
     "stress",
+    "switches",
     "market",
     "Origin",
     "Release",

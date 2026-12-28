@@ -20,6 +20,15 @@ python3 -m worldbranch serve
 
 Open [the studio](http://127.0.0.1:8765/). Switch the network from 2016–20 to 2011–15, then inspect the paired shocks under **Branches**. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision plus paired-error and phase-correction experiments.
 
+## Find a reversal
+
+Open **Reversals** to filter by office, year, month and comparison. Across 4,845 resolved decisions, 95 distinct cases change for at least one of four routing controls. Choose **2011–15 flows** for the two measured-network disagreements. Select one to inspect expected gains before revealing the outcome. The denominator includes the unchanged decisions, even when the list is empty.
+
+```sh
+python3 -m worldbranch switches --against older
+python3 -m worldbranch switches --against local --state WA --reveal
+```
+
 ## Bring your own decision
 
 Choose **World builder** in the casebook or studio. Change the agents, add dated workload scenarios and set prices. The builder checks release times, pays each seller once and shows which routes change the order. Save the edited world and replay it outside the studio. [Builder guide](docs/builder.md) · [Example JSON](examples/market.json)
@@ -80,7 +89,7 @@ python3 -m worldbranch depend examples/backup.json --summary
 
 ## What held up
 
-In 4,845 paired decisions across 95 release dates the full network changed 47 actions relative to the state-only model. Mean absolute error increased from 52.54 to 59.84 claims. Mean conditional regret fell from $31.92 to $31.64 but its paired interval includes zero. With 738 scenario evaluations per release, prioritizing interaction-sensitive decisions beat fixed rotation and random selection. Spreading work evenly and targeting small decision margins both did better. A [separate interval check](docs/coverage.md) lifted full-network coverage from 68.3% to 80.1% by learning from earlier misses. Flagged cases required much wider intervals. See the [machine-readable results](worldbranch/data/study.json) and [release ledger](results/chronology.csv).
+The 47 switches relative to the state-only forecast helped in 20 cases and hurt in 27 across 95 release dates. Mean absolute error increased from 52.54 to 59.84 claims. Mean conditional regret fell from $31.92 to $31.64 but its paired interval includes zero. With 738 scenario evaluations per release, prioritizing interaction-sensitive decisions beat fixed rotation and random selection. Spreading work evenly and targeting small decision margins both did better. A [separate interval check](docs/coverage.md) lifted full-network coverage from 68.3% to 80.1% by learning from earlier misses. Flagged cases required much wider intervals. See the [machine-readable results](worldbranch/data/study.json) and [release ledger](results/chronology.csv).
 
 ```sh
 python3 -m unittest discover -v

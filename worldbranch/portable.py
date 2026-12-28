@@ -71,6 +71,7 @@ def build(cases=CASES, *, directory=DATA):
             for day, state in cases:
                 if day == data["day"]:
                     book["bands"][day + "/" + state] = extract(data, state)
+    book["switches"] = json.loads((DATA / "switches.json").read_text())
     book["market"] = example()
     book["bell"] = [present_circuit(bell(dephase=q, shots=128)) for q in (0, 0.08, 0.25, 0.40, 0.5)]
     book["noise"] = []
@@ -112,7 +113,7 @@ def inline(book):
     source = source.replace(
         "<!--offline-->", f'<script type="application/json" id="book">{payload}</script>'
     )
-    for name in ("market.js", "noise.js", "studio.js"):
+    for name in ("reversals.js", "market.js", "noise.js", "studio.js"):
         js = (STATIC / name).read_text().replace("</script", r"<\/script")
         source = source.replace(f'<script src="{name}"></script>', "<script>" + js + "</script>")
     return source

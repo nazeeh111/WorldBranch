@@ -99,6 +99,11 @@ def main(argv=None):
     p.add_argument("--graph", choices=["acs20", "acs15", "none", "shuffle"], default="acs20")
     p.add_argument("--price", type=int, default=1002)
     p.add_argument("--seed", type=int, default=1701)
+    p = command("switches", "list disagreements in the fixed historical study")
+    p.add_argument("--against", choices=["local", "older", "half", "shuffle"], default="local")
+    p.add_argument("--year", choices=["2025", "2026"])
+    p.add_argument("--state")
+    p.add_argument("--reveal", action="store_true")
     p = command("bands", "compare original and past-error workload intervals")
     p.add_argument("date")
     p.add_argument("state")
@@ -136,7 +141,18 @@ def main(argv=None):
                 chosen = [(catalog(args.data)["default"], "WA")]
             export(args.file, chosen, directory=args.data)
             return
-        if cmd == "bands":
+        if cmd == "switches":
+            from .switches import switches
+
+            if args.data != DATA:
+                raise ValueError("the switch index belongs only to the fixed study")
+            result = switches(
+                args.against,
+                state=args.state.upper() if args.state else None,
+                year=args.year,
+                reveal=args.reveal,
+            )
+        elif cmd == "bands":
             from .bands import bands
 
             result = bands(args.date, args.state.upper(), directory=args.data)

@@ -28,3 +28,9 @@ Use `Checkpoint.freeze` with a JSON mapping and `fork` with named actions. The k
 The [warehouse](../examples/warehouse.py) illustrates changing a stock over several days. The [circuit experiment](../examples/circuit.py) evolves complex amplitudes. In the Bell experiment, the success probability is one half times one plus the residual phase cosine attenuated by a Gaussian drift and the probability of a phase flip. The interface compares that analytic integral with matched simulated measurements. This small demonstration has no empirical hardware calibration or quantum speedup claim.
 
 For the [paired-error lab](dependence.md), the exact loss comparison covers every joint rate compatible with two marginal rates. A separate density-matrix calculation checks both actions. The same SDK method accepts four-cell risk tables for general simulation problems.
+
+## Historical disagreements
+
+`python3 -m worldbranch switches --against local` gives all disagreements with no transfers. The `older`, `half` and `shuffle` controls use the two measured vintages, half of each newer transfer and a sender-preserving shuffle respectively. All comparisons take the full newer table as reference. A positive gain in a model favors reserving. Once the outcome is revealed, a positive saving from switching means applying the full model's choice was cheaper under the assumed contract. Reported savings per decision include unchanged offices. In this two-action model the realized saving can be computed exactly wherever the residence count was released.
+
+The [historical index](../worldbranch/data/switches.json) stores the reference sample with its outcomes. The interface hides them initially and omits them from a pre-reveal selection download. Offline files and the full index are retrospective artifacts. Only the release-ordered SDK with a separated information prefix should be used for a blind test.

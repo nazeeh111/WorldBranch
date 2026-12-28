@@ -64,3 +64,7 @@ The [world builder](builder.md) also runs on arbitrary validated capacity networ
 ## The decision graphic
 
 The README uses a rasterized crop of Figure 1 in the verified paper. With Poppler installed, regenerate it in a new file using `pdftoppm -f 1 -l 1 -singlefile -scale-to 2100 -x 225 -y 1140 -W 1176 -H 438 -png output/pdf/claims.pdf decision`.
+
+## Verify the package and historical index
+
+From the release checkout run `python3 -m research.distribution dist/worldbranch-0.1.0-py3-none-any.whl`. This checks every file name, the embedded public resources, the console command and the SHA-256 record for every wheel member. To rebuild the historical disagreement index from the paired scores, use `python3 -m research.switches replay-switches.json` and compare with `worldbranch/data/switches.json`. The full reconstruction also checks this index.

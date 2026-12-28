@@ -5,6 +5,7 @@ const root = $("#view");
 const book = $("#book") ? JSON.parse($("#book").textContent) : null;
 const iconPaths = {
   Decision:"M3 12h6c5 0 4-7 9-7h3m-4-3 4 3-4 3M7 12c7 0 5 7 11 7h3m-4-3 4 3-4 3",
+  Reversals:"M3 6h5l9 12h4m-4-3 4 3-4 3M3 18h5L17 6h4m-4-3 4 3-4 3",
   "Service pool":"M3 8h18m-5-5 5 5-5 5M21 16H3m5-5-5 5 5 5",
   Network:"M7 6h10M6 8l5 9m7-9-5 9M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m-7.5 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
   Branches:"M5 4v16m0-8c15 0 14-2 14-8m-14 8c15 0 14 2 14 8M16 4h6m-6 16h6",
@@ -65,6 +66,7 @@ async function api(route,body){
     if(route==="pool")return book.cases[day+"/"+office].pool[poolGraph];
     if(route==="study")return book.study||{status:"pending"};
     if(route==="bell")return book.bell[variant];
+    if(route==="switches")return book.switches;
     if(route==="bands")return book.bands[scope()]||{status:"warming up"};
     if(route==="market")return book.market;
     if(route==="noise")return book.noise[pairIndex].run;
@@ -99,7 +101,7 @@ function chrome(){
   $("#date").innerHTML=dates.slice().reverse().map(d=>opt(d,dateText(d),d===day)).join("");
   $("#prev").disabled=dates.indexOf(day)<=0;$("#next").disabled=dates.indexOf(day)>=dates.length-1;
   $("#score").disabled=Boolean(settled);$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score original";
-  $("#context").hidden=["Experiments","World builder","Paired errors","Circuit lab"].includes(page);
+  $("#context").hidden=["Experiments","Reversals","World builder","Paired errors","Circuit lab"].includes(page);
   $("#score").hidden=["Offices","Service pool"].includes(page);
   $("#save").hidden=page==="Service pool";
   $('[data-do="open"]').hidden=!!book;
@@ -112,7 +114,7 @@ function settlement(){
   return `<div class="settled">${row(`<strong>${num(r.observed)} claims · ${link(source.url,dateText(source.released_at))}</strong>`,button("Hide","hide","text"))}Original ${esc(settled.forecast_id.slice(0,8))} · <b>${action(r.action)}</b> · Brier ${num(r.brier,4)} · Conditional regret ${usd(r.regret)}. Scored before ingestion.${settled.forecast_id!==data.id?" You are viewing a different scenario.":""}</div>`;
 }
 function refreshNote(){
-  $("#notice").innerHTML=["Experiments","World builder","Paired errors","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
+  $("#notice").innerHTML=["Experiments","Reversals","World builder","Paired errors","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
 }
 async function load(newWorld=world){
   const rev=++revision, origin=scope(), requestedKey=key;
@@ -486,7 +488,11 @@ async function render(){
   const stale=()=>request!==revision||p!==page||tick!==paint;
   chrome();
   refreshNote();
-  if(p==="Timeline"&&!priorBands.has(scope())){
+  if(p==="Reversals"&&!reversalData){
+    const d=await api("switches");
+    if(stale())return;
+    reversalData=d;
+  }else if(p==="Timeline"&&!priorBands.has(scope())){
     const entry=await api("bands",{date:day,state:office});
     if(stale())return;
     if(entry.models&&entry.panel!==data.checkpoint.panel)throw Error("Interval history and original differ.");
@@ -516,7 +522,7 @@ async function render(){
     if(stale()||poolGraph!==rec.graph||fee!==rec.price_cents)return;
     pool=rec;
   }
-  const pages={"World builder":marketView,"Paired errors":pairExperiment,"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
+  const pages={Reversals:reversalView,"World builder":marketView,"Paired errors":pairExperiment,"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
   root.innerHTML=pages[page]()+ (page==="Timeline"?intervalPanel():"");
 }
 async function visit(dest){
@@ -552,6 +558,7 @@ async function handleClick(e){
   if(loading&&!a.case)return;
   if(a.go)return visit(a.go);
   if(page==="World builder"&&(a.omit!==undefined||a.do?.startsWith("market")))return marketAction(a);
+  if(page==="Reversals"&&(a.choice||a.month||["showMonths","saveSwitch","revealSwitches","resetSwitches"].includes(a.do)))return selectReversal(a);
   if(a.case){
     const [d,s]=a.case.split("/");
     key="acs20";world=cat.world;page="Decision";window.scrollTo(0,0);return selectDay(d,s);
@@ -642,6 +649,15 @@ async function submit(e){
 }
 async function change(e){
   const el=e.target;
+  if(el.id.startsWith("compare-")){
+    const name={"compare-year":"year","compare-office":"state","compare-network":"comparison"}[el.id];
+    if(name){
+      filters[name]=el.value;
+      filters.selected="";filters.month="";
+      await render();$("#"+el.id)?.focus({preventScroll:true});
+    }
+    return;
+  }
   if(el.id==="market-shock"){
     marketIndex=Number(el.value);await render();$("#market-shock")?.focus({preventScroll:true});return;
   }

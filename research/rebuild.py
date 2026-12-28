@@ -23,6 +23,7 @@ from . import (
     rewire,
     screen,
     second_look,
+    switches,
     voice_results,
 )
 
@@ -70,6 +71,11 @@ def run(out):
         same(
             json.loads(json.dumps(data)), json.loads((RESULTS / (stem + ".json")).read_text()), stem
         )
+    same(
+        switches.build(out / "forecasts.csv"),
+        json.loads((DATA / "switches.json").read_text()),
+        "historical switches",
+    )
     calibration.write(out)
     same(
         (out / "bands.json").read_bytes(), (RESULTS / "bands.json").read_bytes(), "past-error bands"

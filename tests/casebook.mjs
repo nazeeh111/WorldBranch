@@ -19,7 +19,9 @@ const noiseScript=fs.readFileSync("worldbranch/static/noise.js","utf8");
 assert.ok(html.includes(noiseScript.trim()));
 const marketScript=fs.readFileSync("worldbranch/static/market.js","utf8");
 assert.ok(html.includes(marketScript.trim()));
-const code=marketScript+"\n"+noiseScript+"\n"+script.split('start().catch(error);')[0];
+const switchesScript=fs.readFileSync("worldbranch/static/reversals.js","utf8");
+assert.ok(html.includes(switchesScript.trim()));
+const code=switchesScript+"\n"+marketScript+"\n"+noiseScript+"\n"+script.split('start().catch(error);')[0];
 new vm.Script(code+`
 cat=book.catalog;
 study=book.study;extra=book.extra;
@@ -50,6 +52,14 @@ for (const caseName of Object.keys(book.cases)){
   assert.ok(settlement().includes(record.status==="open"?"Open forecast":"Brier"));
   settled=null;
  }
+}
+reversalData=book.switches;
+for(filters.comparison of reversalData.comparators){
+  for(filters.reveal of [false,true]){
+    const html=reversalView();
+    assert.doesNotMatch(html,/NaN|undefined|Infinity/);
+    assert.equal(filteredReversals().rows.length,study.paired[filters.comparison].flips);
+  }
 }
 stageMarket(book.market,true);
 for(const width of [390,768,1440]){

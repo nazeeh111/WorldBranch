@@ -166,6 +166,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/catalog":
             return self.send(catalog(self.directory))
+        if path == "/api/switches":
+            return self.send((DATA / "switches.json").read_bytes())
         if path == "/api/market":
             from .market import example
 
