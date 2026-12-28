@@ -1,0 +1,134 @@
+"""WorldBranch command line. All commands except an explicitly selected provider run offline."""
+
+import argparse
+import json
+from pathlib import Path
+
+from .archive import as_of, releases
+from .decision import analyze, issue, replay
+from .engine import Checkpoint, canonical
+from .geo import DATA
+from .ledger import Ledger, cycle
+from .receipts import inspect_open, publish
+from .report import report
+from .world import World
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="worldbranch", description=__doc__)
+    commands = ap.add_subparsers(dest="command", required=True)
+
+    def command(name, help):
+        p = commands.add_parser(name, help=help)
+        p.add_argument("-o", "--out", type=Path, help="new file, otherwise standard output")
+        p.add_argument("--data", type=Path, default=DATA)
+        return p
+
+    for name, help in [
+        ("issue", "freeze one original"),
+        ("replay", "run both actions on the same shocks"),
+        ("cycle", "score, then ingest the next release"),
+        ("report", "export a Markdown report"),
+        ("analyze", "full sensitivity report as JSON"),
+    ]:
+        p = command(name, help)
+        p.add_argument("date", help="Eastern date or offset-aware issue time")
+        p.add_argument("state", help="two-letter code")
+        p.add_argument("--world", type=Path, help="JSON world override")
+        if name in ("report", "cycle"):
+            p.add_argument("--through", help="latest publication allowed for scoring")
+        if name == "report":
+            p.add_argument("--reveal", action="store_true", help="include historical outcome")
+        if name == "cycle":
+            p.add_argument("--db", default=":memory:")
+        if name == "replay":
+            p.add_argument("--budget", type=int, default=4096)
+            p.add_argument("--draws", type=int)
+    p = command("frozen", "replay an exported issue file")
+    p.add_argument("file", type=Path)
+    p = command("publish", "write a prospective cohort locally")
+    p.add_argument("date")
+    p.add_argument("file", type=Path)
+    p.add_argument("--db", required=True)
+    p = command("resolve", "rebuild prospective locks, then score only published outcomes")
+    p.add_argument("file", type=Path)
+    p.add_argument("--through")
+    p = command("audit", "verify the local event journal")
+    p.add_argument("file", type=Path)
+    p = commands.add_parser("export", help="write a portable, offline HTML casebook")
+    p.add_argument("file", type=Path)
+    p.add_argument("--case", nargs=2, action="append", metavar=("DATE", "STATE"))
+    p = command("bell", "branch a noisy Bell circuit")
+    p.add_argument("--dephase", type=float, default=0.08)
+    p.add_argument("--shots", type=int, default=256)
+    p.add_argument("--seed", type=int, default=1701)
+    command("timeline", "list available release dates")
+    p = commands.add_parser("serve", help="open a local studio server")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--host", choices=["127.0.0.1", "0.0.0.0"], default="127.0.0.1")
+    args = ap.parse_args(argv)
+    cmd = args.command
+    try:
+        if cmd == "serve":
+            from .server import serve
+
+            serve(args.host, args.port)
+            return
+        if cmd == "export":
+            from .portable import CASES, export
+
+            export(args.file, args.case or CASES)
+            return
+        if cmd == "bell":
+            from .quantum import bell
+
+            result = bell(dephase=args.dephase, shots=args.shots, seed=args.seed)
+        elif cmd == "timeline":
+            result = [r.source for r in releases(directory=args.data)]
+        elif cmd == "frozen":
+            raw = json.loads(args.file.read_text())
+            result = replay(Checkpoint(canonical(raw["snapshot"]), raw["forecast_id"]))
+        elif cmd == "publish":
+            result = publish(args.date, args.file, db=args.db, directory=args.data)
+        elif cmd == "resolve":
+            result = inspect_open(args.file, directory=args.data, through=args.through)
+        elif cmd == "audit":
+            if not args.file.is_file():
+                raise ValueError("missing journal")
+            with Ledger(args.file) as book:
+                result = book.audit()
+        else:
+            state = args.state.upper()
+            world = World.read(json.loads(args.world.read_text())) if args.world else World()
+            origin = as_of(args.date, directory=args.data)
+            if cmd == "cycle":
+                result = cycle(
+                    args.date, state, world, path=args.db, directory=args.data, through=args.through
+                )
+            elif cmd in ("issue", "replay"):
+                x = issue(origin, state, world)
+                if cmd == "issue":
+                    result = {"forecast_id": x.id, "snapshot": x.thaw()}
+                else:
+                    result = replay(x, draws=args.draws, budget=args.budget)
+            else:
+                result = analyze(origin, state, world)
+                if cmd == "report":
+                    receipt = (
+                        cycle(args.date, state, world, directory=args.data, through=args.through)
+                        if args.reveal
+                        else None
+                    )
+                    result = report(result, receipt)
+        text = (
+            result
+            if isinstance(result, str)
+            else json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        )
+        if args.out:
+            with args.out.open("x", encoding="utf8") as f:
+                f.write(text)
+        else:
+            print(text, end="")
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        ap.error(str(exc))

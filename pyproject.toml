@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "worldbranch"
+version = "0.1.0"
+description = "Replay as-of evidence and find which connections change a decision"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+worldbranch = "worldbranch.cli:main"
+
+[project.optional-dependencies]
+reconstruct = ["openpyxl==3.1.5", "pypdf==6.21.4"]
+
+[project.urls]
+Repository = "https://github.com/nazeeh111/WorldBranch"
+
+[tool.setuptools]
+packages = ["worldbranch"]
+
+[tool.setuptools.package-data]
+worldbranch = ["data/*.csv", "data/*.json", "static/*", "static/type/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

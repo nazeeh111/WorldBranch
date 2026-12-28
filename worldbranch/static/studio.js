@@ -1,0 +1,498 @@
+"use strict";
+// This document can be hosted by the SDK or exported with a finite casebook.
+const $ = s => document.querySelector(s);
+const root = $("#view");
+const book = $("#book") ? JSON.parse($("#book").textContent) : null;
+const iconPaths = {
+  Decision:"M3 12h6c5 0 4-7 9-7h3m-4-3 4 3-4 3M7 12c7 0 5 7 11 7h3m-4-3 4 3-4 3",
+  Network:"M7 6h10M6 8l5 9m7-9-5 9M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m-7.5 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
+  Branches:"M5 4v16m0-8c15 0 14-2 14-8m-14 8c15 0 14 2 14 8M16 4h6m-6 16h6",
+  Timeline:"M3 5h18v16H3zM8 3v5m8-5v5M3 11h18m-14 5h3m4 0h3",
+  Offices:"M3 20h18M4 18V9h4v9m2 0V3h4v15m2 0v-6h4v6",
+  Evidence:"M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4",
+  Experiments:"M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8",
+  "Circuit lab":"M3 7h4m0-3h6v6H7zM13 7h8M3 17h18M16 7v10m3 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+};
+const presets = {acs20:"2016–20 flows",acs15:"2011–15 flows",half:"Half transfers",none:"No links",shuffle:"Shuffled links"};
+const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[name]}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const num = (n,d=0) => Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(p,d=1)=>num(p*100,d)+"%";
+const usd=(n,d=2)=>(n<0?"−":"")+"$"+num(Math.abs(n),d);
+const signed=(n,d=1)=>(n>0?"+":"")+num(n,d);
+const dateText=(s,year=true)=>new Date(s.slice(0,10)+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:year?"numeric":undefined});
+const link=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(text)} ↗</a>`;
+const action=a=>a==="reserve"?"Reserve":"Wait";
+const panel=(content,cl="")=>`<section class="panel ${cl}">${content}</section>`;
+const stack=(...blocks)=>`<div class="stack">${blocks.join("")}</div>`;
+const row=(left,right,cl="")=>`<div class="row ${cl}">${left}${right}</div>`;
+const go=(label,dest,cl="text")=>`<button class="${cl}" data-go="${dest}">${esc(label)}</button>`;
+const button=(label,fn,cl="")=>`<button type="button" class="${cl}" data-do="${fn}">${esc(label)}</button>`;
+const cell=(name,val,desc,cl="")=>`<div><span class="kicker">${name}</span><span class="value ${cl}">${val}</span><small>${desc}</small></div>`;
+const strip=(...cells)=>`<div class="strip">${cells.join("")}</div>`;
+const table=(names,rows)=>`<div class="scroller"><table><thead><tr>${names.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const opt=(key,text,selected)=>`<option value="${esc(key)}" ${selected?"selected":""}>${esc(text)}</option>`;
+const field=(label,name,value,step=1,min=0,max=1000000)=>`<div class="field"><label for="${name}">${label}</label><input type="number" id="${name}" name="${name}" step="${step}" required min="${min}" max="${max}" value="${value}"></div>`;
+const legend=(...items)=>`<div class="legend">${items.map(([name,c])=>`<span><i class="${c||""}"></i>${name}</span>`).join("")}</div>`;
+const path=points=>points.map(([x,y],i)=>`${i?"L":"M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+const l=(x,y,X,Y,attrs='class="grid"')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" ${attrs}/>`;
+const txt=(x,y,t,anchor="middle",cl="")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cl}">${esc(t)}</text>`;
+const svg=(w,h,alt,body)=>`<svg class="plot" role="img" aria-label="${esc(alt)}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+let cat, data, settled=null, office="WA", day="2026-07-02", world, key="acs20", page="Decision";
+let revision=0, shot=0, study=null, portfolio=[], quantum=null, variant=1, program=[["h",0],["cx",0,1]], qubits=2, reg=null;
+let qSettings={phase:1.3,correction:1.3,sigma:.3,dephase:.08,fee:.12,shots:256,seed:1701};
+let cases=["2026-07-02/WA","2026-12-23/NH","2025-07-03/TN"];
+const input=()=>({state:office,date:day,world,id:data?.id});
+const tag=label=>`<span class="tag">${label}</span>`;
+const isMobile=()=>window.innerWidth<600;
+const title=(heading,note,detail="")=>`<div class="titleline"><div><h1>${heading}</h1><p class="sub">${note}</p></div>${detail}</div>`;
+const idLine=()=>`<span class="note mono" title="${data.id}">Lock ${data.id.slice(0,12)}</span>`;
+const nameFor=w=>w.graph==="acs20" && w.strength===.5 && !w.edges.length ? presets.half :
+   (w.edges.length||w.strength!==1&&w.graph!=="none")?"Custom links":presets[w.graph];
+const activeKey=()=>Object.keys(presets).find(k=>nameFor(world)===presets[k]);
+async function api(route,body){
+  if(book){
+    if(route==="catalog")return book.catalog;
+    if(route==="study")return book.study||{status:"pending"};
+    if(route==="bell")return book.bell[variant];
+    const pack=book.cases[day+"/"+office]?.[key];
+    if(!pack)throw Error("This world needs the self-hosted SDK.");
+    return route==="report"?{text:body.reveal?pack.scored_report:pack.report}:pack[route];
+  }
+  const res=await fetch("/api/"+route,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  const out=await res.json();
+  if(!res.ok)throw Error(out.error||"Request failed");
+  return out;
+}
+function error(e){
+  $("#notice").innerHTML=`<div class="error">${esc(e.message||String(e))} ${button("Reload","reload","text")}</div>`;
+  $("#notice").scrollIntoView({block:"nearest"});
+}
+function download(name,text,type="application/json"){
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type}));
+  a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function chrome(){
+  $("#mode").textContent=book?"Offline casebook":"Local session";
+  $("#nav").innerHTML=Object.keys(iconPaths).filter(v=>!book||v!=="Offices").map(v=>
+    `<button data-go="${v}" ${page===v?'aria-current="page"':""}>${icon(v)}${v}</button>`).join("");
+  $("#page").textContent=page;
+  $("#cases").innerHTML=cases.map(v=>{
+    const [d,s]=v.split("/");
+    return `<button data-case="${v}">${esc(cat.states[s])}<small>${dateText(d)}</small></button>`;
+  }).join("");
+  const dates=book?[...new Set(cases.map(v=>v.slice(0,10)))].sort():cat.dates.map(v=>v.released_at.slice(0,10));
+  $("#office").innerHTML=Object.entries(cat.states).filter(([s])=>!book||cases.includes(day+"/"+s)).map(([s,name])=>opt(s,name,s===office)).join("");
+  $("#date").innerHTML=dates.slice().reverse().map(d=>opt(d,dateText(d),d===day)).join("");
+  $("#prev").disabled=dates.indexOf(day)<=0;$("#next").disabled=dates.indexOf(day)>=dates.length-1;
+  $("#score").disabled=Boolean(settled);$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score forecast";
+  $("#context").hidden=["Experiments","Circuit lab"].includes(page);
+  $("#score").hidden=page==="Offices";
+  $('[data-do="open"]').hidden=!!book;
+  document.title="WorldBranch · "+page+" · "+office;
+}
+function settlement(){
+  if(!settled)return "";
+  if(settled.status==="open")return `<div class="warning">${row("<strong>Open forecast</strong>",button("Hide","hide","text"))}No release for the exact following week is in this archive. The original stays unscored.</div>`;
+  const {source,result:r}=settled.settlement;
+  return `<div class="settled">${row(`<strong>${num(r.observed)} claims · ${link(source.url,dateText(source.released_at))}</strong>`,button("Hide","hide","text"))}Original action <b>${action(r.action)}</b> · Brier ${num(r.brier,4)} · Conditional regret ${usd(r.regret)}. The forecast was scored before this release entered the replay.</div>`;
+}
+function refreshNote(){
+  $("#notice").innerHTML=["Experiments","Circuit lab","Offices"].includes(page)?"":settlement();
+}
+async function load(newWorld=world){
+  const rev=++revision;
+  $("#notice").textContent="Reconstructing the release…";
+  $("#score").disabled=true;
+  root.setAttribute("aria-busy","true");
+  try {
+    const fresh=await api("run",{date:day,state:office,world:newWorld});
+    if(rev!==revision)return;
+    data=fresh;world=fresh.checkpoint.world;settled=null;shot=0;
+    await render();
+  } catch(e){
+    if(rev===revision){
+      if(data){office=data.checkpoint.state;day=data.checkpoint.origin.released_at.slice(0,10);world=data.checkpoint.world;key=activeKey()||"acs20";chrome()}
+      error(e);
+    }
+  } finally{if(rev===revision)root.removeAttribute("aria-busy")}
+}
+function costAt(d,x){
+  const t=d.terms,ys=d.scenarios;
+  return ys.reduce((sum,v)=>sum+t.rush_cents*Math.min(t.block,Math.max(0,v.local+x-t.capacity))-t.price_cents*t.block,0)/(ys.length*100);
+}
+function crossing(d,c){
+  const w=isMobile()?318:630,h=isMobile()?228:244, left=isMobile()?63:84,right=w-25;
+  const alt=c.worlds[c.compare],f=d.forecast,root=d.switch_shift;
+  const anchor1=d.net,anchor2=alt.net;
+  const extent=Math.max(15,Math.abs(anchor1-anchor2),d.terms.block*.05);
+  const far=Math.abs(root-anchor1)>extent*4;
+  const lo=Math.min(anchor1,anchor2,far?anchor1:root)-extent*.35,hi=Math.max(anchor1,anchor2,far?anchor1:root)+extent*.35;
+  const min=Math.min(0,costAt(d,lo)),max=Math.max(0,costAt(d,hi)),range=(max-min)||1;
+  const X=v=>left+(right-left)*(v-lo)/(hi-lo), Y=v=>h-43-(h-76)*(v-min)/range;
+  let art="";
+  for(let j=0;j<=4;j++){
+    const v=min+range*j/4;
+    art+=l(left,Y(v),right,Y(v))+txt(left-8,Y(v)+4,usd(v,0),"end");
+  }
+  art+=l(left,Y(0),right,Y(0),'stroke="#56696d" stroke-dasharray="3 3"');
+  const points=Array.from({length:101},(_,i)=>{const a=lo+(hi-lo)*i/100;return [X(a),Y(costAt(d,a))]});
+  if(!far){
+    art+=l(X(root),26,X(root),h-38,'stroke="#435c62" stroke-dasharray="3 4"');
+    const leftward=X(root)>(w+left)/2;
+    art+=txt(X(root)+(leftward?-5:5),16,"Switch "+signed(root),leftward?"end":"start","label");
+  }else art+=txt(left,16,"Switch "+signed(root)+" outside view","start","label");
+  art+=`<path d="${path(points)}" fill="none" stroke="#126a79" stroke-width="2.8" stroke-linejoin="round"/>`;
+  for(const [v,g,col] of [[anchor2,alt.gain,"#946000"],[anchor1,f.gain,"#126a79"]]){
+    art+=`<circle cx="${X(v)}" cy="${Y(g)}" r="6" fill="${col}" stroke="white" stroke-width="2"/>`;
+  }
+  const ticks=isMobile()?3:5;
+  for(let j=0;j<ticks;j++){
+    const v=lo+(hi-lo)*j/(ticks-1);
+    art+=txt(X(v),h-23,signed(v,0));
+  }
+  art+=txt((left+right)/2,h-3,"Net shift in records");
+  return svg(w,h,"Expected saving from reserving crosses zero above "+signed(root)+" net records.",art);
+}
+function comparePanel(d,c){
+  return panel(`<h2>Change the network</h2><p class="hint">Select a world to replay it with the same local evidence and prices.</p>`+
+    Object.entries(presets).map(([k,name])=>{
+      const r=c.worlds[k],active=k===activeKey();
+      return `<button class="rail-option" data-world="${k}" aria-pressed="${active}"><span class="${active?"teal":""}">${name}${active?" ✓":""}</span><strong class="right ${r.flips?"gold":""}">${action(r.action)}</strong><small>${signed(r.net)} records</small><small class="right">${usd(r.gain)}</small></button>`;
+    }).join("")+`<p class="note">Dollar values are expected savings from buying the block. Negative values favor waiting.</p>`);
+}
+function observation(c){
+  const a=c.observation;
+  if(!a)return panel("<h2>What to measure</h2><p>No differing active corridor in this comparison. Try another date or route.</p>");
+  return panel(`<h2>What to measure</h2><p>Count excess filings linked from ${cat.states[a.work]} liability to ${cat.states[a.home]} residence.</p>
+    <div class="linkcard">${row("Selected network",`<b>${num(a.selected_count,1)}</b>`)}${row(presets[c.compare],`<b>${num(a.other_count,1)}</b>`)}</div>
+    <p class="hint">Compare with matched ordinary weeks. These are implied transfers. Aggregate totals cannot verify the route.</p>`);
+}
+function decision(){
+  const d=data.checkpoint,c=data.challenge,f=d.forecast,t=d.terms,r=d.origin,alt=c.worlds[c.compare],a=c.alternative;
+  const lead=a?`${presets[a]} favor ${alt.action==="wait"?"waiting":"reserving"} by <b>${usd(Math.abs(alt.gain))}</b>.`:"No tested Census or half-rate alternative changes the preferred action.";
+  const hero=strip(cell("Preferred action",action(f.action),usd(Math.abs(f.gain))+" less in expectation","teal"),
+      cell("Median workload",num(f.median,1),num(f.lo)+"–"+num(f.hi)+" · central 80%"),
+      cell("Block pays off",pct(f.probability),num(d.cutoff)+" or more records"));
+  const plot=panel(`${row("<h2>When does the choice change?</h2>",a?tag("Reversal"):tag("Sensitivity"),"wrap")}
+      <p class="hint">Expected savings from reserving, in dollars. Above zero, reserve.</p>
+      ${legend([nameFor(world)+" · "+usd(f.gain)], [presets[c.compare]+" · "+usd(alt.gain),"alt"])}
+      <figure class="chart">${crossing(d,c)}</figure>
+      <div class="divide"><p>${lead}</p><p class="hint">${a?`A mixture breaks even at ${pct(c.mixture_break_even,2)} weight on the selected world. This is a threshold, not a probability estimate.`:`The break-even shift is ${signed(d.switch_shift,2)} records.`}</p></div>`);
+  const compare=panel(`${row("<h2>Matched branches</h2>",go("Inspect shocks","Branches"))}
+      ${table(["Action","Extra slots","Mean cost"],[["Wait for demand","0",usd(f.wait)],["Reserve a block",num(t.block),usd(f.reserve)]])}
+      <p class="note">Both actions use the same ${d.scenarios.length} shocks and ${num(t.capacity)} regular slots. ${usd(t.price_cents/100)} per slot booked, ${usd(t.rush_cents/100)} for rush cover.</p>`);
+  const info=panel(`${row("<h2>Evidence at issue</h2>",go("Timeline","Timeline"))}
+      <p>${link(r.url,dateText(day))} · ${num(d.advance)} advance filings by liable state. We forecast the next count by residence for that same week.</p>
+      ${d.zero_fallback?'<p class="warning">Published zero. Using prior residence counts.</p>':d.estimate_marker?'<p class="hint">The source flags this advance estimate.</p>':""}
+      <p class="hint">Conditional staffing scenario. Record costs are assumed. Employee or claimant outcomes were never measured.</p>`);
+  return title(d.name+" workforce reserve","Week ending "+dateText(r.week)+" · "+nameFor(world),idLine())+
+    `<div class="layout">${stack(hero,plot,compare)}${stack(comparePanel(d,c),info,book?"":go("Edit costs and links","Network",""))}</div>`;
+}
+
+function flowPlot(d){
+  const edges=d.effects.filter(e=>Math.abs(e.impact)>.005).slice(0,6);
+  if(!edges.length)return '<p class="hint">No active excess transfers in this world. Choose a connected network to inspect the routes.</p>';
+  const w=isMobile()?318:624,h=edges.length*44+64;
+  const cx=w*.68,cy=h/2+5,L=isMobile()?60:126;
+  let art=txt(4,14,"Other office","start")+txt(w-4,14,"Net change","end");
+  edges.forEach((e,j)=>{
+    const y=48+j*44,x=cx-29,sy=cy+(j-(edges.length-1)/2)*8;
+    const incoming=e.home===office;
+    const col=incoming?"#126a79":"#946004";
+    const partner=incoming?e.work:e.home;
+    const thick=1+Math.sqrt(Math.abs(e.impact/edges[0].impact))*10;
+    art+=`<path d="M${L} ${y} C${L+(x-L)*.5} ${y} ${x-(x-L)*.55} ${sy} ${x} ${sy}" stroke="${col}" fill="none" stroke-width="${thick}" opacity=".68"><title>${e.work} to ${e.home} · ${signed(e.impact,2)}</title></path>`;
+    art+=txt(4,y+4,isMobile()?partner:cat.states[partner],"start","label")+txt(w-4,y+4,signed(e.impact,2),"end",incoming?"focus":"label");
+    const a=incoming?x-7:L+7;
+    art+=`<path d="M${a} ${(incoming?sy:y)-4}l${incoming?7:-7} 4 ${incoming?-7:7} 4Z" fill="${col}"/>`;
+  });
+  art+=`<rect x="${cx-29}" y="${cy-29}" width="58" height="58" fill="#e1f2f2" rx="8"/>`+txt(cx,cy+5,office,"middle","focus");
+  return svg(w,h,"Largest modeled incoming and outgoing transfers for "+d.name,art);
+}
+function editor(){
+  if(book)return comparePanel(data.checkpoint,data.challenge);
+  return panel(`${row("<h2>Edit this world</h2>",button("Reset","reset","text"))}
+    <form id="editor">
+      <div class="field"><label for="graph">Work to home network</label><select name="graph" id="graph">${Object.keys(presets).filter(k=>k!=="half").map(k=>opt(k,presets[k],k===world.graph)).join("")}</select></div>
+      <div class="field">${row('<label for="strength">Transfer strength</label>',`<output id="strength-out">${pct(world.strength,0)}</output>`)}
+        <input type="range" name="strength" id="strength" value="${world.strength}" min="0" max="1" step=".01"></div>
+      <div class="pair">${field("Capacity factor","capacity_scale",world.capacity_scale,.01,.1,3)}${field("Block fraction","block_share",world.block_share,.01,.01,1)}</div>
+      <div class="pair">${field("Book · cents","price_cents",world.price_cents,1,1)}${field("Rush · cents","rush_cents",world.rush_cents,1,2)}</div>
+      ${field("Shuffle and tape seed","seed",world.seed,1,0,4294967295)}
+      <div class="divide actions"><button class="primary" type="submit">Recalculate</button>${button("Export JSON","save")}</div>
+    </form><p class="hint">Edits preserve published counts. Removed mass stays at the liable office.</p>`);
+}
+function network(){
+  const d=data.checkpoint,c=data.challenge,del=c.deletion;
+  const edges=d.effects.filter(e=>e.impact!==0);
+  const top=panel(`${row("<h2>Excess filing routes</h2>",tag(signed(d.net,2)+" net"))}
+    ${legend(["Inflow to "+office],["Outflow","alt"])}
+    <figure class="chart">${flowPlot(d)}<figcaption>Up to six largest modeled routes. Width scales with the square root of the absolute change in records.</figcaption></figure>
+    ${del?`<p class="divide">Removing ${del.size===1?"one link":del.size+" links"} can change the action to <b>${action(del.new.action)}</b>. ${del.remove.map(e=>e[0]+" → "+e[1]).join(", ")}.</p>${book?"":button("Apply this cut","cut") }`:'<p class="hint">Deleting active links alone cannot reverse this action at these prices.</p>'}`);
+  const grid=panel(`<h2>Route weights</h2><p class="hint">Share of excess claims carried from a work state to a home state. Worker counts are survey estimates.</p>
+   ${table(["Route","Workers","Rate","Impact",...(book?[]:["Edit"])],edges.map(e=>[e.work+" → "+e.home,e.workers===null?"—":num(e.workers),pct(e.rate,3),signed(e.impact,2),
+     ...(book?[]:[`<button data-drop="${e.work}/${e.home}">Remove</button>`])]))}
+   ${edges.length?"":'<p class="hint">No nonzero edges.</p>'}
+   ${world.edges.map(([src,dst,f])=>row(`<span>${src} → ${dst} · ${pct(f,0)} retained</span>`,`<button data-restore="${src}/${dst}">Restore</button>`,"listrow")).join("")}`);
+  return title("Network assumptions",d.name+" · "+dateText(day)+" · "+nameFor(world),go("Back to decision","Decision"))+
+   `<div class="layout">${stack(top,grid)}${stack(editor(),observation(c))}</div>`;
+}
+function branches(){
+  const d=data.checkpoint,t=data.branches.trace,c=d.terms;
+  const a=t.branches.wait,b=t.branches.reserve,one=a[shot],two=b[shot];
+  const gain=a.map((x,i)=>x.cost-b[i].cost);
+  const max=Math.max(1,...gain.map(Math.abs));
+  const tape=panel(`${row("<h2>Matched shocks</h2>",tag(`Seed ${t.seed}`))}
+     <p class="hint">Each bar represents one prior revision shock applied to both actions. Pick a bar to inspect its costs.</p>
+     <div class="bars" style="grid-template-columns:repeat(${a.length},1fr)">${gain.map((g,i)=>`<button data-shock="${i}" aria-pressed="${i===shot}" title="${a[i].week} · ${usd(g)}" aria-label="Shock ${i+1}, saving ${usd(g)}"><i class="${g<0?"neg":""}" style="height:${Math.max(1,Math.abs(g)*48/max)}%"></i></button>`).join("")}</div>
+     ${legend(["Reserve saves money"],["Wait saves money","muted"])}
+     <div class="divide">${row(`<h3>Shock ${shot+1} of ${a.length}</h3>`,`<span>${dateText(one.week)}</span>`)}</div>
+     ${table(["Workload","Wait","Reserve"],[["Demand",num(one.demand,1),num(two.demand,1)],["Regular slots used",num(one.regular,1),num(two.regular,1)],["Reserved slots used","0",num(two.used,1)],["Idle reserved slots","0",num(two.idle,1)],["Rush slots",num(one.rush,1),num(two.rush,1)],["Incremental cost",usd(one.cost),usd(two.cost)]])}
+     <p>On this shock, <b>${gain[shot]>0?"reserving":"waiting"}</b> saves ${usd(Math.abs(gain[shot]))}.</p>`);
+  return title("Replay both branches","One checkpoint · "+d.name+" · "+dateText(day),idLine())+
+    `<div class="layout">${stack(tape,panel(`<h2>Shared checkpoint</h2><p class="mono">${t.checkpoint}</p><p class="hint">Changing the action does not change the count or the draw. These are conditional accounting comparisons.</p><div class="actions">${button("Download trace","trace")}${button("Export lock","issue")}</div>`))}
+    ${stack(panel(`<h2>Contract</h2>${[["Regular capacity",num(c.capacity)],["Extra block",num(c.block)],["Price per extra slot",usd(c.price_cents/100)],["Rush per record",usd(c.rush_cents/100)]].map(([k,x])=>row(k,`<strong>${x}</strong>`,"listrow")).join("")}${go("Change scenario","Network")}`),
+      panel(`<h2>All ${a.length} shocks</h2><div class="number">${usd(data.branches.gain)}</div><p>Mean saving from reserving</p><p class="hint">10th to 90th percentile of paired savings<br>${data.branches.gain_interval.map(x=>usd(x)).join(" to ")}</p>
+      <p class="note">${t.calls} kernel calls. A complete pass uses every historical shock once.</p>`))}</div>`;
+}
+function series(d){
+  const values=d.scenarios;
+  const w=isMobile()?310:688,h=244,L=62,R=w-18;
+  const mn=Math.min(...values.flatMap(r=>[r.advance,r.residence])),mx=Math.max(...values.flatMap(r=>[r.advance,r.residence]));
+  const scale=Math.max(1,mx-mn),X=i=>L+(R-L)*i/(values.length-1);
+  const Y=v=>h-38-(v-mn)*(h-56)/scale;
+  let art="";
+  for(let i=0;i<=4;i++){
+    const v=mn+(mx-mn)*i/4;
+    art+=l(L,Y(v),R,Y(v))+txt(L-6,Y(v)+4,num(v),"end");
+  }
+  for(const [k,col] of [["advance","#819195"],["residence","#126a79"]]){
+    for(let i=0;i<values.length;i++){
+      const item=values[i];
+      if(i>0&&Date.parse(item.week)-Date.parse(values[i-1].week)===604800000)
+        art+=l(X(i-1),Y(values[i-1][k]),X(i),Y(item[k]),`stroke="${col}" stroke-width="2"`);
+      art+=`<circle cx="${X(i)}" cy="${Y(item[k])}" r="3" fill="${col}"><title>${item.week} · ${num(item[k])}</title></circle>`;
+    }
+  }
+  for(const i of [0,Math.floor(values.length/2),values.length-1])art+=txt(X(i),h-12,dateText(values[i].week,false),i===0?"start":i===values.length-1?"end":"middle");
+  return svg(w,h,"Historical advance and residence counts known at the selected origin",art);
+}
+function timeline(){
+  const d=data.checkpoint,r=d.origin,events=d.scenarios.slice().reverse();
+  const trail=panel(`<h2>Previous releases</h2>${legend(["Advance","muted"],["By residence"])}
+    <figure class="chart">${series(d)}<figcaption>Weeks ending on Saturday. A gap means the following report was unavailable.</figcaption></figure>
+    ${table(["Week ended","Advance","Residence","Known on"],events.map(e=>[dateText(e.week),num(e.advance),num(e.residence),link(d.sources.find(s=>s.released_at.startsWith(e.known_on)).url,dateText(e.known_on))]))}`);
+  const chronology=panel(`<h2>Release clock</h2><div class="listrow">${dateText(r.week)}<b>Week ends</b></div>
+     <div class="listrow">${link(r.url,dateText(day))}<b>Advance</b></div>
+     <div class="listrow">${dateText(day)}<b>08:30 Eastern</b></div>
+     <p>${settled?.settlement?link(settled.settlement.source.url,"Residence release"):settled?"Exact next report unavailable.":"Next report hidden at issue."}</p>
+     <p class="hint">Advance claims are assigned by liability. The next report uses residence and can also correct counts.</p>`);
+  return title("Evidence timeline",d.name+" · Available at "+r.released_at.replace("T"," ").replace("Z"," UTC"),idLine())+
+    `<div class="layout">${stack(trail)}${stack(chronology,panel(`<h2>What is frozen?</h2><p>The last ${events.length} complete pairs determine the uncertainty distribution. No later residence count enters the estimate.</p><p class="hint">Missing weeks are skipped. The clock never assigns a later publication to an earlier week.</p>${go("View source links","Evidence")}`))}</div>`;
+}
+function evidence(){
+  const d=data.checkpoint,c=data.challenge;
+  const reports=panel(`<h2>Decision record</h2><p>${esc(d.name)} · ${dateText(day)}. The Markdown export includes the decision, contract, reversal, sources and any outcome you have revealed.</p>
+   <div class="actions">${button("Download report","report","primary")}${button("Export lock","issue")}${button("Replay JSON","trace")}</div>
+   <p class="note">Forecast identifier</p><code>${data.id}</code>`);
+  return title("Evidence and exports",d.name+" · "+dateText(day),idLine())+
+    `<div class="layout">${stack(reports,panel(`<h2>Published observations</h2>
+     <p>${link(d.references["2020"],"ACS 2016–20")} · ${link(d.references["2015"],"ACS 2011–15")}</p>
+     <p>${link(d.references.wage,"BLS eligibility interviewers")} · May 2022</p>
+     <p class="hint">The reference contract uses twenty minutes at $24.05 per hour, rounded to cents per slot. Rush cover costs 1.5 times as much. Your edits override these assumptions.</p>
+     ${table(["Release","Week ended","Table digest"],d.sources.slice().reverse().map(s=>[link(s.url,dateText(s.released_at)),dateText(s.week),`<code title="${s.table}">${s.table.slice(0,12)}</code>`]))}`))}
+     ${stack(observation(c),...data.interviews.map(v=>panel(`<h2>${v.role==="planner"?"Planner":"Auditor"}</h2><small>${esc(v.label)}</small><p>${esc(v.text)}</p>`)))}</div>`;
+}
+function offices(){
+  const changed=r=>[r.older,r.half,r.full].some(g=>(g>0)!==(r.gain>0));
+  const sorted=portfolio.slice().sort((a,b)=>Number(changed(b))-Number(changed(a))||Math.abs(a.gain)-Math.abs(b.gain));
+  return title("All offices",dateText(day)+" · "+nameFor(world))+
+    panel(`<h2>${sorted.filter(changed).length} of ${sorted.length} offices change action in an alternative world</h2>
+      <p class="hint">Sorted by reversals, then by expected dollar margin. Every column after capacity shows savings from reserving.</p>${table(["Office","Advance","Capacity","Selected","2011–15","2016–20","Half","No links"],sorted.map(r=>[
+        `<button class="text" data-office="${r.state}">${esc(cat.states[r.state])}${changed(r)?" · flips":""}</button>`,num(r.advance),num(r.capacity),
+        ...[r.gain,r.older,r.full,r.half,r.local].map(g=>`<span class="${g>0?"teal":""}">${usd(g)}</span>`)]))}`);
+}
+function experiments(){
+  if(!study?.main)return title("Experiments","No study is bundled in this build.")+panel("Run the evaluation described in the repository.");
+  const methods={network:"Full transfers",local:"Local only",history:"Past residence",agents:"Cohort agents",older:"2011–15 flows",half:"Half transfers",shuffle:"Shuffled",unclipped:"No clipping"};
+  const s=study;
+  const scoreTable=panel(`<h2>Forecasts and decisions</h2><p class="hint">Mean absolute error in records. Coverage is the fraction inside the central 80% interval. Regret is extra cost versus the cheaper action in hindsight.</p>
+   ${table(["Model","Brier ↓","Error ↓","Coverage","Regret ↓","vs wait"],Object.entries(methods).map(([k,n])=>{
+     const v=s.main[k];return [n,num(v.brier,4),num(v.absolute,1),pct(v.covered),usd(v.regret),usd(v.saving)];
+   }))}<p class="note">The score measures the event that the block strictly pays off. Costs are conditional, per office and week.</p>`);
+  const controls=panel(`<h2>Where to spend extra simulations</h2><p class="hint">Lower regret is better. Integration loss measures disagreement with fully enumerating the model, valued under that model.</p>
+   ${table(["Policy","Weekly evaluations","Regret","Integration loss"],Object.entries(s.allocation).map(([k,v])=>[k,num(v.weekly_evaluations),usd(v.regret,3),usd(v.integration_loss,3)]))}`);
+  const groups=panel(`<h2>Subgroup error</h2><p class="hint">High means over 5% of workers in the state live across its border. Errors are in records.</p>
+   ${table(["Offices","Cases","Full","Local"],["high","low","marked","plain"].map(k=>[k,num(s.groups[k].network.n),num(s.groups[k].network.absolute,1),num(s.groups[k].local.absolute,1)]))}`);
+  const calib=panel(`<h2>Calibration</h2><p class="hint">Full transfers. Compare each bin’s mean probability with the observed frequency.</p>
+     ${table(["Forecast","Observed","Cases"],s.main.network.bins.map(b=>[b.n?pct(b.p):"—",b.n?pct(b.rate):"—",num(b.n)]))}`);
+  return title("Held-out results",num(s.main.network.n)+" office decisions · "+s.weeks+" dates · "+dateText(s.start)+" to "+dateText(s.end))+
+    stack(scoreTable,`<div class="twocol">${calib}${groups}</div>`,controls);
+}
+
+function circuits(){
+  const q=quantum,x=q.original,t=q.trace;
+  const pairs=t.branches.leave.map((v,i)=>[v,t.branches.correct[i]]);
+  const rate=i=>pairs.filter(p=>p[i].outcome==="00").length/pairs.length;
+  const controls=book?panel(`<h2>Phase-flip probability</h2><div class="field"><label for="preset-q">Noise level</label><select id="preset-q">${book.bell.map((v,i)=>opt(i,pct(v.original.dephase,0),i===variant)).join("")}</select></div>
+    <p class="hint">${t.draws} shots · ${x.phase} rad phase · ${x.sigma} rad drift scale · correction fee ${x.fee}.</p>`)
+    :panel(`<h2>Edit the experiment</h2><form id="quantum-edit">
+      <div class="pair">${field("Phase · rad","phase",x.phase,"any",-6.28,6.28)}${field("Correction · rad","correction",x.correction,"any",-6.28,6.28)}</div>
+      <div class="pair">${field("Drift · rad","sigma",x.sigma,"any",0,4)}${field("Flip probability","dephase",x.dephase,"any",0,.5)}</div>
+      ${field("Correction fee","fee",x.fee,"any",0,1)}
+      <div class="pair">${field("Shots","shots",t.draws,1,2,8192)}${field("Seed","seed",t.seed,1,0,4294967295)}</div>
+      <div class="divide"><button type="submit" class="primary">Run both circuits</button></div></form>`);
+  const gauge=panel(`<h2>Decode an entangled pair</h2><p>Prepare the Bell state (|00⟩ + |11⟩) / √2. A drift on one qubit changes the relative phase. Pay to undo a fixed angle or leave it alone. Decode and test for 00.</p>
+    <div class="linkcard mono">H 0 → CX 0,1 → phase + drift → possible Z<br>Leave or rotate back → CX 0,1 → H 0 → read</div>
+    <p class="hint">A failed read costs one unit. Correction always adds ${num(x.fee,3)}. A single draw of drift, phase flip and readout is shared by both branches.</p>
+    ${table(["Action","Exact pass","Measured in simulation","Mean loss¹"],["leave","correct"].map((k,i)=>[i?"Correct":"Leave",pct(q.exact[k].pass_probability,2),pct(rate(i),2),num(q.exact[k].loss,4)]))}
+    <p class="note">¹ Exact mean loss from the phase model. The estimated paired saving is ${num(q.mean_gain,4)} with standard error ${num(q.paired_se,4)}.</p>`);
+  const dots=panel(`${row("<h2>Paired readouts</h2>",button("Download shots","shots","text"))}
+    <p class="hint">First ${Math.min(8,t.draws)} of ${t.draws} trials. The ideal output is 00. A flip applies a Z gate.</p>
+    ${table(["Shot","Drift","Flip","Leave","Correct"],pairs.slice(0,8).map(([a,b],i)=>[i+1,signed(a.drift,3),a.flipped?"Yes":"No",a.outcome,b.outcome]))}`);
+  const custom=book?"":panel(`<h2>State vector</h2><p class="hint">Qubit 0 is the rightmost bit. Enter a list of gates. Use lowercase names and radians.</p>
+    <form id="program">${field("Qubits","qubits",qubits,1,1,12)}<div class="field"><label for="gates">Circuit JSON</label><textarea rows="4" name="gates" id="gates">${esc(JSON.stringify(program))}</textarea></div>
+    <button type="submit">Evaluate state</button></form>
+    ${reg?table(["State","Probability"],reg.probabilities.map((p,i)=>[i.toString(2).padStart(qubits,"0"),p]).filter(x=>x[1]>1e-12).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([s,p])=>[s,pct(p,3)]))+"<small>Up to 12 most likely states.</small>":""}
+    <p class="note">X, Y, Z, H, S, T, RX, RY, RZ, CX, CZ, SWAP. Up to 12 qubits and 256 gates.</p>`);
+  return title("Circuit lab","Classical state-vector simulation · separate from the workforce model",tag("Conditional"))+
+    `<div class="layout">${stack(strip(cell("Action",q.recommended==="leave"?"Leave":"Correct","Exact expected loss","teal"),
+    cell("Fee ceiling",num(q.break_even_fee,3),"Break-even cost"),cell("Matched trials",num(t.draws),"Seed "+t.seed)),gauge,dots)}${stack(controls,custom)}</div>`;
+}
+async function render(){
+  const request=revision,p=page;
+  chrome();
+  refreshNote();
+  if(page==="Offices")portfolio=await api("portfolio",input());
+  if(page==="Experiments"&&!study)study=await api("study");
+  if(page==="Circuit lab"&&!quantum)quantum=await api("bell",qSettings);
+  if(request!==revision||p!==page)return;
+  const pages={Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
+  root.innerHTML=pages[page]();
+}
+async function visit(dest){
+  if(!Object.hasOwn(iconPaths,dest))return;
+  page=dest;
+  await render();
+  window.scrollTo(0,0);
+  root.focus({preventScroll:true});
+}
+function nav(open){
+  document.body.classList.toggle("menu-open",open);
+  $("#menu").setAttribute("aria-expanded",String(open));
+}
+async function selectDay(value,state){
+  if(!value)return;
+  day=value;
+  office=state||(book?cases.find(v=>v.startsWith(day)).split("/")[1]:office);
+  if(book&&!book.cases[day+"/"+office])throw Error("Case not available in this book.");
+  await load();
+}
+async function reroute(edits){
+  const adjusted=world.edges.filter(r=>!edits.some(e=>r[0]===e[0]&&r[1]===e[1]));
+  await load({...world,edges:adjusted.concat(edits.filter(e=>e.length===3))});
+}
+async function handleClick(e){
+  const el=e.target.closest("button");
+  if(!el||!cat||!data)return;
+  if(el.id==="menu"){nav(!document.body.classList.contains("menu-open"));return}
+  nav(false);
+  const a=el.dataset;
+  if(a.go)return visit(a.go);
+  if(a.case){
+    const [d,s]=a.case.split("/");
+    key="acs20";world=cat.world;page="Decision";window.scrollTo(0,0);return selectDay(d,s);
+  }
+  if(a.office){page="Decision";window.scrollTo(0,0);return selectDay(day,a.office)}
+  if(el.id==="prev"||el.id==="next"){
+    const picker=$("#date"),step=el.id==="next"?-1:1;
+    return selectDay(picker.options[picker.selectedIndex+step]?.value);
+  }
+  if(a.shock!==undefined){
+    shot=+a.shock;await render();
+    root.querySelector(`[data-shock="${shot}"]`)?.focus({preventScroll:true});return;
+  }
+  if(a.world){
+    key=a.world;
+    return load(data.challenge.worlds[key].world);
+  }
+  if(a.drop)return reroute([[...a.drop.split("/"),0]]);
+  if(a.restore)return reroute([a.restore.split("/")]);
+  const filename="worldbranch-"+day+"-"+office;
+  const saveJSON=(suffix,obj)=>download(filename+"-"+suffix+".json",JSON.stringify(obj,null,2));
+  const current=data.id,currentRev=revision;
+  switch(a.do){
+    case "reset":key="acs20";return load(cat.world);
+    case "score":{
+      el.disabled=true;
+      const outcome=await api("settle",input());
+      if(data.id!==current||revision!==currentRev)return;
+      if(outcome.forecast_id!==data.id)throw Error("Settlement does not match this forecast.");
+      settled=outcome;return render();
+    }
+    case "hide":settled=null;return render();
+    case "cut":return reroute(data.challenge.deletion.remove);
+    case "save":return saveJSON("world",world);
+    case "issue":return saveJSON("lock",{forecast_id:data.id,snapshot:data.checkpoint});
+    case "trace":return saveJSON("replay",data.branches);
+    case "shots":return download("bell-trials.json",JSON.stringify(quantum,null,2));
+    case "report":{
+      const r=await api("report",{...input(),reveal:!!settled});
+      if(data.id===current)download(filename+".md",r.text,"text/markdown");
+      return;
+    }
+    case "open":$("#file").click();return;
+    case "reload":location.reload();return;
+  }
+}
+async function submit(e){
+  e.preventDefault();
+  const values=Object.fromEntries(new FormData(e.target));
+  if(e.target.id==="editor"){
+    for(const k in values)if(k!=="graph")values[k]=Number(values[k]);
+    await load({...world,...values});
+  }else if(e.target.id==="quantum-edit"){
+    for(const k in values)values[k]=Number(values[k]);
+    const run=await api("bell",values);
+    quantum=run;qSettings=values;await render();
+  }else if(e.target.id==="program"){
+    const n=Number(values.qubits),gates=JSON.parse(values.gates);
+    const outcome=await api("circuit",{qubits:n,gates});
+    qubits=n;program=gates;reg=outcome;await render();
+  }
+}
+async function change(e){
+  const el=e.target;
+  if(el.id==="file"&&el.files.length){
+    const f=el.files[0];el.value="";
+    if(f.size>24000)throw Error("Choose a world file smaller than 24 KB.");
+    const imported=JSON.parse(await f.text());
+    if(typeof imported!=="object"||!imported||Array.isArray(imported))throw Error("Expected a JSON world object.");
+    page="Network";await load(imported);
+  }
+  if(el.id==="date")await selectDay(el.value);
+  if(el.id==="office")await selectDay(day,el.value);
+  if(el.id==="preset-q"){variant=+el.value;quantum=null;await render()}
+}
+function listen(type,fn){
+  document.addEventListener(type,e=>Promise.resolve(fn(e)).catch(error));
+}
+listen("click",handleClick);
+listen("submit",submit);
+listen("change",change);
+listen("input",e=>{
+  if(e.target.id==="strength")$("#strength-out").value=pct(+e.target.value,0);
+});
+listen("keydown",e=>{if(e.key==="Escape")nav(false)});
+let mobile=isMobile();
+window.addEventListener("resize",()=>{if(data&&isMobile()!==mobile){mobile=isMobile();render().catch(error)}});
+async function start(){
+  cat=await api("catalog");world=cat.world;
+  if(book){
+    cases=Object.keys(book.cases).sort((x,y)=>x.startsWith(cat.default)?-1:y.startsWith(cat.default)?1:y.localeCompare(x));
+    [day,office]=cases[0].split("/");
+  }
+  await load();
+}
+start().catch(error);

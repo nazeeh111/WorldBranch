@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Replay a weekly staffing decision. Find the connections that change the action and test the original forecast against the next public report.">
+<title>WorldBranch · Claims desk</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="icon" href="mark.svg">
+</head>
+<body>
+<a class="skip" href="#content">Skip to decision</a>
+<header>
+  <button id="menu" class="icon" aria-label="Toggle navigation" aria-controls="side" aria-expanded="false">☰</button>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" d="M3 16h8c4 0 5-10 11-10h5M9 16c7 0 7 10 13 10h5"/><circle fill="currentColor" cx="4" cy="16" r="3"/><circle fill="currentColor" cx="27" cy="6" r="3.5"/><circle fill="currentColor" cx="27" cy="26" r="3.5"/></svg>WorldBranch</div>
+  <div class="crumb"><span>Forecast studio</span><b aria-hidden="true">/</b><strong id="page">Decision</strong></div>
+  <div class="runtime" id="mode">Local session</div>
+</header>
+<aside id="side">
+  <div class="group">Claims desk</div>
+  <nav id="nav" aria-label="Studio views"></nav>
+  <div class="group">Case studies</div>
+  <div id="cases"></div>
+  <div class="foot">
+    <button data-do="open" class="ghost">Import world</button>
+    <input id="file" hidden type="file" accept=".json,application/json">
+    <a href="https://github.com/nazeeh111/WorldBranch" rel="noreferrer" target="_blank">Source and SDK ↗</a>
+    <small>0.1.0 · AGPL-3.0</small>
+  </div>
+</aside>
+<main id="content">
+  <div id="context" class="toolbar">
+    <div class="controls">
+      <select aria-label="Office" id="office"></select>
+      <div class="date-control">
+        <button id="prev" class="icon" aria-label="Previous release">‹</button>
+        <select aria-label="As of release" id="date"></select>
+        <button id="next" class="icon" aria-label="Next release">›</button>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="save" data-do="save">Save world</button>
+      <button id="score" data-do="score" class="primary">Score forecast</button>
+    </div>
+  </div>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="view" tabindex="-1"><h1>Weekly reserve decision</h1><p>Reconstructing the published evidence…</p></div>
+  <noscript>Enable JavaScript for interactive use. The Python tools also produce Markdown reports.</noscript>
+</main>
+<!--offline-->
+<script src="studio.js"></script>
+</body>
+</html>

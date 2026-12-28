@@ -1,0 +1,50 @@
+// Unit tests for generated HTML fragments. Does not start a browser.
+import fs from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+const path = process.argv[2] || "output/casebook.html";
+const html = fs.readFileSync(path, "utf8");
+const script=fs.readFileSync("worldbranch/static/studio.js","utf8");
+assert.ok(html.includes(script.trim()), "embed the current studio source");
+assert.ok(!html.includes("<script src="));
+assert.equal((html.match(/data:font\/woff2/g)||[]).length,4);
+const payload=html.match(/<script type="application\/json" id="book">(.+?)<\/script>/s)[1];
+const book=JSON.parse(payload);
+const byId={"#book":{textContent:payload}};
+const context=vm.createContext({
+  document: {querySelector:s=>byId[s]??={},addEventListener:()=>{}},
+  window:{innerWidth:1440,addEventListener:()=>{}},assert
+});
+const code=script.split('start().catch(error);')[0];
+new vm.Script(code+`
+cat=book.catalog;
+study=book.study;
+for (const caseName of Object.keys(book.cases)){
+ [day,office]=caseName.split("/");
+ for(key of Object.keys(book.cases[caseName])){
+  data=book.cases[caseName][key].run;
+  const record=book.cases[caseName][key].settle;
+  assert.equal(data.id,record.forecast_id);
+  world=data.checkpoint.world;
+  const pair=data.branches.trace.branches;
+  assert.equal(pair.wait.length,pair.reserve.length);
+  assert.ok(pair.wait.every((v,i)=>v.demand===pair.reserve[i].demand));
+  assert.ok(Math.abs(data.branches.gain-data.checkpoint.forecast.gain)<1e-6);
+  for(const width of [390,768,1440]){
+   window.innerWidth=width;
+   for (const view of [decision,network,branches,timeline,evidence,experiments]){
+     const content=view();
+     assert.ok(content.includes("<h1>"),view.name);
+     assert.doesNotMatch(content,/NaN|undefined|Infinity|--[0-9]+Z/);
+   }
+  }
+  settled=record;
+  assert.ok(settlement().includes(record.status==="open"?"Open forecast":"Brier"));
+  settled=null;
+ }
+}
+for(quantum of book.bell){
+ assert.ok(circuits().includes("Matched trials"));
+}
+`).runInContext(context);
+console.log(Object.keys(book.cases).length,"cases, 5 networks, 3 widths and",book.bell.length,"Bell settings passed fragment checks");

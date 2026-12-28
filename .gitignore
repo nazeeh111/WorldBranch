@@ -1,0 +1,16 @@
+.work/
+.stackplus-review/
+.venv/
+*.env
+.env*
+.DS_Store
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+*.db*
+*.sqlite*
+tmp/

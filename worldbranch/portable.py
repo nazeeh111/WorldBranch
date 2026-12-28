@@ -1,0 +1,81 @@
+"""Export a self-contained, offline book of real SDK runs. No browser-side statistical replica."""
+
+from __future__ import annotations
+
+import json
+import re
+from base64 import b64encode
+from pathlib import Path
+
+from .archive import as_of
+from .decision import analyze, worlds
+from .engine import canonical
+from .geo import DATA
+from .ledger import cycle
+from .quantum import bell
+from .report import report
+from .server import STATIC, catalog
+from .world import Panel, World
+
+CASES = (("2026-07-02", "WA"), ("2026-12-23", "NH"), ("2025-07-03", "TN"))
+
+
+def build(cases=CASES):
+    book = {"catalog": catalog(), "cases": {}}
+    for day, state in cases:
+        panel = Panel(as_of(day))
+        if panel.origin.current.released.isoformat() != day:
+            raise ValueError("select a release date")
+        variants = {}
+        for label, w in worlds(World()).items():
+            if label == "selected":
+                continue
+            result = analyze(panel, state, w)
+            receipt = cycle(day, state, w)
+            variants[label] = {
+                "run": result,
+                "settle": {
+                    k: receipt[k]
+                    for k in ("case", "mode", "status", "forecast_id", "settlement", "order")
+                },
+                "report": report(result),
+                "scored_report": report(result, receipt),
+            }
+        book["cases"][day + "/" + state] = variants
+    book["bell"] = [bell(dephase=q, shots=128) for q in (0, 0.08, 0.25, 0.40, 0.5)]
+    study = DATA / "study.json"
+    if study.exists():
+        book["study"] = json.loads(study.read_text())
+    return book
+
+
+def inline(book):
+    notice = (STATIC / "type" / "LICENSE.txt").read_text()
+    css = "/* " + notice + " */\n" + (STATIC / "studio.css").read_text()
+
+    def font(match):
+        blob = b64encode((STATIC / match[1]).read_bytes()).decode("ascii")
+        return f"url(data:font/woff2;base64,{blob})"
+
+    css = re.sub(r"url\((type/[-\w]+\.woff2)\)", font, css)
+    icon = b64encode((STATIC / "mark.svg").read_bytes()).decode("ascii")
+    source = (
+        (STATIC / "index.html")
+        .read_text()
+        .replace('href="mark.svg"', f'href="data:image/svg+xml;base64,{icon}"')
+    )
+    source = source.replace(
+        '<link rel="stylesheet" href="studio.css">', "<style>" + css + "</style>"
+    )
+    payload = canonical(book).replace("<", r"\u003c")
+    source = source.replace(
+        "<!--offline-->", f'<script type="application/json" id="book">{payload}</script>'
+    )
+    js = (STATIC / "studio.js").read_text().replace("</script", r"<\/script")
+    return source.replace('<script src="studio.js"></script>', "<script>" + js + "</script>")
+
+
+def export(path, cases=CASES):
+    payload = inline(build(cases))
+    with Path(path).open("x", encoding="utf8") as f:
+        f.write(payload)

@@ -1,0 +1,10 @@
+{
+  "graph": "acs20",
+  "strength": 0.5,
+  "capacity_scale": 1.0,
+  "block_share": 0.15,
+  "price_cents": 802,
+  "rush_cents": 1203,
+  "seed": 1701,
+  "edges": []
+}

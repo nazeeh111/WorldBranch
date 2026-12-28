@@ -1,0 +1,60 @@
+# WorldBranch
+
+**Which connections change the decision?** Replay a weekly staffing forecast with only the evidence published by that date. Reserve overflow capacity or pay as demand arrives. Compare the two costs on identical shocks. Change a network, a route or a price and find the point where the answer switches.
+
+[Offline casebook](output/casebook.html) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Evaluation design](research/protocol.md) · [Source data](docs/data.md)
+
+This is a self-hosted research studio and a Python SDK. The first world models 50 US states and the District of Columbia. Its target is the next report’s count of initial unemployment claims by residence. Staffing costs are illustrative and no intervention effect on claimants is identified.
+
+## Start locally
+
+Use Python 3.11 or later with the IANA time-zone database. Run from the checkout. The core requires no downloads, model service or keys.
+
+```sh
+python3 -m worldbranch serve
+```
+
+Open [the studio](http://127.0.0.1:8765/). In **Washington, July 2, 2026**, change the network from 2016–20 to 2011–15. Waiting saves $135.02 in the newer world. Reserving saves just $7.30 in the older world. Try **Score forecast** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains three selected decisions, five networks per decision and a separate Bell circuit demonstration.
+
+## Replay from the terminal
+
+```sh
+python3 -m worldbranch report 2026-07-02 WA --reveal
+python3 -m worldbranch issue 2026-07-02 WA -o original.json
+python3 -m worldbranch frozen original.json
+python3 -m worldbranch cycle 2026-07-02 WA --db replay.sqlite
+python3 -m worldbranch analyze 2026-12-23 NH --world examples/half.json
+python3 -m worldbranch resolve results/open-2026-12-23.jsonl
+```
+
+An ISO date means the end of that Eastern day. A timestamp needs an offset. The Washington report at 12:30 UTC contains 5,629 advance filings. The next report gives 5,671 by residence for the same week. Both actions see the same 26 historical shocks. The journal locks a single original per state and week, records its score and then ingests the release, atomically. Running the same cycle twice reuses the original. Use separate journals for independent exercises.
+
+## Use the SDK
+
+```python
+from worldbranch import World, analyze, as_of, issue, replay
+
+origin = as_of("2026-12-23T13:30:00Z")
+original = issue(origin, "NH")
+print(original.thaw()["forecast"])
+print(replay(original)["gain"])  # expected dollars saved by reserving
+print(analyze(origin, "NH")["challenge"]["observation"])
+edited = World(edges=[["MA", "NH", 0.0]])
+print(issue(origin, "NH", edited).thaw()["forecast"]["action"])
+```
+
+A network is an assumption about where excess filings might appear in the residence report. The case above switches to waiting after removing one link. Query linked, aggregated liability and residence records to test that assumption. The [51 timestamped originals](results/open-2026-12-23.jsonl) are still open.
+
+Use [a custom warehouse kernel](examples/warehouse.py) to branch a different process. The [state-vector example](examples/circuit.py) and `python3 -m worldbranch bell` use a classical CPU to simulate small circuits. The workforce model uses no quantum hardware or quantum explanation of behavior.
+
+## What held up
+
+In 4,845 paired decisions across 95 release dates the full network changed 47 actions relative to the state-only model. Mean absolute error increased from 52.54 to 59.84 claims. Mean conditional regret fell from $31.92 to $31.64 but its paired interval includes zero. With 738 scenario evaluations per release, prioritizing interaction-sensitive decisions beat fixed rotation and random selection. Spreading work evenly and targeting small decision margins both did better. See the [machine-readable results](worldbranch/data/study.json) and [release ledger](results/chronology.csv).
+
+```sh
+python3 -m unittest discover -v
+python3 -m research.evaluate scratch-results
+python3 -m worldbranch export my-cases.html
+```
+
+The application binds to loopback by default. Keep it behind your own authentication boundary when sharing. The [AGPL-3.0 license](LICENSE) covers the code. The [data notes](docs/data.md) identify the federal sources and font license.

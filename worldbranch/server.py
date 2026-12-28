@@ -1,0 +1,157 @@
+"""Read-only JSON API and static files for the local studio. No provider endpoint."""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+from functools import lru_cache
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .archive import as_of, releases
+from .decision import analyze, issue
+from .engine import canonical
+from .geo import DATA, NAMES, STATES
+from .ledger import cycle
+from .quantum import Register, bell
+from .report import report
+from .world import Panel, World, position
+
+STATIC = Path(__file__).with_name("static")
+LIMIT = 32768
+
+
+@lru_cache(maxsize=1)
+def catalog():
+    rows = [r.source for r in releases()]
+    return {
+        "states": {s: NAMES[s] for s in STATES},
+        "dates": rows[4:],
+        "default": "2026-07-02",
+        "world": World().encode(),
+        "first": rows[0],
+        "total": len(rows),
+    }
+
+
+@lru_cache(maxsize=24)
+def panel(day):
+    if day not in {r["released_at"][:10] for r in catalog()["dates"]}:
+        raise ValueError("choose a dated release")
+    return Panel(as_of(day))
+
+
+def overview(p, w):
+    current = p.move(w)
+    old = p.move(World(graph="acs15"))
+    new = p.move()
+    result = []
+    for i, s in enumerate(STATES):
+        c = p.contract(s, w)
+
+        def gain(d):
+            return sum(c.gain(x + d) for x in p.local[i]) / len(p.local[i])
+
+        g = gain(current[i])
+        result.append(
+            {
+                "state": s,
+                "advance": p.advance[i],
+                "capacity": c.capacity,
+                "gain": g,
+                "net": current[i],
+                "older": gain(old[i]),
+                "full": gain(new[i]),
+                "half": gain(0.5 * new[i]),
+                "local": gain(0),
+            }
+        )
+    return result
+
+
+def dispatch(route, options):
+    if not isinstance(options, dict):
+        raise ValueError("expected object")
+    if route == "bell":
+        return bell(**options)
+    if route == "circuit":
+        reg = Register.zero(options["qubits"]).run(options["gates"])
+        return {"amplitudes": reg.dump(), "probabilities": reg.probs()}
+    if route not in {"run", "settle", "report", "portfolio"}:
+        raise ValueError("unknown operation")
+    day = options["date"]
+    state = options["state"]
+    position(state)
+    w = World.read(options.get("world", {}))
+    p = panel(day)
+    if route == "run":
+        return analyze(p, state, w)
+    if route == "portfolio":
+        return overview(p, w)
+    if options.get("id") != issue(p, state, w).id:
+        raise ValueError("original changed, reload its forecast")
+    if route == "settle":
+        rec = cycle(day, state, w)
+        return {k: rec[k] for k in ("case", "mode", "status", "forecast_id", "settlement", "order")}
+    settled = cycle(day, state, w) if options.get("reveal") is True else None
+    return {"text": report(analyze(p, state, w), settled)}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "WorldBranch"
+
+    def send(self, body, status=200, mime="application/json"):
+        payload = body if isinstance(body, bytes) else canonical(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Content-Type", mime)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        )
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/api/catalog":
+            return self.send(catalog())
+        if path == "/api/study":
+            file = DATA / "study.json"
+            return self.send(file.read_bytes() if file.exists() else {"status": "pending"})
+        if path == "/":
+            path = "/index.html"
+        file = (STATIC / path.lstrip("/")).resolve()
+        if not file.is_relative_to(STATIC.resolve()) or not file.is_file():
+            return self.send({"error": "not found"}, 404)
+        return self.send(
+            file.read_bytes(), mime=mimetypes.guess_type(str(file))[0] or "application/octet-stream"
+        )
+
+    def do_POST(self):
+        if (
+            not self.path.startswith("/api/")
+            or self.headers.get_content_type() != "application/json"
+        ):
+            return self.send({"error": "expected JSON"}, 415)
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= LIMIT:
+                return self.send({"error": "body size outside limit"}, 413)
+            result = dispatch(self.path[5:], json.loads(self.rfile.read(size)))
+            self.send(result)
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as e:
+            self.send({"error": str(e)[:200]}, 400)
+
+
+def serve(host="127.0.0.1", port=8765):
+    with ThreadingHTTPServer((host, port), Handler) as server:
+        print(f"WorldBranch at http://{host}:{server.server_port}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
