@@ -16,18 +16,39 @@ from .evaluate import judge, measure, write_csv
 from .voices import CAP, MIRO, OASIS, PROFILES, PROMPT_BYTES, WEIGHTS, chat, questions
 
 
-def check(case, record):
-    for k, v in case.items():
-        if record[k] != v:
-            raise ValueError((k, case["state"], case["release"]))
-    if (record["model_sha256"], record["runner"], record["oasis"], record["seed"]) != (
-        WEIGHTS,
-        MIRO,
-        OASIS,
-        43,
+def check_call(messages, call):
+    """Validate one saved response against the prompt and the local runner's limits."""
+    if not isinstance(call, dict):
+        raise TypeError("invalid inference receipt")
+    if call.get("prompt") != digest(messages) or len(chat(messages).encode()) > PROMPT_BYTES:
+        raise ValueError("unmatched or oversized prompt")
+    answer = call.get("answer")
+    if not (
+        isinstance(answer, str) and 1 <= len(answer) <= 6 and answer.isascii() and answer.isdigit()
     ):
+        raise ValueError("expected one to six ASCII digits")
+    tokens, steps, seconds = (call.get(k) for k in ("input_tokens", "decode_steps", "seconds"))
+    if not (
+        type(tokens) is int
+        and 0 < tokens <= 1024
+        and type(steps) is int
+        and 0 < steps <= CAP
+        and type(seconds) in (int, float)
+        and 0 <= seconds <= 1800
+    ):
+        raise ValueError("invalid token counts or elapsed time")
+
+
+def check(case, record):
+    if not isinstance(record, dict):
+        raise TypeError("invalid interview record")
+    for k, v in case.items():
+        if record.get(k) != v:
+            raise ValueError((k, case["state"], case["release"]))
+    configuration = {"model_sha256": WEIGHTS, "runner": MIRO, "oasis": OASIS, "seed": 43}
+    if any(record.get(k) != v for k, v in configuration.items()):
         raise ValueError("unexpected inference configuration")
-    if record["trace"] != [
+    if record.get("trace") != [
         [0, "interview"],
         [0, "create_post"],
         [1, "search_posts"],
@@ -35,7 +56,7 @@ def check(case, record):
     ]:
         raise ValueError("invalid interaction log")
     for method in ["direct", "miro"]:
-        if len(record[method]) != 2:
+        if not isinstance(record.get(method), list) or len(record[method]) != 2:
             raise ValueError("wrong number of calls")
         for i, call in enumerate(record[method]):
             peer = (
@@ -47,15 +68,10 @@ def check(case, record):
                 {"role": "system", "content": PROFILES[i]},
                 {"role": "user", "content": case["prompt"] + "\n" + peer},
             ]
-            if (
-                digest(messages) != call["prompt"]
-                or len(chat(messages).encode()) > PROMPT_BYTES
-                or call["decode_steps"] > CAP
-                or not call["answer"].isdigit()
-                or not 0 <= int(call["answer"]) < 10**6
-            ):
-                raise ValueError("unmatched prompt or invalid call")
-    if record["direct"][0]["answer"] != record["miro"][0]["answer"]:
+            check_call(messages, call)
+    # Repeated calls use the same prompt and decoding configuration. Time can vary.
+    initial, repeat = record["direct"][0], record["miro"][0]
+    if any(initial[k] != repeat[k] for k in ("answer", "input_tokens", "decode_steps")):
         raise ValueError("unmatched initial response")
 
 

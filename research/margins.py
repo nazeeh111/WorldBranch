@@ -12,13 +12,13 @@ from pathlib import Path
 from statistics import fmean
 
 from worldbranch import History, Panel, World, releases
-from worldbranch.engine import canonical, digest
+from worldbranch.engine import canonical
 from worldbranch.geo import STATES
 from worldbranch.world import position
 
 from .miro import Runtime
-from .voice_results import check
-from .voices import CAP, PROFILES, PROMPT_BYTES, Local, chat, run_case
+from .voice_results import check, check_call
+from .voices import PROFILES, PROMPT_BYTES, Local, chat, run_case
 
 FROZEN = Path(__file__).resolve().parents[1] / "results" / "boundary-cases.jsonl"
 OPEN = {"2025-09-25", "2026-12-23"}
@@ -111,15 +111,8 @@ def masked_messages(case, record):
 
 
 def verify_control(case, record, control):
-    msgs = masked_messages(case, record)
-    if not (
-        control["prompt"] == digest(msgs)
-        and len(chat(msgs).encode()) <= PROMPT_BYTES
-        and control["input_tokens"] == record["miro"][1]["input_tokens"]
-        and 0 < control["decode_steps"] <= CAP
-        and control["answer"].isdigit()
-        and int(control["answer"]) < 10**6
-    ):
+    check_call(masked_messages(case, record), control)
+    if control["input_tokens"] != record["miro"][1]["input_tokens"]:
         raise ValueError("invalid length control")
 
 
@@ -137,20 +130,17 @@ class CachedModel:
         if self.seen > 5:
             raise ValueError("exceeded call allowance")
         path = self.path.with_suffix(f".call{self.seen}.json")
-        if path.exists():
+        cached = path.exists()
+        if cached:
             receipt = json.loads(path.read_text())
         else:
             self.local.calls = []
             self.local(messages)
             receipt = self.local.calls[0]
+        check_call(messages, receipt)
+        if not cached:
             with path.open("x") as target:
                 target.write(canonical(receipt) + "\n")
-        if (
-            receipt["prompt"] != digest(messages)
-            or not receipt["answer"].isdigit()
-            or not 0 < receipt["decode_steps"] <= CAP
-        ):
-            raise ValueError("invalid previous inference")
         self.calls.append(receipt)
         return receipt["answer"]
 
