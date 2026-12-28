@@ -8,7 +8,7 @@ The release archive contains public aggregate counts. There are no claimant reco
 
 The [index](../worldbranch/data/releases.csv) covers 149 releases from January 4, 2024 through December 23, 2026. The [counts](../worldbranch/data/claims.csv) have 53 rows per release, including Puerto Rico and the Virgin Islands for reconciliation only. Each report passes all 53 change identities, both US totals and a match of its prior column to the separate detailed table. A table hash covers the 53 canonical CSV data lines including their final line feeds, not the PDF bytes. Asterisks are transcribed as counts. Meanings vary by report. The [November 20, 2025 notice](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251509.pdf) documents the missed October 2 through November 13 reports.
 
-The first extraction used the text view of each dated federal PDF. The reconstruction program also accepts page-layout text or local PDFs. For the two exceptional locations see [May 28](https://oui.doleta.gov/press/2026/052826.pdf) and [September 10](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/20261503.pdf). The parser refuses inconsistent tables. Compare failed PDFs manually with the print pages instead of accepting a different vintage.
+The first extraction used the text view of each dated federal PDF. A second pass checked all 149 original PDF files, covering 1,345 pages and 7,897 table rows. The normalized dates, counts and markers matched after the split-label correction documented below. The reconstruction program also accepts page-layout text or local PDFs. For the two exceptional locations see [May 28](https://oui.doleta.gov/press/2026/052826.pdf) and [September 10](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/20261503.pdf). The parser refuses inconsistent tables. Compare failed PDFs manually with the print pages instead of accepting a different vintage.
 
 ```sh
 python3 -m pip install 'pypdf==6.21.4' 'openpyxl==3.1.5'
@@ -22,6 +22,20 @@ cmp rebuilt/flows.csv worldbranch/data/flows.csv
 For an off-network reconstruction, stage PDFs as the document IDs plus `.pdf` in the cache. With `--text` use `.txt` and preserve table rows. If extraction order varies, inspect stars and the prior-week table. The release digest and the reconciliation checks are independent of PDF text wrapping.
 
 To extend the tape, preserve the original evidence directory. Put the new dated report beside the cached PDFs and rebuild all files into another empty folder without `--manifest`. Carry over the unchanged states and flows files. Run `python3 -m worldbranch resolve results/open-2026-12-23.jsonl --data rebuilt` to check original identities and score only an exact, already published next report. Do not replace the locked cohort.
+
+## Verify the original PDF files
+
+The [file index](../results/report-files.csv) pairs a digest of each original PDF with the digest of its normalized rows. Use the report number as the filename, including for URLs whose published filename differs. The commands read local files without network access. Supply one or more document numbers for a partial check, or omit them to check the complete directory.
+
+```sh
+python3 -m research.sources cache/dol
+python3 -m research.sources cache/dol 20241951 20261132 20261188 --extract
+python3 -m research.sources cache/dol --extract
+```
+
+The first command checks file sizes and SHA-256. The extraction option also checks page counts, publication dates, reference weeks and all normalized rows. Parsing uses pypdf 6.21.4. A different PDF hash may mean a repackaged file or a revision. Preserve both copies and inspect the tables before adopting a change. Matching a digest does not establish the publication time on its own.
+
+The original [September 19, 2024 PDF](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20241951.pdf) inserts extra horizontal space in the District of Columbia label during layout extraction. Version 0.1.1 matches split words only when the letters form a complete known jurisdiction. It keeps numeric fields and estimate markers intact. The stored table already agreed with the two published counts, 488 and 481. No forecast was reissued.
 
 ## Add one release
 

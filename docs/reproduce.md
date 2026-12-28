@@ -66,7 +66,7 @@ worldbranch serve --port 8765
 python3 -m tests.live
 ```
 
-For a source install, pip resolves the build backend. The prebuilt wheel needs no additional Python dependencies. The runtime uses a local IANA time-zone database. On a clean checkout with uv 0.11.20 installed, the [bundled build backend](https://docs.astral.sh/uv/concepts/build-backend/) supports `uv build --offline --wheel --out-dir dist`. Install the local file with `python3 -m pip install --no-index --no-deps dist/worldbranch-0.1.0-py3-none-any.whl`. The live check opens a random loopback port temporarily. On hosts without loopback permissions, `tests/test_http.py` covers HTTP parsing and serialized responses in memory and the portable HTML opens without a port. The live API serves local files and recomputes decisions. Keep it on a trusted network. Use a private reverse proxy with access control and request limiting for any shared deployment. There is no server login or remote inference endpoint.
+For a source install, pip resolves the build backend. The prebuilt wheel needs no additional Python dependencies. The runtime uses a local IANA time-zone database. On a clean checkout with uv 0.11.20 installed, the [bundled build backend](https://docs.astral.sh/uv/concepts/build-backend/) supports `uv build --offline --wheel --out-dir dist`. Install the local file with `python3 -m pip install --no-index --no-deps dist/worldbranch-0.1.1-py3-none-any.whl`. The live check opens a random loopback port temporarily. On hosts without loopback permissions, `tests/test_http.py` covers HTTP parsing and serialized responses in memory and the portable HTML opens without a port. The live API serves local files and recomputes decisions. Keep it on a trusted network. Use a private reverse proxy with access control and request limiting for any shared deployment. There is no server login or remote inference endpoint.
 
 The [world builder](builder.md) also runs on arbitrary validated capacity networks directly in the offline file. To make a book with your own dates use `python3 -m worldbranch export my-book.html --case 2026-07-02 WA --case 2026-12-23 NH`. Choose publication dates, not reference Saturdays. Each book embeds all chosen variants and their historical settlements for offline use. Hiding an outcome in the interface is a presentation feature. For blind forecasting, use the streaming SDK with separated release inputs.
 
@@ -93,9 +93,9 @@ The [release files](../output/) travel with the source. From a checkout run the 
 
 ```sh
 (cd output && shasum -a 256 -c SHA256SUMS)
-python3 -m research.distribution output/worldbranch-0.1.0-py3-none-any.whl
+python3 -m research.distribution output/worldbranch-0.1.1-py3-none-any.whl
 ```
 
-For an offline install in a fresh environment use `python3 -m pip install --no-index --no-deps output/worldbranch-0.1.0-py3-none-any.whl`. The wheel carries the runtime, bundled data and studio. Experiments and paper sources are in the source archive.
+For an offline install in a fresh environment use `python3 -m pip install --no-index --no-deps output/worldbranch-0.1.1-py3-none-any.whl`. The wheel carries the runtime, bundled data and studio. Experiments and paper sources are in the source archive.
 
-From the release checkout run `python3 -m research.distribution dist/worldbranch-0.1.0-py3-none-any.whl`. This checks every file name, the embedded public resources, the console command and the SHA-256 record for every wheel member. To rebuild the historical disagreement index from the paired scores, use `python3 -m research.switches replay-switches.json` and compare with `worldbranch/data/switches.json`. The full reconstruction also checks this index.
+From the release checkout run `python3 -m research.distribution dist/worldbranch-0.1.1-py3-none-any.whl`. This checks every file name, the embedded public resources, the console command and the SHA-256 record for every wheel member. To rebuild the historical disagreement index from the paired scores, use `python3 -m research.switches replay-switches.json` and compare with `worldbranch/data/switches.json`. The full reconstruction also checks this index.
