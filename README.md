@@ -2,7 +2,7 @@
 
 **Which connections change the decision?** Replay a weekly staffing forecast with only the evidence published by that date. Reserve overflow capacity or pay as demand arrives. Compare the two costs on identical shocks. Change a network, a route or a price and find the point where the answer switches.
 
-[Offline studio](output/casebook.html) · [Python wheel](output/worldbranch-0.1.0-py3-none-any.whl) · [Checksums](output/SHA256SUMS) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Paper](output/pdf/claims.pdf) · [TeX bundle](output/claims-arxiv.zip) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [13 Codex tools and local models](docs/providers.md) · [Source data](docs/data.md)
+[Offline studio](output/casebook.html) · [Python wheel](output/worldbranch-0.1.1-py3-none-any.whl) · [Checksums](output/SHA256SUMS) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Paper](output/pdf/claims.pdf) · [TeX bundle](output/claims-arxiv.zip) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [13 Codex tools and local models](docs/providers.md) · [Source data](docs/data.md) · [Original PDF index](results/report-files.csv)
 
 This is a self-hosted research studio and a Python SDK. The first world models 50 US states and the District of Columbia. Its target is the next report’s count of initial unemployment claims by residence. Staffing costs are illustrative and no intervention effect on claimants is identified.
 
