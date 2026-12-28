@@ -952,6 +952,95 @@
       }
     }
   },
+  "opinions": {
+    "direct": {
+      "all": {
+        "absolute": 80.42708333333333,
+        "brier": 0.009307199208333334,
+        "calls": 96.0,
+        "changed_actions": 0.0,
+        "changed_counts": 10.0,
+        "covered": 0.625,
+        "decode_steps": 392.0,
+        "input_tokens": 23096.0,
+        "regret": 11.946458333333332,
+        "seconds": 9550.612
+      },
+      "interaction": {
+        "absolute": 82.40625,
+        "brier": 0.009307199208333334,
+        "calls": 60.0,
+        "changed_actions": 0.0,
+        "changed_counts": 2.0,
+        "covered": 0.5833333333333334,
+        "decode_steps": 246.0,
+        "fraction_random_strictly_lower_mae": 0.9242039449708455,
+        "fraction_random_tied_mae": 0.005534803206997085,
+        "input_tokens": 14447.0,
+        "regret": 11.946458333333332,
+        "seconds": 6184.68
+      },
+      "margin": {
+        "absolute": 82.16666666666667,
+        "brier": 0.009338017747916667,
+        "calls": 60.0,
+        "changed_actions": 0.0,
+        "changed_counts": 3.0,
+        "covered": 0.5833333333333334,
+        "decode_steps": 246.0,
+        "fraction_random_strictly_lower_mae": 0.8745444606413995,
+        "fraction_random_tied_mae": 0.0032286352040816328,
+        "input_tokens": 14444.0,
+        "regret": 11.946458333333332,
+        "seconds": 6134.802
+      },
+      "one": {
+        "absolute": 81.35416666666667,
+        "brier": 0.009584566072916667,
+        "calls": 48.0,
+        "changed_actions": 0.0,
+        "changed_counts": 0.0,
+        "covered": 0.5833333333333334,
+        "decode_steps": 196.0,
+        "input_tokens": 11524.0,
+        "regret": 11.946458333333332,
+        "seconds": 4900.919
+      },
+      "random": {
+        "absolute": 81.12239583333333,
+        "brier": 0.009515224356770833,
+        "calls": 60.0,
+        "changed_actions": 0.0,
+        "changed_counts": 2.5,
+        "covered": 0.59375,
+        "decode_steps": 245.0,
+        "input_tokens": 14417.0,
+        "regret": 11.946458333333332,
+        "seconds": 6063.34225
+      },
+      "rotation": {
+        "absolute": 80.21875,
+        "brier": 0.009584566072916667,
+        "calls": 60.0,
+        "changed_actions": 0.0,
+        "changed_counts": 1.0,
+        "covered": 0.6041666666666666,
+        "decode_steps": 246.0,
+        "fraction_random_strictly_lower_mae": 0.13747323706268222,
+        "fraction_random_tied_mae": 0.014750933855685131,
+        "input_tokens": 14447.0,
+        "regret": 11.946458333333332,
+        "seconds": 6202.009
+      }
+    },
+    "matched": {
+      "mae": 81.16207538379707,
+      "n": 10762263,
+      "strictly_lower_mae": 0.9038474529009373,
+      "tied_mae": 0.006573152876862422
+    },
+    "schedules": 481890304
+  },
   "pooling": {
     "after_switch": {
       "helped": 14,

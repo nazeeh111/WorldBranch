@@ -372,7 +372,13 @@ function additional(){
     ${table(["Method","Brier","Error","Regret"],[["local","State only"],["shift","Full shift"],["independent_agents","Record moves"],["first","First call only"],["direct","Direct pair"],["padded","Padded direct"],["miro","Shared post"]].map(([k,label])=>{const m=pair.methods[k];return [label,num(m.brier,5),num(m.absolute,2),usd(m.regret)]}))}
     <p>The second answer matched the first in ${audit.second_equals_first.miro} of ${x.n} shared cases and ${audit.second_equals_first.direct} direct cases. Communication changed ${x.changed_second_answer} estimates and ${x.changed_action} actions. The first call alone reproduced every shared forecast.</p>
     <p class="hint">All language-model regret came from Maryland on November 5, 2026. Padding matches the shared run’s input and decoding counts by reusing 48 direct first calls and adding 48 new answers.</p>`);
-  return `<div class="twocol">${diagnostic}${voice}</div>`;
+  const counts=extra.opinions, choices=counts.direct;
+  const opinions=panel(`<h2>Does a second opinion help?</h2>
+    <p>Give all eight offices a first forecast and two offices a second direct estimate on each of six dates. Allocating the extra calls by interaction sensitivity and by fixed rotation spent identical totals of ${num(choices.interaction.input_tokens)} input tokens and ${num(choices.interaction.decode_steps)} decoding steps.</p>
+    ${table(["Who gets a second call","Total calls","Count error","Brier","Regret"],[["one","Nobody"],["interaction","Interaction"],["margin","Small margin"],["rotation","Fixed rotation"],["random","Random average"],["all","Everyone"]].map(([k,label])=>{const m=choices[k];return [label,m.calls,num(m.absolute,3),num(m.brier,6),usd(m.regret)]}))}
+    <p>Every policy made the same purchases. Among ${num(counts.matched.n)} random schedules with the interaction policy’s exact token counts, ${pct(counts.matched.strictly_lower_mae,1)} achieved lower mean count error.</p>
+    <small>Exploratory replay of saved responses. Random averages include all ${num(counts.schedules)} schedules. Conditioning on actual token use is a retrospective check. The main study above allocates numerical simulations.</small>`);
+  return stack(`<div class="twocol">${diagnostic}${voice}</div>`,opinions);
 }
 function service(){
   const p=pool,a=p.paired[shot],r=p.individual_effect,solo=p.without_exchange;

@@ -17,6 +17,12 @@ def assemble(root=Path("results")):
     }
     if (root / "matched.json").is_file():
         data["matched"] = get("matched.json")
+    effort = get("second-look.json")
+    data["opinions"] = {
+        "direct": effort["arms"]["direct"]["policies"],
+        "matched": effort["arms"]["direct"]["matched_to_interaction"],
+        "schedules": effort["random_schedules"],
+    }
     return data
 
 

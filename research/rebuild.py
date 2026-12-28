@@ -12,7 +12,17 @@ from worldbranch.geo import DATA
 from worldbranch.portable import build, inline
 from worldbranch.receipts import inspect_open
 
-from . import assemble, diagnostics, evaluate, matched, pooling, rewire, screen, voice_results
+from . import (
+    assemble,
+    diagnostics,
+    evaluate,
+    matched,
+    pooling,
+    rewire,
+    screen,
+    second_look,
+    voice_results,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -64,6 +74,7 @@ def run(out):
         (inputs / (r["release"] + "-" + r["state"] + ".json")).write_text(line + "\n")
     voice_results.evaluate(inputs, out / "forecasts.csv", out)
     matched.evaluate(out, RESULTS / "padding.jsonl")
+    second_look.write(out / "second-look.json", out)
     for name in (
         "voice-scores.csv",
         "interviews.jsonl",
@@ -71,6 +82,7 @@ def run(out):
         "matched.json",
         "padding.jsonl",
         "matched.csv",
+        "second-look.json",
     ):
         same((out / name).read_bytes(), (RESULTS / name).read_bytes(), name)
     same(
