@@ -88,4 +88,13 @@ The handoff test runs the embedded scripts without network access, sends the mar
 
 ## Verify the package and historical index
 
+The [release files](../output/) travel with the source. From a checkout run the following checks.
+
+```sh
+(cd output && shasum -a 256 -c SHA256SUMS)
+python3 -m research.distribution output/worldbranch-0.1.0-py3-none-any.whl
+```
+
+For an offline install in a fresh environment use `python3 -m pip install --no-index --no-deps output/worldbranch-0.1.0-py3-none-any.whl`. The wheel carries the runtime, bundled data and studio. Experiments and paper sources are in the source archive.
+
 From the release checkout run `python3 -m research.distribution dist/worldbranch-0.1.0-py3-none-any.whl`. This checks every file name, the embedded public resources, the console command and the SHA-256 record for every wheel member. To rebuild the historical disagreement index from the paired scores, use `python3 -m research.switches replay-switches.json` and compare with `worldbranch/data/switches.json`. The full reconstruction also checks this index.

@@ -2,7 +2,7 @@
 
 **Which connections change the decision?** Replay a weekly staffing forecast with only the evidence published by that date. Reserve overflow capacity or pay as demand arrives. Compare the two costs on identical shocks. Change a network, a route or a price and find the point where the answer switches.
 
-[Download the studio](https://github.com/nazeeh111/WorldBranch/releases/download/v0.1.0/casebook.html) · [Python wheel](https://github.com/nazeeh111/WorldBranch/releases/tag/v0.1.0) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Paper](output/pdf/claims.pdf) · [TeX bundle](output/claims-arxiv.zip) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [13 Codex tools and local models](docs/providers.md) · [Source data](docs/data.md)
+[Offline studio](output/casebook.html) · [Python wheel](output/worldbranch-0.1.0-py3-none-any.whl) · [Checksums](output/SHA256SUMS) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Paper](output/pdf/claims.pdf) · [TeX bundle](output/claims-arxiv.zip) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [13 Codex tools and local models](docs/providers.md) · [Source data](docs/data.md)
 
 This is a self-hosted research studio and a Python SDK. The first world models 50 US states and the District of Columbia. Its target is the next report’s count of initial unemployment claims by residence. Staffing costs are illustrative and no intervention effect on claimants is identified.
 
@@ -18,7 +18,7 @@ Use Python 3.11 or later with the IANA time-zone database. Run from the checkout
 python3 -m worldbranch serve
 ```
 
-Open [the studio](http://127.0.0.1:8765/). Switch the network from 2016–20 to 2011–15, then inspect the paired shocks under **Branches**. Try **Score original** to reveal the next report. To work without a server, download the [offline casebook](https://github.com/nazeeh111/WorldBranch/releases/download/v0.1.0/casebook.html) and open it locally. The same file is in [the checkout](output/casebook.html). It includes five cases, an editable market, joint orders, replayable branch histories and three quantum experiments. The self-hosted studio also computes new cases across the archive.
+Open [the studio](http://127.0.0.1:8765/). Switch the network from 2016–20 to 2011–15, then inspect the paired shocks under **Branches**. Try **Score original** to reveal the next report. To work without a server, save [casebook.html](output/casebook.html) with **Download raw file** on GitHub and open it locally. The same file is in the release archive under `output/`. It includes five cases, an editable market, joint orders, replayable branch histories and three quantum experiments. The self-hosted studio also computes new cases across the archive.
 
 | Explore | First experiment |
 |---|---|

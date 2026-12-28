@@ -7,3 +7,4 @@
 *.zip binary
 *.jsonl -diff
 output/casebook.html -diff
+*.whl binary
