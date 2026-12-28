@@ -21,7 +21,7 @@ from .transport import stress
 from .verification import verify_run
 from .world import Contract, Panel, World
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "Simulation",
     "Tick",

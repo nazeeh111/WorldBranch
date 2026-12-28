@@ -23,9 +23,25 @@ def text_from_pdf(path):
     return "\n".join(p.extract_text(extraction_mode="layout") for p in reader.pages)
 
 
+# Match a jurisdiction only when the complete name agrees after removing
+# horizontal whitespace. The layout renderer can split a word into runs
+# ("District of Columbi  a" on the September 19, 2024 release).
+_NAMES = {"".join(name.split()).casefold(): name for name in NAMES.values()}
+_ROW_NAME = re.compile(r"(?m)^([ \t]*)([A-Za-z][A-Za-z \t]*?)(?=[ \t]*(?:\*|\d|$))")
+
+
+def _repair_names(block):
+    def repair(match):
+        key = "".join(match[2].split()).casefold()
+        return match[1] + _NAMES.get(key, match[2])
+
+    return _ROW_NAME.sub(repair, block)
+
+
 def aligned(block, width):
     # Some PDF writers paint the name column separately. Only zip columns if
     # every jurisdiction occurs in the expected order and the lengths agree.
+    block = _repair_names(block)
     lines = block.splitlines()
     names = [s.strip() for s in lines if s.strip().strip("*").strip() in NAMES.values()]
     if names:
