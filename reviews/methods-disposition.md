@@ -1,0 +1,11 @@
+# Response to the independent methods check
+
+An independent model in a fresh Codex context reviewed the pinned packet without edit access or prior conversation. Its [original findings](methods.md) are preserved. The following checks are the lead's reruns.
+
+1. **Attribution accepted.** The new range-only policy and joint policy picked exactly the same six offices on all 3,040 paired release and seed combinations. Only 738 of 18,240 selected offices had positive pilot value. Mean regret was $35.27 for both policies and $37.47 using only the information score with deterministic index ties. We cannot credit the information score for the comparison with fixed or random selection.
+2. **Subgroups corrected.** The evaluation now distinguishes 55 starred advances from one reported zero and 4,789 others. On the starred subset both methods cost $715.17 extra versus perfect foresight. The single zero, Idaho, contributed $529.32 more network regret. Nine starred settlements are flagged separately in the diagnostic run.
+3. **Sensitivity accepted.** Of 47 switches, 20 helped and 27 hurt. Dropping January 22, 2026 changes the signed difference to positive $0.141 per office-week. A one-cent price increase moves the older Washington network's saving to negative $0.54. The proposed sample of 100 needs 38 links to change the equal-prior decision. Its expected gross value rounds to zero. These are conditional measurements.
+4. **Resource units corrected.** The deployed screening function does not compute unrequested gains. The independent checker exhaustively evaluates the decisions afterward. We distinguish group candidates, individual nonsaturated cells, actual evaluations, setup and reference timing. Grouping consumes some calls to already saturated cost terms.
+5. **Controls added.** Deterministic routing of raw advances had $56.21 regret. Sampling only the same excess as the main model, with matched local residuals, had $31.64. We report actual costs and preserve the full comparison limits. Publication-time reconstruction uses the embargo printed on each source. Delayed online posting cannot be ruled out. Model integration and bundled paper are checked separately.
+
+The re-run preserved all eight original model summaries. Timing measurements are specific to this machine and run. No claim of human or journal peer review is made.

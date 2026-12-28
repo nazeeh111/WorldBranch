@@ -29,6 +29,10 @@ Reserving is strictly preferable above a net shift of +38.40 records relative to
 
 Compare excess filings linked from Massachusetts liability to New Hampshire residence with matched ordinary weeks. The selected network implies 52.0 additional records along this route. The half world implies 26.0. Repeat over comparable shocks. An aggregate revision cannot establish the route.
 
+With equal prior weights and 100 independent excess records, this hypothetical sample is worth $13.51 before collection costs. This assumes an identifiable excess cohort and a binomial signal. No such sample was observed.
+
+0–1 linked → wait · 2–100 linked → reserve.
+
 ## Settlement
 
 No outcome is included here.

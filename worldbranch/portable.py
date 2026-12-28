@@ -12,12 +12,19 @@ from .decision import analyze, worlds
 from .engine import canonical
 from .geo import DATA
 from .ledger import cycle
+from .pool import simulate
 from .quantum import bell
 from .report import report
 from .server import STATIC, catalog
 from .world import Panel, World
 
-CASES = (("2026-07-02", "WA"), ("2026-12-23", "NH"), ("2025-07-03", "TN"))
+CASES = (
+    ("2026-07-02", "WA"),
+    ("2026-12-23", "NH"),
+    ("2025-07-03", "TN"),
+    ("2026-07-02", "ID"),
+    ("2025-02-06", "NY"),
+)
 
 
 def build(cases=CASES):
@@ -41,8 +48,14 @@ def build(cases=CASES):
                 "report": report(result),
                 "scored_report": report(result, receipt),
             }
+        variants["pool"] = {
+            g: simulate(panel, state, graph=g) for g in ("acs20", "acs15", "none", "shuffle")
+        }
         book["cases"][day + "/" + state] = variants
     book["bell"] = [bell(dephase=q, shots=128) for q in (0, 0.08, 0.25, 0.40, 0.5)]
+    extra = DATA / "comparisons.json"
+    if extra.exists():
+        book["extra"] = json.loads(extra.read_text())
     study = DATA / "study.json"
     if study.exists():
         book["study"] = json.loads(study.read_text())

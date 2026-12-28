@@ -1,0 +1,7 @@
+{
+  "scope": "123 full-lookback origins before scoring, one CPU process, seconds",
+  "shifts": 0.13783599999999988,
+  "screen": 0.2245669999999986,
+  "full_with_postcheck": 0.2031059999999999,
+  "full_only": 0.19342600000000063
+}

@@ -29,6 +29,10 @@ Reserving is strictly preferable above a net shift of +143.45 records relative t
 
 Compare excess filings linked from Oregon liability to Washington residence with matched ordinary weeks. The selected network implies 131.0 additional records along this route. The acs15 world implies 142.5. Repeat over comparable shocks. An aggregate revision cannot establish the route.
 
+With equal prior weights and 100 independent excess records, this hypothetical sample is worth $0.00 before collection costs. This assumes an identifiable excess cohort and a binomial signal. No such sample was observed.
+
+0–37 linked → wait · 38–100 linked → reserve.
+
 ## Settlement
 
 The [next report](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261188.pdf) gave 5,671 records. Brier score 0.2500. Absolute error 75.3. Regret under the assumed contract $0.00. The original was scored before this report was ingested in the replay.

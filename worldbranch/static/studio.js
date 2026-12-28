@@ -5,6 +5,7 @@ const root = $("#view");
 const book = $("#book") ? JSON.parse($("#book").textContent) : null;
 const iconPaths = {
   Decision:"M3 12h6c5 0 4-7 9-7h3m-4-3 4 3-4 3M7 12c7 0 5 7 11 7h3m-4-3 4 3-4 3",
+  "Service pool":"M3 8h18m-5-5 5 5-5 5M21 16H3m5-5-5 5 5 5",
   Network:"M7 6h10M6 8l5 9m7-9-5 9M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m-7.5 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
   Branches:"M5 4v16m0-8c15 0 14-2 14-8m-14 8c15 0 14 2 14 8M16 4h6m-6 16h6",
   Timeline:"M3 5h18v16H3zM8 3v5m8-5v5M3 11h18m-14 5h3m4 0h3",
@@ -41,7 +42,11 @@ const svg=(w,h,alt,body)=>`<svg class="plot" role="img" aria-label="${esc(alt)}"
 let cat, data, settled=null, office="WA", day="2026-07-02", world, key="acs20", page="Decision";
 let revision=0, shot=0, study=null, portfolio=[], quantum=null, variant=1, program=[["h",0],["cx",0,1]], qubits=2, reg=null;
 let qSettings={phase:1.3,correction:1.3,sigma:.3,dephase:.08,fee:.12,shots:256,seed:1701};
-let cases=["2026-07-02/WA","2026-12-23/NH","2025-07-03/TN"];
+let cases=["2026-07-02/WA","2026-12-23/NH","2026-07-02/ID","2025-02-06/NY","2025-07-03/TN"];
+let pool=null, poolGraph="acs20", fee=1002, extra=null;
+const originals=new Map(),scores=new Map();
+const scope=()=>day+"/"+office;
+const first=()=>originals.get(scope());
 const input=()=>({state:office,date:day,world,id:data?.id});
 const tag=label=>`<span class="tag">${label}</span>`;
 const isMobile=()=>window.innerWidth<600;
@@ -53,9 +58,11 @@ const activeKey=()=>Object.keys(presets).find(k=>nameFor(world)===presets[k]);
 async function api(route,body){
   if(book){
     if(route==="catalog")return book.catalog;
+    if(route==="extra")return book.extra||{};
+    if(route==="pool")return book.cases[day+"/"+office].pool[poolGraph];
     if(route==="study")return book.study||{status:"pending"};
     if(route==="bell")return book.bell[variant];
-    const pack=book.cases[day+"/"+office]?.[key];
+    const pack=book.cases[day+"/"+office]?.[route==="settle"?first().key:key];
     if(!pack)throw Error("This world needs the self-hosted SDK.");
     return route==="report"?{text:body.reveal?pack.scored_report:pack.report}:pack[route];
   }
@@ -85,9 +92,10 @@ function chrome(){
   $("#office").innerHTML=Object.entries(cat.states).filter(([s])=>!book||cases.includes(day+"/"+s)).map(([s,name])=>opt(s,name,s===office)).join("");
   $("#date").innerHTML=dates.slice().reverse().map(d=>opt(d,dateText(d),d===day)).join("");
   $("#prev").disabled=dates.indexOf(day)<=0;$("#next").disabled=dates.indexOf(day)>=dates.length-1;
-  $("#score").disabled=Boolean(settled);$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score forecast";
+  $("#score").disabled=Boolean(settled);$("#score").textContent=settled?(settled.status==="open"?"Unresolved":"Scored"):"Score original";
   $("#context").hidden=["Experiments","Circuit lab"].includes(page);
-  $("#score").hidden=page==="Offices";
+  $("#score").hidden=["Offices","Service pool"].includes(page);
+  $("#save").hidden=page==="Service pool";
   $('[data-do="open"]').hidden=!!book;
   document.title="WorldBranch · "+page+" · "+office;
 }
@@ -95,10 +103,10 @@ function settlement(){
   if(!settled)return "";
   if(settled.status==="open")return `<div class="warning">${row("<strong>Open forecast</strong>",button("Hide","hide","text"))}No release for the exact following week is in this archive. The original stays unscored.</div>`;
   const {source,result:r}=settled.settlement;
-  return `<div class="settled">${row(`<strong>${num(r.observed)} claims · ${link(source.url,dateText(source.released_at))}</strong>`,button("Hide","hide","text"))}Original action <b>${action(r.action)}</b> · Brier ${num(r.brier,4)} · Conditional regret ${usd(r.regret)}. The forecast was scored before this release entered the replay.</div>`;
+  return `<div class="settled">${row(`<strong>${num(r.observed)} claims · ${link(source.url,dateText(source.released_at))}</strong>`,button("Hide","hide","text"))}Original ${esc(settled.forecast_id.slice(0,8))} · <b>${action(r.action)}</b> · Brier ${num(r.brier,4)} · Conditional regret ${usd(r.regret)}. Scored before ingestion.${settled.forecast_id!==data.id?" You are viewing a different scenario.":""}</div>`;
 }
 function refreshNote(){
-  $("#notice").innerHTML=["Experiments","Circuit lab","Offices"].includes(page)?"":settlement();
+  $("#notice").innerHTML=["Experiments","Circuit lab","Offices","Service pool"].includes(page)?"":settlement();
 }
 async function load(newWorld=world){
   const rev=++revision;
@@ -108,7 +116,14 @@ async function load(newWorld=world){
   try {
     const fresh=await api("run",{date:day,state:office,world:newWorld});
     if(rev!==revision)return;
-    data=fresh;world=fresh.checkpoint.world;settled=null;shot=0;
+    data=fresh;world=fresh.checkpoint.world;shot=0;
+    if(!originals.has(scope())){
+      const baseline=(book&&key!=="acs20")?book.cases[scope()].acs20.run:
+        (!book&&JSON.stringify(world)!==JSON.stringify(cat.world)?await api("run",{state:office,date:day,world:cat.world}):data);
+      if(rev!==revision)return;
+      originals.set(scope(),{id:baseline.id,world:baseline.checkpoint.world,key:"acs20",snapshot:baseline.checkpoint});
+    }
+    settled=scores.get(scope())||null;
     await render();
   } catch(e){
     if(rev===revision){
@@ -166,7 +181,9 @@ function observation(c){
   if(!a)return panel("<h2>What to measure</h2><p>No differing active corridor in this comparison. Try another date or route.</p>");
   return panel(`<h2>What to measure</h2><p>Count excess filings linked from ${cat.states[a.work]} liability to ${cat.states[a.home]} residence.</p>
     <div class="linkcard">${row("Selected network",`<b>${num(a.selected_count,1)}</b>`)}${row(presets[c.compare],`<b>${num(a.other_count,1)}</b>`)}</div>
-    <p class="hint">Compare with matched ordinary weeks. These are implied transfers. Aggregate totals cannot verify the route.</p>`);
+    <p class="hint">Compare with matched ordinary weeks. These are implied transfers. Aggregate totals cannot verify the route.</p>
+    ${c.probe?`<div class="divide"><h3>Is a sample worth collecting?</h3><p class="hint">With equal prior weights, a hypothetical sample of ${c.probe.records} independent excess records is worth ${usd(c.probe.gross_value)} before collection cost.</p>
+     <p class="hint">${c.probe.rule.map(v=>num(v.from)+"–"+num(v.through)+" linked → "+v.action).join(" · ")}</p></div>`:""}`);
 }
 function decision(){
   const d=data.checkpoint,c=data.challenge,f=d.forecast,t=d.terms,r=d.origin,alt=c.worlds[c.compare],a=c.alternative;
@@ -230,13 +247,17 @@ function network(){
     ${legend(["Inflow to "+office],["Outflow","alt"])}
     <figure class="chart">${flowPlot(d)}<figcaption>Up to six largest modeled routes. Width scales with the square root of the absolute change in records.</figcaption></figure>
     ${del?`<p class="divide">Removing ${del.size===1?"one link":del.size+" links"} can change the action to <b>${action(del.new.action)}</b>. ${del.remove.map(e=>e[0]+" → "+e[1]).join(", ")}.</p>${book?"":button("Apply this cut","cut") }`:'<p class="hint">Deleting active links alone cannot reverse this action at these prices.</p>'}`);
+  const swap=c.exchange;
+  const preservation=swap?panel(`<h2>Keep all worker totals fixed</h2><p>One four-cell exchange flips the action. It moves ${num(swap.workers_per_cell)} workers per cell without changing any state total or diagonal. Largest edit ${pct(swap.max_relative_edit,2)}.</p>
+   ${table(["Work → home","Before","After"],swap.cells.map(e=>[e.work+" → "+e.home,num(e.before),num(e.after)]))}
+   <p class="hint">Stress test only. Saving from reserving changes from ${usd(swap.gain_before)} to ${usd(swap.gain_after)}.</p>`):"";
   const grid=panel(`<h2>Route weights</h2><p class="hint">Share of excess claims carried from a work state to a home state. Worker counts are survey estimates.</p>
    ${table(["Route","Workers","Rate","Impact",...(book?[]:["Edit"])],edges.map(e=>[e.work+" → "+e.home,e.workers===null?"—":num(e.workers),pct(e.rate,3),signed(e.impact,2),
      ...(book?[]:[`<button data-drop="${e.work}/${e.home}">Remove</button>`])]))}
    ${edges.length?"":'<p class="hint">No nonzero edges.</p>'}
    ${world.edges.map(([src,dst,f])=>row(`<span>${src} → ${dst} · ${pct(f,0)} retained</span>`,`<button data-restore="${src}/${dst}">Restore</button>`,"listrow")).join("")}`);
   return title("Network assumptions",d.name+" · "+dateText(day)+" · "+nameFor(world),go("Back to decision","Decision"))+
-   `<div class="layout">${stack(top,grid)}${stack(editor(),observation(c))}</div>`;
+   `<div class="layout">${stack(top,preservation,grid)}${stack(editor(),observation(c))}</div>`;
 }
 function branches(){
   const d=data.checkpoint,t=data.branches.trace,c=d.terms;
@@ -293,8 +314,8 @@ function timeline(){
 }
 function evidence(){
   const d=data.checkpoint,c=data.challenge;
-  const reports=panel(`<h2>Decision record</h2><p>${esc(d.name)} · ${dateText(day)}. The Markdown export includes the decision, contract, reversal, sources and any outcome you have revealed.</p>
-   <div class="actions">${button("Download report","report","primary")}${button("Export lock","issue")}${button("Replay JSON","trace")}</div>
+  const reports=panel(`<h2>Decision record</h2><p>${esc(d.name)} · ${dateText(day)}. The Markdown export includes the decision, contract, reversal, sources and any outcome revealed for the original. Reports for edits remain conditional.</p>
+   <div class="actions">${button("Download report","report","primary")}${button("Export scenario","issue")}${button("Export original","original")}${button("Replay JSON","trace")}</div>
    <p class="note">Forecast identifier</p><code>${data.id}</code>`);
   return title("Evidence and exports",d.name+" · "+dateText(day),idLine())+
     `<div class="layout">${stack(reports,panel(`<h2>Published observations</h2>
@@ -315,7 +336,7 @@ function offices(){
 }
 function experiments(){
   if(!study?.main)return title("Experiments","No study is bundled in this build.")+panel("Run the evaluation described in the repository.");
-  const methods={network:"Full transfers",local:"Local only",history:"Past residence",agents:"Cohort agents",older:"2011–15 flows",half:"Half transfers",shuffle:"Shuffled",unclipped:"No clipping"};
+  const methods={raw_exact:"Raw routing, exact",excess_agents:"Excess cohorts",network:"Full transfers",local:"Local only",history:"Past residence",agents:"Cohort agents",older:"2011–15 flows",half:"Half transfers",shuffle:"Shuffled",unclipped:"No clipping"};
   const s=study;
   const scoreTable=panel(`<h2>Forecasts and decisions</h2><p class="hint">Mean absolute error in records. Coverage is the fraction inside the central 80% interval. Regret is extra cost versus the cheaper action in hindsight.</p>
    ${table(["Model","Brier ↓","Error ↓","Coverage","Regret ↓","vs wait"],Object.entries(methods).map(([k,n])=>{
@@ -324,13 +345,46 @@ function experiments(){
   const controls=panel(`<h2>Where to spend extra simulations</h2><p class="hint">Lower regret is better. Integration loss measures disagreement with fully enumerating the model, valued under that model.</p>
    ${table(["Policy","Weekly evaluations","Regret","Integration loss"],Object.entries(s.allocation).map(([k,v])=>[k,num(v.weekly_evaluations),usd(v.regret,3),usd(v.integration_loss,3)]))}`);
   const groups=panel(`<h2>Subgroup error</h2><p class="hint">High means over 5% of workers in the state live across its border. Errors are in records.</p>
-   ${table(["Offices","Cases","Full","Local"],["high","low","marked","plain"].map(k=>[k,num(s.groups[k].network.n),num(s.groups[k].network.absolute,1),num(s.groups[k].local.absolute,1)]))}`);
+   ${table(["Offices","Cases","Full","Local"],["high","low","marked","zero","plain"].map(k=>[k,num(s.groups[k].network.n),num(s.groups[k].network.absolute,1),num(s.groups[k].local.absolute,1)]))}`);
   const calib=panel(`<h2>Calibration</h2><p class="hint">Full transfers. Compare each bin’s mean probability with the observed frequency.</p>
      ${table(["Forecast","Observed","Cases"],s.main.network.bins.map(b=>[b.n?pct(b.p):"—",b.n?pct(b.rate):"—",num(b.n)]))}`);
   return title("Held-out results",num(s.main.network.n)+" office decisions · "+s.weeks+" dates · "+dateText(s.start)+" to "+dateText(s.end))+
-    stack(scoreTable,`<div class="twocol">${calib}${groups}</div>`,controls);
+    stack(scoreTable,`<div class="twocol">${calib}${groups}</div>`,controls,additional());
 }
 
+function additional(){
+  if(!extra?.interviews)return "";
+  const x=extra.interviews, z=extra.screening["3978"], a=study.audit;
+  const diagnostic=panel(`<h2>What changes under scrutiny?</h2>
+    <p>The range-only rule made exactly the same selections as the interaction rule in all ${num(a.identical)} runs. Only ${num(a.positive)} of ${num(a.picks)} selections had positive pilot information value.</p>
+    <p>Screening with exact bounds reproduced ${num(z.certified)} decisions at ${num(z.spent,1)} detailed cost evaluations per week on average. The weekly maximum was ${num(z.max_spent)}. Screening itself takes work. This was a later experiment.</p>
+    <p class="note">The zero row is a single case. Marked means a starred advance. The high and low groups split the full sample by cross-state employment.</p>`);
+  const voice=panel(`<h2>Simulated model interviews</h2>
+    <p class="hint">${x.n} decisions across ${x.dates} dates. Two Qwen3-0.6B calls per arm. The restricted MiroFish and OASIS run shares a peer post. It omits feed ranking and the full report pipeline.</p>
+    ${table(["Arm","Brier","Error","Regret"],[["direct","Independent"],["miro","Shared post"],["local","Local only"],["network","Full transfers"]].map(([k,label])=>{const m=x.methods[k];return [label,num(m.brier,5),num(m.absolute,2),usd(m.regret)]}))}
+    <p>The peer post changed ${x.changed_second_answer} second answers and ${x.changed_action} final actions.</p>`);
+  return `<div class="twocol">${diagnostic}${voice}</div>`;
+}
+function service(){
+  const p=pool,a=p.paired[shot],r=p.individual_effect,solo=p.without_exchange;
+  const graphName=p.graph==="none"?"No transfers":presets[p.graph];
+  const controls=panel(`<h2>Who can lend capacity?</h2><div class="field"><label for="aid">Eligibility network</label>
+    <select id="aid">${["acs20","acs15","none","shuffle"].map(k=>opt(k,presets[k],k===poolGraph)).join("")}</select></div>
+    ${book?"":`<form id="aid-fee">${field("Borrowing price · cents","service-price",fee,1,803,1202)}<div class="divide"><button>Recalculate</button></div></form>`}
+    <p class="hint">A lender spends $8.02 on handling and receives ${usd(p.price_cents/100)}. A buyer would otherwise pay $12.03. Only unused regular capacity can be lent.</p>`);
+  const terms=panel(`<h2>Fixed workloads</h2><p>All 51 offices face the same demand in both branches. Only ${cat.states[office]} chooses whether to book a block. Other offices wait. The exchange clears again after each choice.</p>
+    <p class="hint">This scenario always uses the original 2016–20 workload forecast and reference contract, independently of edits in Decision. The service routes are hypothetical. No actual trades were observed.</p>
+    <div class="note mono">Workload ${p.workload_id.slice(0,12)}</div>${button("Export trades","trades","text")}`);
+  const inspect=panel(`${row("<h2>Inspect a paired shock</h2>",tag(dateText(a.week)))}
+    <input id="trade-shot" type="range" min="0" max="${p.paired.length-1}" value="${shot}" aria-label="Service shock">
+    ${table(["Focal office","Wait","Reserve"],[["Workload",num(a.workload,1),num(a.workload,1)],["Borrow",num(a.wait.received,1),num(a.reserve.received,1)],["Lend",num(a.wait.sent,1),num(a.reserve.sent,1)],["Rush",num(a.wait.rush,1),num(a.reserve.rush,1)],["Net cost",usd(a.wait.private),usd(a.reserve.private)]])}
+    <p class="hint">${a.wait.trades.length} routes while waiting · ${a.reserve.trades.length} after reserving</p>`);
+  return title("Service pool",cat.states[office]+" · "+dateText(day)+" · "+graphName,tag("Conditional exchange"))+
+  `<div class="layout">${stack(strip(cell("With pooling",action(p.action),usd(Math.abs(r))+" lower expected cost","teal"),cell("Alone",solo>0?"Reserve":"Wait",usd(Math.abs(solo))+" advantage"),cell("Other offices",usd(p.others_gain),"Gain from this purchase")),
+   panel(`<h2>${p.changed?"Access to spare slots reverses the choice":"The action survives this comparison"}</h2>
+    <p>Reserving changes the focal office’s expected cost by ${usd(-r)}. Across all offices the change is ${usd(-p.system_gain)} after internal transfers cancel.</p>`),inspect)}
+   ${stack(controls,terms)}</div>`;
+}
 function circuits(){
   const q=quantum,x=q.original,t=q.trace;
   const pairs=t.branches.leave.map((v,i)=>[v,t.branches.correct[i]]);
@@ -365,10 +419,17 @@ async function render(){
   chrome();
   refreshNote();
   if(page==="Offices")portfolio=await api("portfolio",input());
-  if(page==="Experiments"&&!study)study=await api("study");
+  if(page==="Experiments"&&!study){
+    [study,extra]=await Promise.all([api("study"),api("extra")]);
+  }
   if(page==="Circuit lab"&&!quantum)quantum=await api("bell",qSettings);
   if(request!==revision||p!==page)return;
-  const pages={Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
+  if(page==="Service pool"){
+    const rec=await api("pool",{state:office,date:day,graph:poolGraph,price:fee});
+    if(request!==revision||page!==p||poolGraph!==rec.graph||fee!==rec.price_cents)return;
+    pool=rec;
+  }
+  const pages={"Service pool":service,Decision:decision,Network:network,Timeline:timeline,Branches:branches,Offices:offices,Evidence:evidence,Experiments:experiments,"Circuit lab":circuits};
   root.innerHTML=pages[page]();
 }
 async function visit(dest){
@@ -395,6 +456,7 @@ async function reroute(edits){
 }
 async function handleClick(e){
   const el=e.target.closest("button");
+  if(el?.dataset.do==="reload"){location.reload();return}
   if(!el||!cat||!data)return;
   if(el.id==="menu"){nav(!document.body.classList.contains("menu-open"));return}
   nav(false);
@@ -426,19 +488,21 @@ async function handleClick(e){
     case "reset":key="acs20";return load(cat.world);
     case "score":{
       el.disabled=true;
-      const outcome=await api("settle",input());
+      const lock=first();const outcome=await api("settle",{date:day,state:office,id:lock.id,world:lock.world});
       if(data.id!==current||revision!==currentRev)return;
-      if(outcome.forecast_id!==data.id)throw Error("Settlement does not match this forecast.");
-      settled=outcome;return render();
+      if(outcome.forecast_id!==lock.id)throw Error("Settlement does not match this forecast.");
+      scores.set(scope(),outcome);settled=outcome;return render();
     }
-    case "hide":settled=null;return render();
+    case "hide":scores.delete(scope());settled=null;return render();
     case "cut":return reroute(data.challenge.deletion.remove);
     case "save":return saveJSON("world",world);
     case "issue":return saveJSON("lock",{forecast_id:data.id,snapshot:data.checkpoint});
+    case "original":return saveJSON("original",{forecast_id:first().id,snapshot:first().snapshot});
     case "trace":return saveJSON("replay",data.branches);
+    case "trades":return saveJSON("pool",pool);
     case "shots":return download("bell-trials.json",JSON.stringify(quantum,null,2));
     case "report":{
-      const r=await api("report",{...input(),reveal:!!settled});
+      const r=await api("report",{...input(),reveal:!!settled&&data.id===first().id});
       if(data.id===current)download(filename+".md",r.text,"text/markdown");
       return;
     }
@@ -449,7 +513,9 @@ async function handleClick(e){
 async function submit(e){
   e.preventDefault();
   const values=Object.fromEntries(new FormData(e.target));
-  if(e.target.id==="editor"){
+  if(e.target.id==="aid-fee"){
+    fee=Number(values["service-price"]);shot=0;await render();
+  }else if(e.target.id==="editor"){
     for(const k in values)if(k!=="graph")values[k]=Number(values[k]);
     await load({...world,...values});
   }else if(e.target.id==="quantum-edit"){
@@ -471,6 +537,8 @@ async function change(e){
     if(typeof imported!=="object"||!imported||Array.isArray(imported))throw Error("Expected a JSON world object.");
     page="Network";await load(imported);
   }
+  if(el.id==="aid"){poolGraph=el.value;shot=0;await render()}
+  if(el.id==="trade-shot"){shot=+el.value;root.innerHTML=service();$("#trade-shot").focus({preventScroll:true})}
   if(el.id==="date")await selectDay(el.value);
   if(el.id==="office")await selectDay(day,el.value);
   if(el.id==="preset-q"){variant=+el.value;quantum=null;await render()}
@@ -490,7 +558,8 @@ window.addEventListener("resize",()=>{if(data&&isMobile()!==mobile){mobile=isMob
 async function start(){
   cat=await api("catalog");world=cat.world;
   if(book){
-    cases=Object.keys(book.cases).sort((x,y)=>x.startsWith(cat.default)?-1:y.startsWith(cat.default)?1:y.localeCompare(x));
+    const rank=v=>cases.includes(v)?cases.indexOf(v):999;
+    cases=Object.keys(book.cases).sort((a,b)=>rank(a)-rank(b));
     [day,office]=cases[0].split("/");
   }
   await load();

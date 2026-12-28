@@ -14,3 +14,12 @@ dist/
 *.db*
 *.sqlite*
 tmp/
+external/
+scratch/
+check-run/
+cache/
+*.aux
+*.log
+*.out
+original.json
+branches.json

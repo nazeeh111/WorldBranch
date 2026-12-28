@@ -1,0 +1,27 @@
+"""Assemble compact, offline studio summaries from the versioned evidence tables."""
+
+import argparse
+import json
+from pathlib import Path
+
+
+def assemble(root=Path("results")):
+    get = lambda name: json.loads((root / name).read_text())
+    simulation = get("pooling.json")
+    witness = get("rewiring.json")
+    data = {
+        "screening": get("screening.json")["2025-26"],
+        "rewiring": {k: witness[k] for k in ("n", "count", "limits")},
+        "pooling": {"counts": simulation["counts"], "n": simulation["n"]},
+        "interviews": get("voice-study.json"),
+    }
+    if (root / "matched.json").is_file():
+        data["matched"] = get("matched.json")
+    return data
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file", type=Path)
+    args = ap.parse_args()
+    args.file.write_text(json.dumps(assemble(), indent=2, sort_keys=True) + "\n")

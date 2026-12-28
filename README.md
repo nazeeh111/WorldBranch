@@ -2,7 +2,7 @@
 
 **Which connections change the decision?** Replay a weekly staffing forecast with only the evidence published by that date. Reserve overflow capacity or pay as demand arrives. Compare the two costs on identical shocks. Change a network, a route or a price and find the point where the answer switches.
 
-[Offline casebook](output/casebook.html) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [Evaluation design](research/protocol.md) · [Source data](docs/data.md)
+[Offline casebook](output/casebook.html) · [Washington replay](results/washington.md) · [Open forecast](results/new-hampshire.md) · [How it works](docs/model.md) · [Reproduce](docs/reproduce.md) · [Providers and Codex](docs/providers.md) · [Source data](docs/data.md)
 
 This is a self-hosted research studio and a Python SDK. The first world models 50 US states and the District of Columbia. Its target is the next report’s count of initial unemployment claims by residence. Staffing costs are illustrative and no intervention effect on claimants is identified.
 
@@ -14,7 +14,7 @@ Use Python 3.11 or later with the IANA time-zone database. Run from the checkout
 python3 -m worldbranch serve
 ```
 
-Open [the studio](http://127.0.0.1:8765/). In **Washington, July 2, 2026**, change the network from 2016–20 to 2011–15. Waiting saves $135.02 in the newer world. Reserving saves just $7.30 in the older world. Try **Score forecast** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains three selected decisions, five networks per decision and a separate Bell circuit demonstration.
+Open [the studio](http://127.0.0.1:8765/). In **Washington, July 2, 2026**, change the network from 2016–20 to 2011–15. Waiting saves $135.02 in the newer world. Reserving saves just $7.30 in the older world. Try **Score original** to reveal the next report. To work without a server, download the [HTML casebook](output/casebook.html) and open it locally. It contains five selected decisions, five networks per decision and a separate Bell circuit demonstration.
 
 ## Replay from the terminal
 
@@ -47,6 +47,14 @@ A network is an assumption about where excess filings might appear in the reside
 
 Use [a custom warehouse kernel](examples/warehouse.py) to branch a different process. The [state-vector example](examples/circuit.py) and `python3 -m worldbranch bell` use a classical CPU to simulate small circuits. The workforce model uses no quantum hardware or quantum explanation of behavior.
 
+## Three ways to challenge a choice
+
+| Scenario | Try it |
+|---|---|
+| Hold every row, column and within-state count fixed | [Idaho](results/idaho.md) flips after four cells each change by 446 workers. One fewer worker per cell leaves the decision unchanged. |
+| Hold every workload fixed and allow borrowing | In the **Service pool**, select New York on February 6, 2025. Let idle offices sell slots and see who gains when the buyer changes its order. These trades are hypothetical. |
+| Value a measurement before collecting it | For New Hampshire, run `python3 -m worldbranch probe 2026-12-23 NH`. Under the two specified worlds, the illustrative sample of 100 costs more than it is worth if collecting it would cost over $13.51. |
+
 ## What held up
 
 In 4,845 paired decisions across 95 release dates the full network changed 47 actions relative to the state-only model. Mean absolute error increased from 52.54 to 59.84 claims. Mean conditional regret fell from $31.92 to $31.64 but its paired interval includes zero. With 738 scenario evaluations per release, prioritizing interaction-sensitive decisions beat fixed rotation and random selection. Spreading work evenly and targeting small decision margins both did better. See the [machine-readable results](worldbranch/data/study.json) and [release ledger](results/chronology.csv).
@@ -56,5 +64,7 @@ python3 -m unittest discover -v
 python3 -m research.evaluate scratch-results
 python3 -m worldbranch export my-cases.html
 ```
+
+In a [restricted MiroFish and OASIS comparison](docs/reproduce.md#optional-fresh-model-calls), a peer post changed 10 of 48 second estimates but no final actions. This tests a specific interview path and local model. The [methods challenge](reviews/methods.md) identified a tie-breaker that reproduced all adaptive selections. See the [rerun](reviews/methods-disposition.md).
 
 The application binds to loopback by default. Keep it behind your own authentication boundary when sharing. The [AGPL-3.0 license](LICENSE) covers the code. The [data notes](docs/data.md) identify the federal sources and font license.

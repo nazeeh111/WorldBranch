@@ -1,0 +1,198 @@
+{
+  "2024": {
+    "0": {
+      "n": 1326,
+      "days": 26,
+      "totals": {
+        "spent": 0,
+        "candidates": 24057,
+        "interior": 23728,
+        "called_interior": 0
+      },
+      "max_spent": 0,
+      "full_difference": {
+        "mean": 85.8732730015083,
+        "lower": 43.952745098039216,
+        "upper": 125.07208144796381,
+        "blocks": 7
+      },
+      "spent": 0.0,
+      "interior": 912.6153846153846,
+      "loss": 84.98382003229172,
+      "bound": 613.5438412228797,
+      "regret": 93.47291855203619,
+      "wrong": 84,
+      "certified": 1026
+    },
+    "306": {
+      "n": 1326,
+      "days": 26,
+      "totals": {
+        "spent": 6792,
+        "candidates": 24057,
+        "interior": 23728,
+        "called_interior": 6768
+      },
+      "max_spent": 306,
+      "full_difference": {
+        "mean": 6.5926093514328805,
+        "lower": 0.7076470588235294,
+        "upper": 13.139856711915535,
+        "blocks": 7
+      },
+      "spent": 261.2307692307692,
+      "interior": 912.6153846153846,
+      "loss": 9.307962660430372,
+      "bound": 129.35238280140166,
+      "regret": 14.192254901960785,
+      "wrong": 38,
+      "certified": 1087
+    },
+    "738": {
+      "n": 1326,
+      "days": 26,
+      "totals": {
+        "spent": 12168,
+        "candidates": 24057,
+        "interior": 23728,
+        "called_interior": 12107
+      },
+      "max_spent": 738,
+      "full_difference": {
+        "mean": -0.04233785822021116,
+        "lower": -0.1270135746606335,
+        "upper": 0.0,
+        "blocks": 7
+      },
+      "spent": 468.0,
+      "interior": 912.6153846153846,
+      "loss": 0.0013152909772892241,
+      "bound": 8.875931777974165,
+      "regret": 7.557307692307692,
+      "wrong": 1,
+      "certified": 1216
+    },
+    "3978": {
+      "n": 1326,
+      "days": 26,
+      "totals": {
+        "spent": 13179,
+        "candidates": 24057,
+        "interior": 23728,
+        "called_interior": 13111
+      },
+      "max_spent": 906,
+      "full_difference": {
+        "mean": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "blocks": 7
+      },
+      "spent": 506.88461538461536,
+      "interior": 912.6153846153846,
+      "loss": 0.0,
+      "bound": 0.0,
+      "regret": 7.599645550527904,
+      "wrong": 0,
+      "certified": 1326
+    }
+  },
+  "2025-26": {
+    "0": {
+      "n": 4845,
+      "days": 95,
+      "totals": {
+        "spent": 0,
+        "candidates": 85416,
+        "interior": 83654,
+        "called_interior": 0
+      },
+      "max_spent": 0,
+      "full_difference": {
+        "mean": 50.79002270381837,
+        "lower": 30.141626418988647,
+        "upper": 73.63339195472004,
+        "blocks": 25
+      },
+      "spent": 0.0,
+      "interior": 880.5684210526316,
+      "loss": 60.67665757820388,
+      "bound": 539.2829256965944,
+      "regret": 82.31797523219815,
+      "wrong": 225,
+      "certified": 3784
+    },
+    "306": {
+      "n": 4845,
+      "days": 95,
+      "totals": {
+        "spent": 25164,
+        "candidates": 85416,
+        "interior": 83654,
+        "called_interior": 24793
+      },
+      "max_spent": 306,
+      "full_difference": {
+        "mean": 3.3404251805985554,
+        "lower": 0.10145477545857039,
+        "upper": 6.816658141517476,
+        "blocks": 25
+      },
+      "spent": 264.88421052631577,
+      "interior": 880.5684210526316,
+      "loss": 4.269256974268916,
+      "bound": 92.24590674226029,
+      "regret": 34.86837770897833,
+      "wrong": 96,
+      "certified": 3983
+    },
+    "738": {
+      "n": 4845,
+      "days": 95,
+      "totals": {
+        "spent": 41880,
+        "candidates": 85416,
+        "interior": 83654,
+        "called_interior": 41294
+      },
+      "max_spent": 738,
+      "full_difference": {
+        "mean": -0.14566769865841078,
+        "lower": -0.7101300309597524,
+        "upper": 0.27092284739982947,
+        "blocks": 25
+      },
+      "spent": 440.8421052631579,
+      "interior": 880.5684210526316,
+      "loss": 0.14740939333312103,
+      "bound": 7.5568756980434175,
+      "regret": 31.382284829721364,
+      "wrong": 11,
+      "certified": 4592
+    },
+    "3978": {
+      "n": 4845,
+      "days": 95,
+      "totals": {
+        "spent": 44679,
+        "candidates": 85416,
+        "interior": 83654,
+        "called_interior": 44047
+      },
+      "max_spent": 1134,
+      "full_difference": {
+        "mean": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "blocks": 25
+      },
+      "spent": 470.30526315789473,
+      "interior": 880.5684210526316,
+      "loss": 0.0,
+      "bound": 0.0,
+      "regret": 31.52795252837977,
+      "wrong": 0,
+      "certified": 4845
+    }
+  }
+}

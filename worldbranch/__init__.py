@@ -1,7 +1,10 @@
 """WorldBranch. No network, paid service or data download on import."""
 
 from .archive import History, Origin, Release, as_of, releases
+from .budget import integrate
+from .decision import analyze, challenge, interview, issue, replay, score
 from .engine import Checkpoint, Tape, fork
+from .ledger import Ledger, cycle
 from .world import Contract, Panel, World
 
 __version__ = "0.1.0"
@@ -11,14 +14,19 @@ __all__ = [
     "Release",
     "as_of",
     "releases",
+    "integrate",
+    "analyze",
+    "challenge",
+    "interview",
+    "issue",
+    "replay",
+    "score",
     "Checkpoint",
     "Tape",
     "fork",
+    "Ledger",
+    "cycle",
     "Contract",
     "Panel",
     "World",
 ]
-from .decision import analyze, challenge, interview, issue, replay, score
-from .ledger import Ledger, cycle
-
-__all__ += ["analyze", "challenge", "interview", "issue", "replay", "score", "Ledger", "cycle"]

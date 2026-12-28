@@ -1,0 +1,470 @@
+{
+  "n": 4845,
+  "count": 12,
+  "limits": {
+    "0.01": 0,
+    "0.05": 0,
+    "0.1": 0,
+    "0.25": 4,
+    "0.5": 5,
+    "0.99": 12
+  },
+  "examples": [
+    {
+      "date": "2026-07-02",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "ID",
+      "cells": [
+        {
+          "work": "WA",
+          "home": "ID",
+          "before": 19942,
+          "after": 20388
+        },
+        {
+          "work": "WA",
+          "home": "CA",
+          "before": 4668,
+          "after": 4222
+        },
+        {
+          "work": "OR",
+          "home": "ID",
+          "before": 5898,
+          "after": 5452
+        },
+        {
+          "work": "OR",
+          "home": "CA",
+          "before": 3576,
+          "after": 4022
+        }
+      ],
+      "workers_per_cell": 446,
+      "max_relative_edit": 0.12472035794183445,
+      "net_before": 10.680223313501239,
+      "net_after": 9.901935661402577,
+      "gain_before": 9.343295716130955,
+      "gain_after": -0.0195047386149918,
+      "one_less_gain": 0.0014880875158615513
+    },
+    {
+      "date": "2025-07-10",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "DE",
+      "cells": [
+        {
+          "work": "NJ",
+          "home": "DE",
+          "before": 6180,
+          "after": 7082
+        },
+        {
+          "work": "NJ",
+          "home": "PA",
+          "before": 121093,
+          "after": 120191
+        },
+        {
+          "work": "MD",
+          "home": "DE",
+          "before": 23508,
+          "after": 22606
+        },
+        {
+          "work": "MD",
+          "home": "PA",
+          "before": 58215,
+          "after": 59117
+        }
+      ],
+      "workers_per_cell": 902,
+      "max_relative_edit": 0.1459546925566343,
+      "net_before": 7.80816016499167,
+      "net_after": 8.870470808753534,
+      "gain_before": -12.276614439430169,
+      "gain_after": 0.011459641776739877,
+      "one_less_gain": -0.0021635002201390715
+    },
+    {
+      "date": "2025-07-03",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "TN",
+      "cells": [
+        {
+          "work": "AR",
+          "home": "TN",
+          "before": 3233,
+          "after": 3307
+        },
+        {
+          "work": "AR",
+          "home": "TX",
+          "before": 7182,
+          "after": 7108
+        },
+        {
+          "work": "NJ",
+          "home": "TN",
+          "before": 401,
+          "after": 327
+        },
+        {
+          "work": "NJ",
+          "home": "TX",
+          "before": 1068,
+          "after": 1142
+        }
+      ],
+      "workers_per_cell": 74,
+      "max_relative_edit": 0.18453865336658354,
+      "net_before": 2.3321265184740088,
+      "net_after": 2.155460384767445,
+      "gain_before": 2.1118663811519536,
+      "gain_after": -0.013427207336937311,
+      "one_less_gain": 0.015292976290419959
+    },
+    {
+      "date": "2025-11-20",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "WV",
+      "cells": [
+        {
+          "work": "PA",
+          "home": "WV",
+          "before": 12440,
+          "after": 13414
+        },
+        {
+          "work": "PA",
+          "home": "OH",
+          "before": 21253,
+          "after": 20279
+        },
+        {
+          "work": "KY",
+          "home": "WV",
+          "before": 4007,
+          "after": 3033
+        },
+        {
+          "work": "KY",
+          "home": "OH",
+          "before": 41902,
+          "after": 42876
+        }
+      ],
+      "workers_per_cell": 974,
+      "max_relative_edit": 0.24307461941602196,
+      "net_before": 3.8116941939128592,
+      "net_after": 3.198985802540353,
+      "gain_before": 7.368561119848864,
+      "gain_after": -0.0023208283623986723,
+      "one_less_gain": 0.005246812241529572
+    },
+    {
+      "date": "2025-06-18",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "SD",
+      "cells": [
+        {
+          "work": "MN",
+          "home": "SD",
+          "before": 2398,
+          "after": 3353
+        },
+        {
+          "work": "MN",
+          "home": "WI",
+          "before": 51053,
+          "after": 50098
+        },
+        {
+          "work": "IA",
+          "home": "SD",
+          "before": 4016,
+          "after": 3061
+        },
+        {
+          "work": "IA",
+          "home": "WI",
+          "before": 4611,
+          "after": 5566
+        }
+      ],
+      "workers_per_cell": 955,
+      "max_relative_edit": 0.39824854045037533,
+      "net_before": 6.941568469532835,
+      "net_after": 9.692489916819463,
+      "gain_before": -33.080802700918426,
+      "gain_after": 0.012782309939720848,
+      "one_less_gain": -0.021870658658076365
+    },
+    {
+      "date": "2026-11-19",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "OH",
+      "cells": [
+        {
+          "work": "MI",
+          "home": "OH",
+          "before": 12863,
+          "after": 18746
+        },
+        {
+          "work": "MI",
+          "home": "IN",
+          "before": 10967,
+          "after": 5084
+        },
+        {
+          "work": "KY",
+          "home": "OH",
+          "before": 41902,
+          "after": 36019
+        },
+        {
+          "work": "KY",
+          "home": "IN",
+          "before": 51251,
+          "after": 57134
+        }
+      ],
+      "workers_per_cell": 5883,
+      "max_relative_edit": 0.5364274642108142,
+      "net_before": 14.207846170472807,
+      "net_after": 17.81982315356229,
+      "gain_before": -41.77379090363607,
+      "gain_after": 0.007058237291477228,
+      "one_less_gain": -4.3725852184424324e-05
+    },
+    {
+      "date": "2026-04-23",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "DE",
+      "cells": [
+        {
+          "work": "NY",
+          "home": "DE",
+          "before": 1146,
+          "after": 1813
+        },
+        {
+          "work": "NY",
+          "home": "PA",
+          "before": 44836,
+          "after": 44169
+        },
+        {
+          "work": "MD",
+          "home": "DE",
+          "before": 23508,
+          "after": 22841
+        },
+        {
+          "work": "MD",
+          "home": "PA",
+          "before": 58215,
+          "after": 58882
+        }
+      ],
+      "workers_per_cell": 667,
+      "max_relative_edit": 0.5820244328097731,
+      "net_before": -1.5919062248857003,
+      "net_after": -0.9870624767225461,
+      "gain_before": -6.151391455609903,
+      "gain_after": 0.0054526362692823675,
+      "one_less_gain": -0.0037780145433583376
+    },
+    {
+      "date": "2025-09-18",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "DC",
+      "cells": [
+        {
+          "work": "VA",
+          "home": "DC",
+          "before": 41890,
+          "after": 57131
+        },
+        {
+          "work": "VA",
+          "home": "WV",
+          "before": 32840,
+          "after": 17599
+        },
+        {
+          "work": "MD",
+          "home": "DC",
+          "before": 43303,
+          "after": 28062
+        },
+        {
+          "work": "MD",
+          "home": "WV",
+          "before": 23386,
+          "after": 38627
+        }
+      ],
+      "workers_per_cell": 15241,
+      "max_relative_edit": 0.6517147011032242,
+      "net_before": -64.7451291293505,
+      "net_after": -61.050737530231125,
+      "gain_before": -44.44269893769493,
+      "gain_after": 0.000831999711447924,
+      "one_less_gain": -0.0020840511342784616
+    },
+    {
+      "date": "2026-09-10",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "SD",
+      "cells": [
+        {
+          "work": "NE",
+          "home": "SD",
+          "before": 1842,
+          "after": 3071
+        },
+        {
+          "work": "NE",
+          "home": "IA",
+          "before": 31482,
+          "after": 30253
+        },
+        {
+          "work": "MN",
+          "home": "SD",
+          "before": 2398,
+          "after": 1169
+        },
+        {
+          "work": "MN",
+          "home": "IA",
+          "before": 4315,
+          "after": 5544
+        }
+      ],
+      "workers_per_cell": 1229,
+      "max_relative_edit": 0.6672095548317046,
+      "net_before": 0.5225929071013771,
+      "net_after": 1.183636959471552,
+      "gain_before": -7.574218820487141,
+      "gain_after": 0.004807570266897261,
+      "one_less_gain": -0.001414154673629119
+    },
+    {
+      "date": "2025-06-05",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "WV",
+      "cells": [
+        {
+          "work": "VA",
+          "home": "WV",
+          "before": 32840,
+          "after": 35951
+        },
+        {
+          "work": "VA",
+          "home": "TN",
+          "before": 9831,
+          "after": 6720
+        },
+        {
+          "work": "KY",
+          "home": "WV",
+          "before": 4007,
+          "after": 896
+        },
+        {
+          "work": "KY",
+          "home": "TN",
+          "before": 29604,
+          "after": 32715
+        }
+      ],
+      "workers_per_cell": 3111,
+      "max_relative_edit": 0.7763913151984028,
+      "net_before": 6.554710558673844,
+      "net_after": 0.21130008992069094,
+      "gain_before": 76.29220741524843,
+      "gain_after": -0.01902052385227961,
+      "one_less_gain": 0.005508961182016065
+    },
+    {
+      "date": "2025-04-24",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "DE",
+      "cells": [
+        {
+          "work": "PA",
+          "home": "DE",
+          "before": 32576,
+          "after": 37412
+        },
+        {
+          "work": "PA",
+          "home": "NY",
+          "before": 16416,
+          "after": 11580
+        },
+        {
+          "work": "NJ",
+          "home": "DE",
+          "before": 6180,
+          "after": 1344
+        },
+        {
+          "work": "NJ",
+          "home": "NY",
+          "before": 112925,
+          "after": 117761
+        }
+      ],
+      "workers_per_cell": 4836,
+      "max_relative_edit": 0.7825242718446602,
+      "net_before": 10.45801814797979,
+      "net_after": 6.346689768072701,
+      "gain_before": 46.45145724612192,
+      "gain_after": -0.00020896139222357737,
+      "one_less_gain": 0.010018350520345994
+    },
+    {
+      "date": "2026-07-23",
+      "label": "Four-cell stress test \u00b7 not observed migration",
+      "state": "WV",
+      "cells": [
+        {
+          "work": "OH",
+          "home": "WV",
+          "before": 15706,
+          "after": 19386
+        },
+        {
+          "work": "OH",
+          "home": "IN",
+          "before": 25178,
+          "after": 21498
+        },
+        {
+          "work": "KY",
+          "home": "WV",
+          "before": 4007,
+          "after": 327
+        },
+        {
+          "work": "KY",
+          "home": "IN",
+          "before": 51251,
+          "after": 54931
+        }
+      ],
+      "workers_per_cell": 3680,
+      "max_relative_edit": 0.9183928125779885,
+      "net_before": -10.296091700178247,
+      "net_after": -11.325291662218506,
+      "gain_before": 12.379657190360186,
+      "gain_after": -0.0016183529840498696,
+      "one_less_gain": 0.00174612406676446
+    }
+  ]
+}

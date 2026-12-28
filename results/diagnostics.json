@@ -1,0 +1,145 @@
+{
+  "n": 4845,
+  "invariant": 4786,
+  "substantive_flips": 23,
+  "reversals": [
+    {
+      "day": "2025-07-03",
+      "state": "TN",
+      "gains": [
+        2.1118663811519536,
+        -25.943615636091092,
+        -1.2415382760895723,
+        -11.91587462746957
+      ],
+      "threshold": 2.156576528,
+      "older_plus_cent": -5.551538277,
+      "probe": {
+        "label": "Hypothetical linked excess sample \u00b7 independent draws assumed",
+        "route": [
+          "RI",
+          "TN"
+        ],
+        "alternative": "acs15",
+        "records": 100,
+        "prior_selected": 0.5,
+        "without_sample": "reserve",
+        "best_possible": 0.6207691385,
+        "gross_value": 5.551115123125783e-17,
+        "rule": [
+          {
+            "from": 0,
+            "through": 100,
+            "action": "reserve"
+          }
+        ]
+      },
+      "source": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20251090.pdf"
+    },
+    {
+      "day": "2026-07-02",
+      "state": "WA",
+      "gains": [
+        -135.01690809379,
+        -1635.0746164020109,
+        7.301932238734105,
+        -897.1482172015302
+      ],
+      "threshold": 143.445611585,
+      "older_plus_cent": -0.538067762,
+      "probe": {
+        "label": "Hypothetical linked excess sample \u00b7 independent draws assumed",
+        "route": [
+          "OR",
+          "WA"
+        ],
+        "alternative": "acs15",
+        "records": 100,
+        "prior_selected": 0.5,
+        "without_sample": "wait",
+        "best_possible": 3.650966119,
+        "gross_value": 1.2730334997873466e-27,
+        "rule": [
+          {
+            "from": 0,
+            "through": 37,
+            "action": "wait"
+          },
+          {
+            "from": 38,
+            "through": 100,
+            "action": "reserve"
+          }
+        ]
+      },
+      "source": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261132.pdf"
+    }
+  ],
+  "best": [
+    [
+      "2025-06-12",
+      "MD",
+      -2201.49
+    ],
+    [
+      "2026-01-22",
+      "NC",
+      -2053.12
+    ],
+    [
+      "2025-07-17",
+      "VA",
+      -1704.25
+    ],
+    [
+      "2025-12-04",
+      "NJ",
+      -1455.6299999999992
+    ],
+    [
+      "2025-02-20",
+      "VA",
+      -942.3500000000004
+    ]
+  ],
+  "worst": [
+    [
+      "2025-04-10",
+      "MS",
+      577.44
+    ],
+    [
+      "2026-12-03",
+      "WA",
+      814.0299999999997
+    ],
+    [
+      "2025-01-23",
+      "MD",
+      958.3900000000003
+    ],
+    [
+      "2025-02-06",
+      "VA",
+      1331.3200000000002
+    ],
+    [
+      "2026-10-15",
+      "OR",
+      1571.92
+    ]
+  ],
+  "without_marked_outcomes": {
+    "n": 4836,
+    "difference": -0.28441480562448285
+  },
+  "marked_outcomes": {
+    "n": 9,
+    "difference": 0.0
+  },
+  "nonzero_nonmarked_inputs": {
+    "n": 4789,
+    "difference": -0.3977343913134264
+  },
+  "difference": -0.28388648090815255
+}

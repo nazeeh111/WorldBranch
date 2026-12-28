@@ -260,7 +260,9 @@ def challenge(panel: Panel, state, world=World()):
     root = data["switch_shift"] / tilt if tilt else None
     advantages = [rows[k]["gain"] for k in ("selected", "acs20", "acs15", "half")]
     regret = {"wait": max(0, max(advantages)), "reserve": max(0, -min(advantages))}
-    return {
+    from .probe import design, envelope
+
+    record = {
         "forecast_id": original.id,
         "worlds": rows,
         "alternative": rival,
@@ -271,7 +273,17 @@ def challenge(panel: Panel, state, world=World()):
         "regret_bounds": regret,
         "minimax": min(regret, key=regret.get),
         "deletion": _edits(list(actual.values()), local, terms, data["forecast"]["action"]),
+        "envelope": envelope(actual.values(), local, terms),
     }
+    from .rewire import exchange
+
+    record["exchange"] = (
+        exchange(panel, state, world)
+        if (world.graph, world.strength, world.edges) == ("acs20", 1.0, ())
+        else None
+    )
+    record["probe"] = design(record)
+    return record
 
 
 def interview(snapshot: Checkpoint, role="planner"):

@@ -62,6 +62,30 @@ def main(argv=None):
     p.add_argument("--dephase", type=float, default=0.08)
     p.add_argument("--shots", type=int, default=256)
     p.add_argument("--seed", type=int, default=1701)
+    p = command("advise", "ask one explicitly selected local model for an alternative")
+    p.add_argument("date")
+    p.add_argument("state")
+    p.add_argument("--provider", choices=["ollama", "llama"], required=True)
+    p.add_argument("--model", required=True, help="local Ollama name or local GGUF path")
+    p.add_argument("--binary", type=Path, help="trusted llama.cpp CLI path")
+    p.add_argument("--timeout", type=int, default=600)
+    p = command("probe", "value a hypothetical sample distinguishing two networks")
+    p.add_argument("date")
+    p.add_argument("state")
+    p.add_argument("--records", type=int, default=100)
+    p.add_argument("--weight", type=float, default=0.5)
+    p = command("integrate", "screen three networks under a finite evaluation allowance")
+    p.add_argument("date")
+    p.add_argument("--budget", type=int, default=738)
+    p = command("pool", "compare trade and self-service holding every office workload fixed")
+    p.add_argument("date")
+    p.add_argument("state")
+    p.add_argument("--graph", choices=["acs20", "acs15", "none", "shuffle"], default="acs20")
+    p.add_argument("--price", type=int, default=1002)
+    p.add_argument("--seed", type=int, default=1701)
+    p = command("rewire", "search a single marginal-preserving four-cell exchange")
+    p.add_argument("date")
+    p.add_argument("state")
     command("timeline", "list available release dates")
     p = commands.add_parser("serve", help="open a local studio server")
     p.add_argument("--port", type=int, default=8765)
@@ -79,7 +103,44 @@ def main(argv=None):
 
             export(args.file, args.case or CASES)
             return
-        if cmd == "bell":
+        if cmd in ("pool", "rewire"):
+            from .pool import simulate
+            from .rewire import exchange, replay_exchange
+            from .world import Panel
+
+            panel = Panel(as_of(args.date, directory=args.data))
+            if cmd == "rewire":
+                x = exchange(panel, args.state.upper())
+                result = {"witness": x, "replay": replay_exchange(panel, x) if x else None}
+            else:
+                result = simulate(
+                    panel, args.state.upper(), graph=args.graph, seed=args.seed, price=args.price
+                )
+        elif cmd == "integrate":
+            from .budget import integrate
+            from .world import Panel
+
+            result = integrate(Panel(as_of(args.date, directory=args.data)), args.budget)
+        elif cmd == "probe":
+            from .decision import challenge
+            from .probe import design
+            from .world import Panel
+
+            x = challenge(Panel(as_of(args.date, directory=args.data)), args.state.upper())
+            result = {"contrast": x["observation"], "sample": design(x, args.records, args.weight)}
+        elif cmd == "advise":
+            from .providers import Budget, Ollama, QwenGGUF, Session
+
+            if args.provider == "llama" and args.binary is None:
+                raise ValueError("need --binary for llama.cpp")
+            model = (
+                Ollama(args.model)
+                if args.provider == "ollama"
+                else QwenGGUF(args.binary, args.model)
+            )
+            x = issue(as_of(args.date, directory=args.data), args.state.upper())
+            result = Session(model, Budget(timeout=args.timeout)).request(x)
+        elif cmd == "bell":
             from .quantum import bell
 
             result = bell(dephase=args.dephase, shots=args.shots, seed=args.seed)

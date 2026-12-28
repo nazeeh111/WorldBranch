@@ -18,10 +18,14 @@ const context=vm.createContext({
 const code=script.split('start().catch(error);')[0];
 new vm.Script(code+`
 cat=book.catalog;
-study=book.study;
+study=book.study;extra=book.extra;
 for (const caseName of Object.keys(book.cases)){
  [day,office]=caseName.split("/");
  for(key of Object.keys(book.cases[caseName])){
+  if(key==="pool"){
+    for(pool of Object.values(book.cases[caseName].pool))assert.ok(service().includes("Service pool"));
+    continue;
+  }
   data=book.cases[caseName][key].run;
   const record=book.cases[caseName][key].settle;
   assert.equal(data.id,record.forecast_id);

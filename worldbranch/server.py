@@ -78,6 +78,20 @@ def dispatch(route, options):
     if route == "circuit":
         reg = Register.zero(options["qubits"]).run(options["gates"])
         return {"amplitudes": reg.dump(), "probabilities": reg.probs()}
+    if route == "pool":
+        from .pool import simulate
+
+        return simulate(
+            panel(options["date"]),
+            options["state"],
+            graph=options.get("graph", "acs20"),
+            price=options.get("price", 1002),
+            seed=options.get("seed", 1701),
+        )
+    if route == "budget":
+        from .budget import integrate
+
+        return integrate(panel(options["date"]), options.get("budget", 738))
     if route not in {"run", "settle", "report", "portfolio"}:
         raise ValueError("unknown operation")
     day = options["date"]
@@ -120,6 +134,9 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/catalog":
             return self.send(catalog())
+        if path == "/api/extra":
+            file = DATA / "comparisons.json"
+            return self.send(file.read_bytes() if file.exists() else {})
         if path == "/api/study":
             file = DATA / "study.json"
             return self.send(file.read_bytes() if file.exists() else {"status": "pending"})

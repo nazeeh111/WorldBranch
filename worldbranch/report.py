@@ -84,6 +84,40 @@ def report(result, receipt=None):
                 "An aggregate revision cannot establish the route.",
             ]
         )
+    if c["probe"]:
+        q = c["probe"]
+        collection = " · ".join(
+            f"{r['from']}–{r['through']} linked → {r['action']}" for r in q["rule"]
+        )
+        lines.extend(
+            [
+                "",
+                f"With equal prior weights and {q['records']} independent excess records, "
+                f"this hypothetical sample is worth {money(q['gross_value'])} before collection costs. "
+                "This assumes an identifiable excess cohort and a binomial signal. "
+                "No such sample was observed.",
+                "",
+                collection + ".",
+            ]
+        )
+    if c["exchange"]:
+        ex = c["exchange"]
+        lines.extend(
+            [
+                "",
+                "## Fixed worker totals",
+                "",
+                f"A conditional four-cell exchange moving {ex['workers_per_cell']:,} workers per cell "
+                f"changes the reservation saving to {money(ex['gain_after'])}. This preserves the "
+                "support, diagonal and both margins. It is a sensitivity test.",
+                "",
+                "| Work | Home | Before | After |",
+                "|---|---|---:|---:|",
+            ]
+        )
+        lines.extend(
+            f"| {e['work']} | {e['home']} | {e['before']:,} | {e['after']:,} |" for e in ex["cells"]
+        )
     lines.extend(["", "## Settlement", ""])
     if receipt and receipt["status"] == "scored":
         s = receipt["settlement"]

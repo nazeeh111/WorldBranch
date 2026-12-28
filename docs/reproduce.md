@@ -1,0 +1,59 @@
+# Reproduce the release
+
+Run from the checkout. The first-party code uses Python 3.11 or later, with the system IANA time-zone database. The reference run used CPython 3.14.7 on an Apple M4. Use 3.14 for exact floating-point serializations. The archive supplies 149 dated releases and the two commuting tables, so the core needs no internet access.
+
+## Clean run
+
+```sh
+python3 -m unittest discover -v
+node tests/casebook.mjs
+python3 -m worldbranch report 2026-07-02 WA --reveal
+python3 -m worldbranch replay 2026-07-02 WA -o branches.json
+python3 -m research.rebuild check-run
+```
+
+Choose a new output directory. Node 22 or later is used only for the optional fragment test. The last command regenerates forecasts, the release chain, experiments, article inputs and portable HTML. It reconciles the scored observations with the original milestones. It replays recorded model responses. Independent fresh generation is optional and described below. CPU and elapsed times vary. The release includes measurements for the recorded run.
+
+The Washington forecast digest is `784f448f6c1523e0fe23218217611d4b16fe10910c1e9d164f103eab71a98a53`. Both paths have 26 workload rows with identical weeks and quantities. The mean saving from reserving is negative $135.02. The following report gives 5,671 claims.
+
+## What to inspect
+
+| Question | Inputs and outputs |
+|---|---|
+| What was actually published? | [Reconstruction recipe](data.md), [release table](../worldbranch/data/releases.csv), [observations](../worldbranch/data/claims.csv), [worker counts](../worldbranch/data/flows.csv) |
+| Was the original scored? | [Forecast and outcome pairing](../results/chronology.csv), [Washington](../results/washington.md), [open cohort](../results/open-2026-12-23.jsonl) |
+| Which model or compute policy helped? | [Protocol](../research/protocol.md), [study](../worldbranch/data/study.json), [paired rows](../results/forecasts.csv.gz), [allocation rows](../results/allocation.csv.gz), [CPU](../results/compute.json) |
+| Which models saw a peer estimate? | [Simulated interview traces](../results/interviews.jsonl), [scores](../results/voice-scores.csv), [padding](../results/padding.jsonl), [matched inputs](../results/matched.csv) |
+| How many comparisons can be certified? | [Screening](../results/screening.json), [sensitivity](../results/diagnostics.json), [four-cell changes](../results/rewiring.json), [service clearing](../results/pooling.json) |
+| What survived independent challenge? | [First review](../reviews/methods.md), [responses](../reviews/methods-disposition.md) |
+
+## Optional fresh model calls
+
+Weights, executable and simulator code are external to the distribution. Read their licenses. Neither external service credentials nor a platform login are required for this experiment. Use a new work directory and allow disk space for a local GGUF. On macOS the original binary came from [llama.cpp build b7200](https://github.com/ggml-org/llama.cpp/releases/tag/b7200). The model was a local [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) GGUF from Ollama, SHA-256 `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`. The runner checks the exact weight digest. Supply your own matching file. A different quantization is a different experiment.
+
+```sh
+git clone --no-checkout https://github.com/666ghj/MiroFish.git external/miro
+git -C external/miro checkout 7657031ac01184afe2cb220f5ee3545573b5e843 -- backend/scripts/run_twitter_simulation.py
+git clone --no-checkout https://github.com/camel-ai/oasis.git external/oasis
+git -C external/oasis checkout e97a1d83761605a24a7dc91fa4d4e9defffa7e23 -- oasis
+python3 -m research.voices external /path/to/llama-cli /path/to/weights.gguf scratch/answers
+python3 -m research.evaluate scratch/numeric
+python3 -m research.voice_results scratch/answers scratch/numeric/forecasts.csv scratch/scored
+python3 -m research.matched scratch/padding --cli /path/to/llama-cli /path/to/weights.gguf
+```
+
+The main comparison calls the model 192 times. The additional sensitivity run generates 48 second answers against the **released** paired records, not a new first-round transcript. Use `--limit 1` on `research.voices` to run one cell. Each completed cell is saved separately. Verify the evidence, model and pinned components before reusing it. Each new call can take up to 1,800 seconds. There is no paid API, automatic fallback, retry or online retrieval. Exact generation depends on the CPU, runtime and weights.
+
+The adapter hash-checks every imported source or SQL fragment. It loads the original activation method, IPC handler, OASIS step and interview methods, SQLite trace and explicit post/search operations. It supplies two roles, a fixed topology and schedule, a local model interface, and direct calls to the platform in place of a message queue. Feed updates are disabled. No platform-scale swarm, cloud entity extraction, automatic profile building, general social feed or report generation was run. The one post is visible only inside a disposable SQLite simulation.
+
+## Package or host
+
+```sh
+python3 -m pip install .
+worldbranch serve --port 8765
+python3 -m tests.live
+```
+
+The installation needs setuptools and a local time-zone database. The live check opens a random loopback port temporarily. On hosts without loopback permissions, `tests/test_http.py` covers HTTP parsing and serialized responses in memory and the portable HTML opens without a port. The live API serves local files and recomputes decisions. Keep it on a trusted network. Use a private reverse proxy with access control and request limiting for any shared deployment. There is no server login or remote inference endpoint.
+
+To make a book with your own dates use `python3 -m worldbranch export my-book.html --case 2026-07-02 WA --case 2026-12-23 NH`. Choose publication dates, not reference Saturdays. Each book embeds all chosen variants and their historical settlements for offline use. Hiding an outcome in the interface is a presentation feature. For blind forecasting, use the streaming SDK with separated release inputs.
